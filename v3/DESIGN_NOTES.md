@@ -6291,3 +6291,18 @@ level faces and ability under the tiles (every target picker, not just
 Osprey's). Osprey: "On Attack: move a die from your Used Pile to your Prep
 Area.", with a pick prompt saying the same. Check:
 ~/.devtools/playwright/choice-detail-check.js.
+
+## 2026-12-06 - The computer doesn't KO a die back into its On Field
+
+User: the computer's Hummingbird ("On Field: KO a target creature") KO'd
+the user's Phoenix - highest stats - but a KO'd die goes to its owner's
+Prep Area, is rolled next turn and can be fielded again, firing its On
+Field again; Phoenix's ("1 damage per energy symbol in your Reserve") was
+the user's win condition, so it should have been "trapped" on the Field.
+Target value for a choice that KOs (a Ko, or damage at least the die's
+remaining D) now subtracts OnFieldRecycleCost: per On Field ability, 1 +
+2x its player damage (4 assumed when variable), 4 for a KO, 2 otherwise.
+Archnemesis fights (BestFight) count it too. Ko picks now carry their
+effect (PendingChoice.Effect). Game 2461d07a ran Nov 28 - Dec 6 across
+deploys and drifts on replay at move 44, so the test rebuilds the spot:
+A_KO_Does_Not_Recycle_An_On_Field_Win_Condition (Osprey over Phoenix).

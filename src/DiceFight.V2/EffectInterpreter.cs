@@ -444,7 +444,7 @@ public static class EffectInterpreter
 
     private static void ExecuteKo(Ko n, EffectContext ctx, Action onComplete)
     {
-        ResolveTarget(ctx, n.Target, ProtectionFor(ctx.Trigger), ChoiceIntent.Harmful, ids =>
+        ResolveTarget(ctx, n.Target, ProtectionFor(ctx.Trigger), ChoiceIntent.Harmful, n, ids =>
         {
             foreach (var id in ids)
             {

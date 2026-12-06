@@ -444,4 +444,44 @@ public class DiceKingdomBotTests
         Assert.Equal(Zone.UsedPile, rhino.Zone);
         Assert.Equal(Zone.FieldZone, crab.Zone);
     }
+
+    // User, 2026-12-06: the computer's Hummingbird ("On Field: KO a target
+    // creature") KO'd the user's Phoenix - biggest stats, but its On Field
+    // burst was the user's win condition, and a KO'd die goes to Prep to be
+    // rolled and fielded again. Left on the Field it's "trapped". Osprey
+    // (no On Field) is the better KO.
+    [Fact]
+    public void A_KO_Does_Not_Recycle_An_On_Field_Win_Condition()
+    {
+        Player Build(string id, string champion, params string[] cards)
+        {
+            var p = new Player { Id = id, Name = champion, ChampionId = champion };
+            p.TeamCardIds.AddRange(cards);
+            return p;
+        }
+        var state = GameSetup.NewGame(DiceKingdomConfig.Config, DiceKingdomConfig.Catalog,
+            Build("p1", "GoldenEagle", DiceKingdomConfig.Phoenix.Id, DiceKingdomConfig.Osprey.Id),
+            Build("p2", "Armadillo", DiceKingdomConfig.Hummingbird.Id));
+        Priority.Sync(state);
+        var queue = new AbilityQueue();
+        DieInstance Put(string owner, string cardId, Zone zone, int face)
+        {
+            var d = state.Dice.First(x => x.OwnerId == owner && x.CardId == cardId && x.Zone == Zone.Unpurchased);
+            d.Zone = zone; d.CurrentFaceIndex = face;
+            return d;
+        }
+        var phoenix = Put("p1", DiceKingdomConfig.Phoenix.Id, Zone.FieldZone, 1); // L2 4/5
+        var osprey = Put("p1", DiceKingdomConfig.Osprey.Id, Zone.FieldZone, 1);   // L2 3/4
+        var hummingbird = Put("p2", DiceKingdomConfig.Hummingbird.Id, Zone.ReservePool, 0); // L1, fields for 0
+        state.ActivePlayerId = "p2";
+        state.MoveToStep(StepIds.Main);
+        Priority.Sync(state);
+
+        TurnEngine.Field(state, queue, hummingbird.Id, []);
+        EffectInterpreter.DrainQueue(state, queue, new RandomDiceRoller(new Random(1)), new Random(1));
+        Assert.NotNull(state.PendingChoice);
+        var pick = DiceKingdomBot.Decide(state, "p2")!;
+        Assert.Equal(BotActionKind.ResolvePendingChoice, pick.Kind);
+        Assert.Equal([osprey.Id], pick.DieIds);
+    }
 }

@@ -1175,7 +1175,7 @@ public static class DiceKingdomBot
             {
                 var kills = QueryEngine.GetAttack(state, a) >= QueryEngine.GetDefense(state, b) - b.Damage;
                 var dies = QueryEngine.GetAttack(state, b) >= QueryEngine.GetDefense(state, a) - a.Damage;
-                var score = (kills ? DieValue(state, b) : 0) - (dies ? DieValue(state, a) : 0);
+                var score = (kills ? DieValue(state, b) - OnFieldRecycleCost(state, b) : 0) - (dies ? DieValue(state, a) : 0);
                 if (score > bestScore) { bestScore = score; best = (a, b); }
             }
         return best;
@@ -1209,6 +1209,12 @@ public static class DiceKingdomBot
             if (pending.Intent == ChoiceIntent.NameCard)
                 return own || die.CardId is null ? -10 : CardThreat(state, die.ControllerId, die.CardId);
             var value = ChoiceValue(state, die);
+            // A KO sends it to its owner's Prep Area, to be rolled and fielded
+            // again - firing its On Field once more (2026-12-06, user: the
+            // computer's Hummingbird KO'd a Phoenix whose On Field burst was
+            // the user's win condition; left on the Field it was "trapped").
+            if (pending.Intent == ChoiceIntent.Harmful && !own && KOs(state, pending, die))
+                value -= OnFieldRecycleCost(state, die);
             // In the window, what matters most is who's hitting face.
             if (state.CurrentStepId == StepIds.ActionGlobalWindow && UnblockedAttackers(state).Any(a => a.Id == id))
                 value += 2 * QueryEngine.GetAttack(state, die);
@@ -1409,6 +1415,31 @@ public static class DiceKingdomBot
             if (best is null || gain > best.Value.Gain) best = (o, gain);
         }
         return best is { Gain: >= 2 } ? best : null;
+    }
+
+    // Would this pick KO the die: a KO, or damage at least its remaining D.
+    private static bool KOs(GameState state, PendingChoice pending, DieInstance die) => pending.Effect switch
+    {
+        Ko => true,
+        DealDamage => pending.DamageHint is { } hint && hint >= QueryEngine.GetDefense(state, die) - die.Damage,
+        _ => false,
+    };
+
+    // What KO'ing an opposing die hands back to its owner: its On Field
+    // ability fires again when it comes back from the Prep Area. Damage to
+    // this player counts most - that's a win condition being recycled.
+    private static double OnFieldRecycleCost(GameState state, DieInstance die)
+    {
+        if (die.CardId is not { } cardId) return 0;
+        double cost = 0;
+        foreach (var ability in state.CardCatalog[cardId].Abilities.Where(a => a.Trigger == TriggerKind.DieFielded))
+            cost += ability.Effect switch
+            {
+                DealDamage { Target: { Kind: TargetKind.Player } } d => 1 + 2 * (d.Amount is Fixed f ? f.Value : 4),
+                Ko => 4,
+                _ => 2,
+            };
+        return cost;
     }
 
     // What a die would be worth fielded at level 1 (Mutation's swap-in),
