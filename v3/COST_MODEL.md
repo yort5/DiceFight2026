@@ -88,7 +88,7 @@ Don't price Attune/Obscure off the simulator's action-die usage: Dice Kingdom ha
 | Mongoose | 3 | 0/2/2 · 1/2/3 · 2/4/4 | 1.42 | Awaken: deal 2 damage to a target creature. |
 | Mountain Goat | 3 | 1/1/2 · 1/2/3 · 1/4/5 | 1.42 | On Attack: draw a die into your Prep Area. |
 | Magpie | 3 | 1/0/3 · 1/1/4 · 1/3/6 | 1.42 | On Field: draw a die into your Prep Area. |
-| Osprey | 4 | 1/2/3 · 1/3/4 · 2/5/5 | 1.38 | On Attack: move a die from your discard to your Prep Area. |
+| Osprey | 4 | 1/2/3 · 1/3/4 · 2/5/5 | 1.38 | On Attack: move a die from your Used Pile to your Prep Area. |
 | Frilled Lizard *(no team yet)* | 4 | 1/2/4 · 1/3/4 · 2/4/5 | 1.38 | Intimidate. |
 | Hyena | 4 | 1/2/4 · 1/2/5 · 2/3/6 | 1.38 | Gets +1 ATK for each weak opposing creature (2 DEF or less). |
 | Albatross | 5 | 1/3/3 · 1/4/5 · 2/5/6 | 1.37 | On Field: deal 2 damage to a target creature. |

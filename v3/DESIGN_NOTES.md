@@ -6280,3 +6280,14 @@ Tests: Mutation_Swaps_An_Opposing_Creature_With_One_From_Their_Used_Pile,
 Mutation_Swaps_Out_An_Opposing_Rhinoceros_For_Their_Weakest. Simulator:
 Owl +~1.5 points; Mutation 0.3-0.8 uses a game. (DPS009, the ported Dice
 Masters card, still has the cut-down version - not on any Dice Kingdom team.)
+
+## 2026-12-06 - Target pickers say what the tapped die is; Osprey says "Used Pile"
+
+User: Osprey's On Attack pick from the Used Pile showed only symbols -
+"it would be nice when I click on the die if it would tell me which die
+it is and the ability"; and its text said "discard", which isn't a dice
+word. The mobile ChoiceSheet now shows the last-tapped die's name, cost,
+level faces and ability under the tiles (every target picker, not just
+Osprey's). Osprey: "On Attack: move a die from your Used Pile to your Prep
+Area.", with a pick prompt saying the same. Check:
+~/.devtools/playwright/choice-detail-check.js.

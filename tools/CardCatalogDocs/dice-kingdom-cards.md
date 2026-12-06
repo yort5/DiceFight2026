@@ -75,7 +75,7 @@ _Power: Once per your turn: field one creature without paying its fielding cost 
 |---|:-:|:-:|---|---|---|---|---|
 | Swift | 2 | 4 | On Attack | L1: 0&#9889; / 1A / 2D<br>L2: 1&#9889; / 2A / 2D<br>L3: 1&#9889; / 3A / 3D | 2 Wing<br>2 Wing<br>1 Wing | On Attack: draw a die into your Prep Area. | Beast, "Combat Ready" (DPS098) |
 | Chipmunk | 3 | 4 | On Field | L1: 0&#9889; / 1A / 3D<br>L2: 0&#9889; / 2A / 4D<br>L3: 1&#9889; / 3A / 4D | 2 Wing<br>2 Wing<br>1 Wing | On Field: draw a die into your Prep Area. | Mantis, "Celestial Madonna" (GOTG021) |
-| Osprey | 4 | 4 | On Attack | L1: 1&#9889; / 2A / 3D<br>L2: 1&#9889; / 3A / 4D<br>L3: 2&#9889; / 5A / 5D | 2 Wing<br>2 Wing<br>1 Wing | On Attack: move a die from your discard to your Prep Area. | D'Ken, "Emperor" (DPS026) |
+| Osprey | 4 | 4 | On Attack | L1: 1&#9889; / 2A / 3D<br>L2: 1&#9889; / 3A / 4D<br>L3: 2&#9889; / 5A / 5D | 2 Wing<br>2 Wing<br>1 Wing | On Attack: move a die from your Used Pile to your Prep Area. | D'Ken, "Emperor" (DPS026) |
 | Phoenix | 6 | 4 | On Field | L1: 1&#9889; / 3A / 4D<br>L2: 2&#9889; / 4A / 5D<br>L3: 2&#9889; / 6A / 6D | 2 Wing<br>2 Wing<br>1 Wing | On Field: deal 1 damage to the opponent for each energy symbol in your Reserve Pool. | Original |
 | Grizzly Bear | 5 | 4 | Overcrush | L1: 1&#9889; / 4A / 5D<br>L2: 2&#9889; / 5A / 6D<br>L3: 2&#9889; / 6A / 7D | 2 Claw<br>2 Claw<br>1 Claw | Overcrush. | Original |
 | Peregrine Falcon | 6 | 4 | Fast, On Field | L1: 1&#9889; / 3A / 3D<br>L2: 2&#9889; / 4A / 5D<br>L3: 3&#9889; / 5A / 6D | 2 Claw<br>2 Claw<br>1 Claw | Fast. On Field: deal 3 damage to a target creature. | Phoenix, "Firepower" (DPS046) |

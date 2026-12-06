@@ -1945,6 +1945,8 @@ function ChoiceSheet({
   const candidateDice = choice.candidateIds.map((id) => dice.find((d) => d.id === id)).filter((d): d is Die => !!d);
   const otherCandidates = choice.candidateIds.filter((id) => !dice.some((d) => d.id === id));
   const group = (mine: boolean) => candidateDice.filter((d) => (d.controllerId === you) === mine);
+  const focus = picked.length > 0 ? candidateDice.find((d) => d.id === picked[picked.length - 1]) ?? null : null;
+  const focusCard = focus?.cardId ? cardsById.get(focus.cardId) : undefined;
   // Every option one of your own Reserve dice: paying a cost (Breath
   // Weapon), not picking a target.
   const paying = candidateDice.length > 0 && candidateDice.every((d) => d.zone === "ReservePool" && d.controllerId === you);
@@ -2048,6 +2050,30 @@ function ChoiceSheet({
           <>
             {renderGroup("Theirs", group(false), false)}
             {renderGroup("Yours", group(true), true)}
+            {/* What the die you just tapped is (user, 2026-12-06: Osprey's
+                pick from the Used Pile showed only symbols - "it would be
+                nice when I click on the die if it would tell me which die
+                it is and the ability"). */}
+            {focus && (
+              <div className="dkm-choice-detail">
+                <span className="dkm-name-card-header">
+                  <b>{nameOf(focus, cardsById)}</b>
+                  {focusCard && <small>cost {focusCard.purchaseCost}</small>}
+                </span>
+                {focusCard && (
+                  <span className="dkm-name-card-faces" aria-label="Non-energy die faces">
+                    {printedFacesFor(focus, cardsById)
+                      .filter((face) => face.kind !== "energy")
+                      .map((face, index) => (
+                        <span key={index} title={face.kind === "character" ? `Level ${face.level}: field ${face.fieldingCost}, attack ${face.attack}, defense ${face.defense}` : "Action face"}>
+                          <DieCube faces={[face, face, face, face, face, face]} index={0} size={28} mine={focus.controllerId === you} />
+                        </span>
+                      ))}
+                  </span>
+                )}
+                {focusCard && <span className="dkm-name-card-ability"><KeywordText text={cardTextOf(focusCard)} /></span>}
+              </div>
+            )}
           </>
         )}
         {otherCandidates.length > 0 && (

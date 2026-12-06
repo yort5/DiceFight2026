@@ -6177,3 +6177,23 @@
 @media (prefers-reduced-motion: reduce) {
   .dk-dmg-fly, .dk-dmg-callout { display: none; }
 }
+
+/* The die last tapped in a target picker: its name, levels and ability
+   (2026-12-06, Osprey's Used Pile pick). */
+.dk-mobile .dkm-choice-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.dk-mobile .dkm-choice-detail .dkm-name-card-faces {
+  justify-content: flex-start;
+  max-width: none;
+}
+.dk-mobile .dkm-choice-detail .dkm-name-card-ability {
+  font-size: 13px;
+}

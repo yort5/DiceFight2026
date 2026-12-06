@@ -373,9 +373,11 @@ public static class DiceKingdomConfig
         PurchaseCost: 4, EnergySymbolIds: ["Wing"],
         Die: CharacterDie("DK-WING-01Die", energyType: "Wing", (1, 2, 3), (1, 3, 4), (2, 5, 5)),
         DieLimit: 4, Affiliations: [], Keywords: ["On Attack"],
-        RawText: "On Attack: move a die from your discard to your Prep Area.",
+        // "Used Pile", not "discard" - dice aren't discarded (user, 2026-12-06).
+        RawText: "On Attack: move a die from your Used Pile to your Prep Area.",
         Abilities: [new TriggeredAbility(TriggerKind.DieAttacks,
-            new MoveDie(new TargetFilter(Kind: TargetKind.AnyDie, Ownership: TargetOwnership.Own, Zones: [Zone.UsedPile], Count: 1), Zone.PrepArea))],
+            new MoveDie(new TargetFilter(Kind: TargetKind.AnyDie, Ownership: TargetOwnership.Own, Zones: [Zone.UsedPile], Count: 1,
+                Prompt: "choose a die from your Used Pile to move to your Prep Area."), Zone.PrepArea))],
         Continuous: []);
 
     // Sloth (a family photo, 2026-11-01; was Barn Swallow): Awaken suits
