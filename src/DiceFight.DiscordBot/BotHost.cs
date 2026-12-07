@@ -15,7 +15,7 @@ public sealed class BotHost
     private readonly IReadOnlyList<IBotFeature> _features;
     private readonly ILogger _logger;
     private readonly Dictionary<string, IBotFeature> _byCommand = new(StringComparer.OrdinalIgnoreCase);
-    private readonly List<SlashCommandProperties> _commands = [];
+    private readonly List<ApplicationCommandProperties> _commands = [];
     private readonly CancellationTokenSource _stop = new();
     private readonly List<Task> _background = [];
     private int _started;
@@ -41,12 +41,27 @@ public sealed class BotHost
                 }
                 _commands.Add(command);
             }
+        foreach (var feature in features)
+            foreach (var command in feature.BuildMessageCommands(Context))
+            {
+                var commandName = command.Name.GetValueOrDefault()
+                    ?? throw new InvalidOperationException($"A {feature.Id} menu command has no name.");
+                if (!_byCommand.TryAdd(commandName, feature))
+                {
+                    logger.LogError("Bot {Bot}: \"{Command}\" from {Feature} is already {Other}'s - skipped.",
+                        name, commandName, feature.Id, _byCommand[commandName].Id);
+                    continue;
+                }
+                _commands.Add(command);
+            }
 
         Client.Log += OnDiscordLog;
         Client.Ready += OnReadyAsync;
         Client.SlashCommandExecuted += OnSlashCommandAsync;
         Client.AutocompleteExecuted += OnAutocompleteAsync;
+        Client.MessageCommandExecuted += OnMessageCommandAsync;
         Client.ButtonExecuted += OnButtonAsync;
+        Client.SelectMenuExecuted += OnSelectMenuAsync;
         Client.ModalSubmitted += OnModalAsync;
     }
 
@@ -99,7 +114,7 @@ public sealed class BotHost
         if (Interlocked.Exchange(ref _started, 1) == 1) return;
         try
         {
-            var all = _commands.Cast<ApplicationCommandProperties>().ToArray();
+            var all = _commands.ToArray();
             if (_options.DevGuildId is { } guildId)
                 await Client.Rest.BulkOverwriteGuildCommands(all, guildId);
             else
@@ -133,6 +148,37 @@ public sealed class BotHost
             _logger.LogError(ex, "Bot {Bot}: /{Command} failed", Context.Name, command.Data.Name);
             if (!command.HasResponded)
                 await command.RespondAsync("Something went wrong handling that command.", ephemeral: true);
+        }
+    }
+
+    private async Task OnMessageCommandAsync(SocketMessageCommand command)
+    {
+        if (!_byCommand.TryGetValue(command.Data.Name, out var feature)) return;
+        try
+        {
+            await feature.MessageCommandAsync(command, Context);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Bot {Bot}: \"{Command}\" failed", Context.Name, command.Data.Name);
+            if (!command.HasResponded)
+                await command.RespondAsync("Something went wrong with that.", ephemeral: true);
+        }
+    }
+
+    private async Task OnSelectMenuAsync(SocketMessageComponent menu)
+    {
+        var commandName = menu.Data.CustomId.Split(':')[0];
+        if (!_byCommand.TryGetValue(commandName, out var feature)) return;
+        try
+        {
+            await feature.SelectMenuAsync(menu, Context);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Bot {Bot}: menu {Menu} failed", Context.Name, menu.Data.CustomId);
+            if (!menu.HasResponded)
+                await menu.RespondAsync("Something went wrong with that menu.", ephemeral: true);
         }
     }
 

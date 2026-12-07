@@ -10,7 +10,7 @@ run in several bots.
 | `dicemasters` | `/card`, `/team` | Dice Masters card lookup and Teambuilder link preview |
 | `radio` | none | Posts each new song a Live365 station plays to channels (from the church bot) |
 | `members` | `/introduce`, `/verify`, `/whois` | Members give their real name (set as their nickname) and verify their email with a code, earning a role |
-| `game-library` | `/games add · remove · list · available · borrow · return · mine · sell · unsell · forsale` | Board games the members own, to lend and sell |
+| `game-library` | `/games add · remove · list · available · borrow · return · mine · sell · unsell · forsale · scan`, and **Find board games** in a message's Apps menu | Board games the members own, to lend and sell; Claude reads the games in a photo |
 
 ## Adding a bot
 
@@ -39,7 +39,7 @@ to register in that one server instantly.
 ## Feature settings
 
 - **radio** - `"Radio": { "PollSeconds": 65, "Stations": [ { "Name": "...", "Url": "https://api.live365.com/station/<id>", "Channels": [ <channel id> ] } ] }`
-- **game-library** - `"GameLibrary": { "LibraryId": "...", "ManagerRoleIds": [ ... ] }`.
+- **game-library** - `"GameLibrary": { "LibraryId": "...", "ManagerRoleIds": [ ... ], "ScanDailyLimit": 10 }`.
   Every game is one member's copy: they add it, can list it for sale, and
   answer borrow requests with the Lend / Not now buttons the bot posts
   (pinging them). The borrower or the owner marks it returned. Game names
@@ -48,6 +48,21 @@ to register in that one server instantly.
   role) can remove anyone's game or listing and mark any loan returned.
   Libraries are saved in the game-records bucket as
   `discord/libraries/<id>.json`.
+
+  **Photo scans:** `/games scan photo:` - or right-click a message with
+  photos → Apps → **Find board games** - sends the photo(s) to Claude
+  (`BoardGamePhotoReader.cs`), which lists the games it can see. Only the
+  person who scanned sees the answer: each game, ticked if it's already
+  on their list, with a menu to pick the ones to add and a one-click button
+  for the ones Claude is sure of. Adding is announced in the channel.
+  Each scan is a paid Claude API call (a few cents), so members get
+  `ScanDailyLimit` a day (default 10; 0 = no limit; a failed scan doesn't
+  count). Needs an Anthropic API key on the server as `ANTHROPIC_API_KEY`
+  (or `Claude__ApiKey`), never in the repo; without one, scanning says it
+  isn't set up. The model is `"Claude": { "Model": "claude-opus-5-5" }` at
+  the top level of appsettings (shared by every bot). Set a monthly spend
+  limit in the Anthropic Console too. Scans and today's counts are kept
+  in memory: a restart only means an old scan's menu stops working.
 
 - **members** - `"Members": { "VerifiedRoleId": <role id>, "ManagerRoleIds": [ ... ], "SetNickname": true, "ServerName": "...", "Smtp": { "Host": "smtp.gmail.com", "Port": 587, "UserName": "...", "From": "...", "FromName": "Barnabas" } }`.
   `/introduce` opens a form for a real name and an email. The name becomes

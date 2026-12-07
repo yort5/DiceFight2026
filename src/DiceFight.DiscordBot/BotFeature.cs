@@ -26,6 +26,13 @@ public interface IBotFeature
     // One of this feature's commands was used.
     Task HandleAsync(SocketSlashCommand command, BotContext bot);
 
+    // Commands in a message's right-click Apps menu ("Find board games").
+    // Their names share the bot's command names with the slash commands.
+    IReadOnlyList<MessageCommandProperties> BuildMessageCommands(BotContext bot) => [];
+
+    // One of its message-menu commands was used on a message.
+    Task MessageCommandAsync(SocketMessageCommand command, BotContext bot) => Task.CompletedTask;
+
     // Suggestions as someone types an autocomplete option of one of its commands.
     Task AutocompleteAsync(SocketAutocompleteInteraction interaction, BotContext bot) => Task.CompletedTask;
 
@@ -33,6 +40,10 @@ public interface IBotFeature
     // starts with the command name and a colon ("games:lend:..."), which is
     // how the bot knows whose it is.
     Task ButtonAsync(SocketMessageComponent button, BotContext bot) => Task.CompletedTask;
+
+    // A choice was made in a select menu on one of its messages. Its custom
+    // id starts with the command name and a colon, like a button's.
+    Task SelectMenuAsync(SocketMessageComponent menu, BotContext bot) => Task.CompletedTask;
 
     // A form (modal) one of its commands or buttons opened was submitted.
     // Its custom id starts with the command name and a colon, like a button's.

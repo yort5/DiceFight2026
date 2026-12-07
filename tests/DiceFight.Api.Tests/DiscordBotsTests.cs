@@ -1,4 +1,5 @@
 using DiceFight.DiscordBot;
+using Discord;
 using DiceFight.DiscordBot.Features;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -17,9 +18,16 @@ public class DiscordBotsTests
     [
         new DiceMastersFeature(),
         new RadioFeature(new NoHttp()),
-        new GameLibraryFeature(new GameLibraryStore(new MemoryBotDataStore())),
+        new GameLibraryFeature(new GameLibraryStore(new MemoryBotDataStore()), new NoClaude(), new GamePhotoScans(TimeProvider.System), new NoHttp()),
         new MembersFeature(new MemberDirectoryStore(new MemoryBotDataStore()), new VerificationCodes(TimeProvider.System), new NoEmail()),
     ];
+
+    private sealed class NoClaude : IBoardGamePhotoReader
+    {
+        public bool Configured => false;
+        public Task<PhotoScan> ReadAsync(IReadOnlyList<PhotoImage> photos, CancellationToken cancel = default) =>
+            throw new InvalidOperationException("No Claude in tests.");
+    }
 
     private sealed class NoEmail : IEmailSender
     {
@@ -56,8 +64,8 @@ public class DiscordBotsTests
             ["DiscordBots:boardgames:Features:0"] = "game-library",
             ["DiscordBots:dicefight:Features:0"] = "dicemasters",
         });
-        Assert.Equal(["games", "introduce", "verify", "whois"], Host("church", config).Commands.Keys.Order()); // radio has no commands
-        Assert.Equal(["games"], Host("boardgames", config).Commands.Keys);
+        Assert.Equal(["Find board games", "games", "introduce", "verify", "whois"], Host("church", config).Commands.Keys.Order(StringComparer.Ordinal)); // radio has no commands
+        Assert.Equal(["Find board games", "games"], Host("boardgames", config).Commands.Keys.Order(StringComparer.Ordinal));
         Assert.Equal(["card", "team"], Host("dicefight", config).Commands.Keys.Order());
         Assert.IsType<GameLibraryFeature>(Host("church", config).Commands["games"]);
     }
@@ -240,5 +248,79 @@ public class DiscordBotsTests
         Assert.Equal(("Jane Smith", "jane@new.org", "jane@example.org"), (jane!.RealName, jane.Email, jane.VerifiedEmail));
         Assert.Null(await reloaded.UseAsync("200", d => (d.Find(7), false)));
         Assert.Single(await reloaded.UseAsync("100", d => (d.Members, false))); // introducing again updates
+    }
+
+    [Fact]
+    public void A_Photo_Scan_Answer_Is_Tidied_And_Each_Game_Kept_Once()
+    {
+        var scan = PhotoScan.Parse("""
+            {"games":[
+              {"title":" Wingspan ","confidence":"High","where":"top of the stack"},
+              {"title":"wingspan","confidence":"low","where":"again, lower down"},
+              {"title":"Azul","confidence":"medium","where":""},
+              {"title":"  ","confidence":"high","where":"blank"}],
+             "unreadable":["blue spine near the bottom", ""],
+             "note":""}
+            """);
+        Assert.Equal(["Wingspan", "Azul"], scan.Games.Select(g => g.Title));
+        Assert.True(scan.Games[0].Sure);
+        Assert.False(scan.Games[1].Sure);
+        Assert.Equal(["blue spine near the bottom"], scan.Unreadable);
+        Assert.Null(scan.Note);
+    }
+
+    [Fact]
+    public void Photo_Scans_Are_Limited_Per_Person_Per_Day_And_Failed_Ones_Are_Given_Back()
+    {
+        var clock = new Clock(new DateTimeOffset(2026, 12, 7, 20, 0, 0, TimeSpan.Zero));
+        var scans = new GamePhotoScans(clock);
+        Assert.True(scans.TryUse(1, 2, out var left));
+        Assert.Equal(1, left);
+        Assert.True(scans.TryUse(1, 2, out left));
+        Assert.Equal(0, left);
+        Assert.False(scans.TryUse(1, 2, out _));
+        Assert.True(scans.TryUse(2, 2, out _)); // someone else's are their own
+        scans.GiveBack(1);
+        Assert.True(scans.TryUse(1, 2, out _));
+        Assert.False(scans.TryUse(1, 2, out _));
+        clock.Now = clock.Now.AddHours(5); // the next day (UTC)
+        Assert.True(scans.TryUse(1, 2, out _));
+        Assert.True(scans.TryUse(3, 0, out _)); // 0 = no limit
+    }
+
+    [Fact]
+    public void A_Scan_Is_Only_Its_Owners_And_Lasts_A_Day()
+    {
+        var clock = new Clock(new DateTimeOffset(2026, 12, 7, 20, 0, 0, TimeSpan.Zero));
+        var scans = new GamePhotoScans(clock);
+        var scan = scans.Start(1, "church", new PhotoScan([], [], null));
+        Assert.Same(scan, scans.Find(scan.Id, 1));
+        Assert.Null(scans.Find(scan.Id, 2));
+        clock.Now = clock.Now.AddDays(1).AddMinutes(1);
+        Assert.Null(scans.Find(scan.Id, 1));
+    }
+
+    [Fact]
+    public void A_Scans_Menu_Offers_Only_Games_Not_Yet_On_Your_List()
+    {
+        var scans = new GamePhotoScans(TimeProvider.System);
+        var scan = scans.Start(1, "church", new PhotoScan(
+            [new("Wingspan", "high", "top"), new("Azul", "high", "middle"), new("Root", "low", "bottom"), new("Catan", "high", "left")],
+            ["red box"], "A bit blurry."));
+        scan.Done.Add(3); // Catan was added from this scan already
+        var (embed, components) = GameLibraryFeature.ScanMessage(scan, new HashSet<string>(["wingspan"], StringComparer.OrdinalIgnoreCase), 9);
+
+        Assert.Contains("**Wingspan** - top ✅", embed.Description);
+        Assert.Contains("**Root** - bottom *(not sure)*", embed.Description);
+        Assert.Equal("Couldn't make out", embed.Fields.Single().Name);
+        Assert.Contains("A bit blurry.", embed.Footer!.Value.Text);
+        Assert.Contains("9 scans left today.", embed.Footer!.Value.Text);
+
+        var menu = components.Components.OfType<ActionRowComponent>().SelectMany(r => r.Components).OfType<SelectMenuComponent>().Single();
+        Assert.Equal(["Azul", "Root"], menu.Options.Select(o => o.Label));
+        Assert.Equal(["1", "2"], menu.Options.Select(o => o.Value));
+        var button = components.Components.OfType<ActionRowComponent>().SelectMany(r => r.Components).OfType<ButtonComponent>().Single();
+        Assert.Equal("Add the 1 it's sure of", button.Label);
+        Assert.Equal($"games:scanall:{scan.Id}", button.CustomId);
     }
 }
