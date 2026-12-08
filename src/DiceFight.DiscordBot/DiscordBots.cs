@@ -33,6 +33,22 @@ public sealed class BotOptions
     // Register the commands in this one server only - near-instant, for
     // trying things out - instead of everywhere (up to an hour).
     public ulong? DevGuildId { get; set; }
+    // The Discord application's OAuth2 client secret, for "Verify with
+    // Discord" (members) - never committed: DiscordBots__<name>__ClientSecret.
+    public string? ClientSecret { get; set; }
+    // This site's address, for links back to it (the verify page).
+    public string? PublicUrl { get; set; }
+}
+
+// The bots that are running, by name - for the web pages that finish
+// something a bot started (the "Verify with Discord" sign-in).
+public sealed class RunningBots
+{
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, BotHost> _bots = new(StringComparer.OrdinalIgnoreCase);
+
+    public void Add(string name, BotHost host) => _bots[name] = host;
+
+    public BotHost? Find(string name) => _bots.GetValueOrDefault(name);
 }
 
 public static class DiscordBotsRegistration
@@ -52,6 +68,7 @@ public static class DiscordBotsRegistration
         services.AddSingleton<MemberDirectoryStore>();
         services.AddSingleton(_ => new VerificationCodes(TimeProvider.System));
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
+        services.AddSingleton<RunningBots>();
         services.AddHostedService<DiscordBotsService>();
         return services;
     }
@@ -84,6 +101,7 @@ public sealed class DiscordBotsService(
     IConfiguration configuration,
     IEnumerable<IBotFeature> features,
     ILoggerFactory loggers,
+    RunningBots running,
     ILogger<DiscordBotsService> logger) : BackgroundService
 {
     protected override Task ExecuteAsync(CancellationToken stoppingToken)
@@ -102,6 +120,7 @@ public sealed class DiscordBotsService(
                 if (known.TryGetValue(id, out var feature)) botFeatures.Add(feature);
                 else logger.LogError("Discord bot {Bot}: no feature called {Feature} (known: {Known}).", name, id, string.Join(", ", known.Keys));
             var host = new BotHost(name, options, settings, botFeatures, loggers.CreateLogger($"DiscordBot.{name}"));
+            running.Add(name, host);
             runs.Add(Task.Run(async () =>
             {
                 try { await host.RunAsync(stoppingToken); }

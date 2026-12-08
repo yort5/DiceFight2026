@@ -19,7 +19,7 @@ public class DiscordBotsTests
         new DiceMastersFeature(),
         new RadioFeature(new NoHttp()),
         new GameLibraryFeature(new GameLibraryStore(new MemoryBotDataStore()), new NoClaude(), new GamePhotoScans(TimeProvider.System), new NoHttp()),
-        new MembersFeature(new MemberDirectoryStore(new MemoryBotDataStore()), new VerificationCodes(TimeProvider.System), new NoEmail()),
+        new MembersFeature(new MemberDirectoryStore(new MemoryBotDataStore()), new VerificationCodes(TimeProvider.System), new NoEmail(), new NoHttp()),
     ];
 
     private sealed class NoClaude : IBoardGamePhotoReader
@@ -322,5 +322,104 @@ public class DiscordBotsTests
         var button = components.Components.OfType<ActionRowComponent>().SelectMany(r => r.Components).OfType<ButtonComponent>().Single();
         Assert.Equal("Add the 1 it's sure of", button.Label);
         Assert.Equal($"games:scanall:{scan.Id}", button.CustomId);
+    }
+
+    [Fact]
+    public void A_Verify_With_Discord_Link_Is_Signed_For_One_Person_Bot_And_Half_Hour()
+    {
+        var now = new DateTimeOffset(2026, 12, 8, 18, 0, 0, TimeSpan.Zero);
+        var state = DiscordLogin.SignState("secret", "church", 100, 7, now + DiscordLogin.StateLifetime);
+        Assert.Equal(new DiscordLogin.LoginState("church", 100, 7), DiscordLogin.ReadState("secret", "church", state, now));
+        Assert.Null(DiscordLogin.ReadState("secret", "boardgames", state, now)); // another bot's
+        Assert.Null(DiscordLogin.ReadState("other secret", "church", state, now)); // forged
+        Assert.Null(DiscordLogin.ReadState("secret", "church", state, now.AddMinutes(31))); // expired
+        var body = state.Split('.')[0];
+        var forged = DiscordLogin.SignState("guess", "church", 100, 8, now.AddHours(1));
+        Assert.Null(DiscordLogin.ReadState("secret", "church", forged.Split('.')[0] + "." + state.Split('.')[1], now)); // someone else's id
+        Assert.Null(DiscordLogin.ReadState("secret", "church", body, now));
+        Assert.Null(DiscordLogin.ReadState("secret", "church", "not!base64.at all", now));
+        Assert.Null(DiscordLogin.ReadState("secret", "church", null, now));
+
+        var redirect = DiscordLogin.RedirectUri("https://example.run.app/", "church");
+        Assert.Equal("https://example.run.app/discord/church/verify", redirect);
+        var url = DiscordLogin.AuthorizeUrl(555, redirect, state);
+        Assert.StartsWith("https://discord.com/oauth2/authorize?client_id=555&response_type=code&scope=identify%20email", url);
+        Assert.Contains("redirect_uri=https%3A%2F%2Fexample.run.app%2Fdiscord%2Fchurch%2Fverify", url);
+    }
+
+    private sealed class FakeDiscord(Func<HttpRequestMessage, string, HttpResponseMessage> answer) : HttpMessageHandler
+    {
+        public List<(string Url, string Body)> Seen { get; } = [];
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var body = request.Content is null ? "" : await request.Content.ReadAsStringAsync(cancellationToken);
+            Seen.Add((request.RequestUri!.ToString(), body));
+            return answer(request, body);
+        }
+    }
+
+    private static HttpResponseMessage Json(string json, System.Net.HttpStatusCode status = System.Net.HttpStatusCode.OK) =>
+        new(status) { Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json") };
+
+    [Fact]
+    public async Task Discord_Trades_The_Sign_In_Code_For_The_Accounts_Email()
+    {
+        var discord = new FakeDiscord((request, _) => request.RequestUri!.AbsolutePath.EndsWith("/oauth2/token")
+            ? Json("""{"access_token":"abc","token_type":"Bearer"}""")
+            : request.Headers.Authorization?.Parameter == "abc"
+                ? Json("""{"id":"7","username":"jane","email":"Jane@Example.com","verified":true}""")
+                : Json("{}", System.Net.HttpStatusCode.Unauthorized));
+        var account = await DiscordLogin.ExchangeAsync(new HttpClient(discord), 555, "secret", "https://x/discord/church/verify", "the-code");
+        Assert.Equal(new DiscordLogin.Account(7, "jane", "Jane@Example.com", true), account);
+        Assert.Contains("grant_type=authorization_code", discord.Seen[0].Body);
+        Assert.Contains("code=the-code", discord.Seen[0].Body);
+        Assert.Contains("client_id=555", discord.Seen[0].Body);
+        Assert.Contains("redirect_uri=https%3A%2F%2Fx%2Fdiscord%2Fchurch%2Fverify", discord.Seen[0].Body);
+
+        var unverified = new FakeDiscord((request, _) => request.RequestUri!.AbsolutePath.EndsWith("/oauth2/token")
+            ? Json("""{"access_token":"abc"}""") : Json("""{"id":"7","username":"jane","email":null,"verified":false}"""));
+        Assert.Equal(new DiscordLogin.Account(7, "jane", null, false),
+            await DiscordLogin.ExchangeAsync(new HttpClient(unverified), 555, "secret", "https://x", "c"));
+
+        var refused = new FakeDiscord((_, _) => Json("""{"error":"invalid_grant"}""", System.Net.HttpStatusCode.BadRequest));
+        await Assert.ThrowsAsync<DiscordLoginException>(() => DiscordLogin.ExchangeAsync(new HttpClient(refused), 555, "secret", "https://x", "c"));
+    }
+
+    [Fact]
+    public void An_Email_From_Discord_Is_Both_Given_And_Verified()
+    {
+        var directory = new MemberDirectory();
+        directory.Introduce(7, "jane", "Jane Smith", "old@example.com", new DateTime(2026, 12, 1));
+        var member = directory.VerifyFromDiscord(7, "jane", "jane@example.com", new DateTime(2026, 12, 8));
+        Assert.Equal(("Jane Smith", "jane@example.com", "jane@example.com"), (member.RealName, member.Email, member.VerifiedEmail));
+        Assert.Equal(new DateTime(2026, 12, 8), member.VerifiedAt);
+    }
+
+    [Fact]
+    public async Task The_Verify_Page_Turns_Away_Bad_Links_Before_Asking_Discord()
+    {
+        var config = Config(new()
+        {
+            ["DiscordBots:church:Features:0"] = "members",
+            ["DiscordBots:church:ClientSecret"] = "secret",
+            ["DiscordBots:church:PublicUrl"] = "https://example.run.app",
+            ["DiscordBots:plain:Features:0"] = "members",
+        });
+        var church = Host("church", config);
+        var members = church.Features.OfType<MembersFeature>().Single();
+
+        var notSetUp = await members.CompleteDiscordLoginAsync(Host("plain", config).Context, "code", "state", null);
+        Assert.Equal("Not set up", notSetUp.Title);
+        var declined = await members.CompleteDiscordLoginAsync(church.Context, null, "state", "access_denied");
+        Assert.Contains("chose not to share", declined.Message);
+        var forged = await members.CompleteDiscordLoginAsync(church.Context, "code", "made.up", null);
+        Assert.Equal("Link expired", forged.Title);
+        var expired = DiscordLogin.SignState("secret", "church", 100, 7, DateTimeOffset.UtcNow.AddMinutes(-1));
+        Assert.Equal("Link expired", (await members.CompleteDiscordLoginAsync(church.Context, "code", expired, null)).Title);
+
+        var page = await new DiceFight.Api.Controllers.DiscordController(new RunningBots()).Verify("church", "code", "state", null, default);
+        Assert.Equal(400, page.StatusCode);
+        Assert.Contains("isn&#39;t running here", page.Content);
     }
 }

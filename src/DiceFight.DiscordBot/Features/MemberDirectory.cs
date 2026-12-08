@@ -50,6 +50,23 @@ public sealed partial class MemberDirectory
         return member;
     }
 
+    // Their email, proved by signing in with Discord: it becomes the address
+    // they gave as well as the verified one.
+    public MemberInfo VerifyFromDiscord(ulong userId, string username, string email, DateTime now)
+    {
+        var member = Find(userId);
+        if (member is null)
+        {
+            member = new MemberInfo { UserId = userId, Username = username };
+            Members.Add(member);
+        }
+        member.Email = email;
+        member.VerifiedEmail = email;
+        member.VerifiedAt = now;
+        member.UpdatedAt = now;
+        return member;
+    }
+
     public bool MarkVerified(ulong userId, string email, DateTime now)
     {
         if (Find(userId) is not { } member) return false;

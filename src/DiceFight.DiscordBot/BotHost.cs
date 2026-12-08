@@ -66,6 +66,7 @@ public sealed class BotHost
     }
 
     public DiscordSocketClient Client { get; }
+    public IReadOnlyList<IBotFeature> Features => _features;
     public BotContext Context { get; }
 
     // Command name -> the feature that answers it.

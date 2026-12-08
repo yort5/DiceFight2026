@@ -8,11 +8,15 @@ namespace DiceFight.DiscordBot.Features;
 
 // "members": people say who they are (MemberDirectory).
 //
-//   /introduce        a form for their real name and email. The name becomes
-//                     their server nickname; the email gets a 6-digit code,
-//                     and typing it back gives them the verified role (which
-//                     the server's private channels can then require).
-//   /verify code      the code, typed as a command - the same as the form's button
+//   /introduce        a form for their real name, which becomes their server
+//                     nickname; then "Verify with Discord" (DiscordLogin):
+//                     they approve sharing their Discord account's email, and
+//                     the site page Discord sends them back to records it and
+//                     gives them the verified role (which the server's
+//                     private channels can then require). With SMTP set up,
+//                     "Use a different email" emails a 6-digit code instead;
+//                     without it, they're told to ask a manager.
+//   /verify code      an emailed code, typed as a command - the same as the button
 //   /whois member     (managers) the name and email someone gave
 //
 //   "Members": {
@@ -21,10 +25,12 @@ namespace DiceFight.DiscordBot.Features;
 //     "Smtp": { "Host": "smtp.gmail.com", "UserName": "...", "From": "...", "FromName": "Barnabas" }
 //   }
 //
+// plus, on the bot, "PublicUrl" and the ClientSecret for Verify with Discord.
+//
 // The bot's role needs Manage Nicknames and Manage Roles, and must sit above
 // the members' roles and the verified role in the server's role list.
 // Discord never lets a bot rename the server owner.
-public sealed class MembersFeature(MemberDirectoryStore directories, VerificationCodes codes, IEmailSender email) : IBotFeature
+public sealed class MembersFeature(MemberDirectoryStore directories, VerificationCodes codes, IEmailSender email, IHttpClientFactory http) : IBotFeature
 {
     public const string FeatureId = "members";
     private const string Introduce = "introduce";
@@ -46,6 +52,25 @@ public sealed class MembersFeature(MemberDirectoryStore directories, Verificatio
 
     private static Settings Read(BotContext bot) => bot.Settings.GetSection("Members").Get<Settings>() ?? new Settings();
     private static SmtpSettings Smtp(BotContext bot) => SmtpSettings.Read(bot.Settings.GetSection("Members:Smtp"));
+
+    // Verify with Discord needs the app's client secret and this site's address.
+    private static (string Secret, string PublicUrl)? Login(BotContext bot) =>
+        bot.Settings["ClientSecret"] is { Length: > 0 } secret && bot.Settings["PublicUrl"] is { Length: > 0 } url ? (secret, url) : null;
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, ulong> _clientIds = new();
+
+    // The application's id (its OAuth2 client id), asked of Discord once.
+    private async Task<ulong> ClientIdAsync(BotContext bot)
+    {
+        if (_clientIds.TryGetValue(bot.Name, out var id)) return id;
+        id = (await bot.Client.GetApplicationInfoAsync()).Id;
+        _clientIds[bot.Name] = id;
+        return id;
+    }
+
+    // Who to ask when the automatic routes don't fit: the first manager role.
+    private static string Helper(Settings settings) =>
+        settings.ManagerRoleIds is [var roleId, ..] ? $"<@&{roleId}>" : "a server admin";
 
     public IReadOnlyList<SlashCommandProperties> BuildCommands(BotContext bot) =>
     [
@@ -100,6 +125,15 @@ public sealed class MembersFeature(MemberDirectoryStore directories, Verificatio
             case $"{Introduce}:open":
                 await button.RespondWithModalAsync(await FormAsync(user));
                 break;
+            case $"{Introduce}:email":
+                var known = await directories.UseAsync(DirectoryId(user), d => (d.Find(user.Id), false));
+                await button.RespondWithModalAsync(new ModalBuilder()
+                    .WithTitle("Verify a different email")
+                    .WithCustomId($"{Introduce}:emailform")
+                    .AddTextInput("Your email (we'll send it a code)", "email", TextInputStyle.Short, "you@example.com",
+                        maxLength: 254, required: true, value: known?.Email)
+                    .Build());
+                break;
             case $"{Introduce}:code":
                 await button.RespondWithModalAsync(new ModalBuilder()
                     .WithTitle("Enter your code")
@@ -126,7 +160,10 @@ public sealed class MembersFeature(MemberDirectoryStore directories, Verificatio
         switch (modal.Data.CustomId)
         {
             case $"{Introduce}:form":
-                await SubmitFormAsync(modal, user, Field("name"), Field("email"), bot);
+                await SubmitFormAsync(modal, user, Field("name"), bot);
+                break;
+            case $"{Introduce}:emailform":
+                await SubmitEmailAsync(modal, user, Field("email"), bot);
                 break;
             case $"{Introduce}:verify":
                 await modal.DeferAsync(ephemeral: true);
@@ -146,25 +183,22 @@ public sealed class MembersFeature(MemberDirectoryStore directories, Verificatio
             .WithCustomId($"{Introduce}:form")
             .AddTextInput("Your first and last name", "name", TextInputStyle.Short, "e.g. Jane Smith",
                 minLength: 2, maxLength: MemberDirectory.MaxNameLength, required: true, value: known?.RealName)
-            .AddTextInput("Your email (we'll send a code to check it)", "email", TextInputStyle.Short, "you@example.com",
-                maxLength: 254, required: false, value: known?.Email)
             .Build();
     }
 
-    private async Task SubmitFormAsync(SocketModal modal, SocketGuildUser user, string? typedName, string? typedEmail, BotContext bot)
+    private async Task SubmitFormAsync(SocketModal modal, SocketGuildUser user, string? typedName, BotContext bot)
     {
         var (name, nameProblem) = MemberDirectory.CleanName(typedName);
-        var (address, emailProblem) = MemberDirectory.CleanEmail(typedEmail);
-        if ((nameProblem ?? emailProblem) is { } problem)
+        if (nameProblem is not null)
         {
-            await modal.RespondAsync(problem, ephemeral: true, components: new ComponentBuilder()
+            await modal.RespondAsync(nameProblem, ephemeral: true, components: new ComponentBuilder()
                 .WithButton("Try again", $"{Introduce}:open", ButtonStyle.Primary).Build());
             return;
         }
         await modal.DeferAsync(ephemeral: true);
         var settings = Read(bot);
         var saved = await directories.UseAsync(DirectoryId(user), d =>
-            (d.Introduce(user.Id, user.Username, name!, address, DateTime.UtcNow), true));
+            (d.Introduce(user.Id, user.Username, name!, d.Find(user.Id)?.Email, DateTime.UtcNow), true));
         var said = new List<string> { $"Thanks, {name}!" };
 
         if (settings.SetNickname && user.DisplayName != name)
@@ -184,20 +218,121 @@ public sealed class MembersFeature(MemberDirectoryStore directories, Verificatio
                 }
         }
 
+        if (saved.VerifiedEmail is { } verified && saved.Email == verified)
+        {
+            said.Add($"Your email ({verified}) is already verified.");
+            if (await GrantRoleAsync(user.Guild, user, settings, bot) is { } roleNote) said.Add(roleNote);
+            await modal.FollowupAsync(string.Join("\n", said), ephemeral: true);
+            return;
+        }
+        var (text, buttons) = await VerifyChoicesAsync(user, settings, bot);
+        said.Add("");
+        said.Add(text);
+        await modal.FollowupAsync(string.Join("\n", said), ephemeral: true, components: buttons, allowedMentions: AllowedMentions.None);
+    }
+
+    // How they can verify an email: Discord's (one click), and another
+    // address by emailed code - or, until email is set up, by asking a manager.
+    private async Task<(string Text, MessageComponent Buttons)> VerifyChoicesAsync(SocketGuildUser user, Settings settings, BotContext bot)
+    {
+        var role = settings.VerifiedRoleId is { } roleId && user.Guild.GetRole(roleId) is { } r ? $" and gets you the **{r.Name}** role" : "";
+        var emailOn = Smtp(bot).Configured;
+        var lines = new List<string>();
+        var buttons = new ComponentBuilder();
+        if (Login(bot) is { } login)
+        {
+            var state = DiscordLogin.SignState(login.Secret, bot.Name, user.Guild.Id, user.Id, DateTimeOffset.UtcNow + DiscordLogin.StateLifetime);
+            var url = DiscordLogin.AuthorizeUrl(await ClientIdAsync(bot), DiscordLogin.RedirectUri(login.PublicUrl, bot.Name), state);
+            lines.Add($"**One more step - verify your email.** Press **Verify with Discord** and approve sharing your email. " +
+                $"It uses the email on your Discord account{role}.");
+            buttons.WithButton("Verify with Discord", style: ButtonStyle.Link, url: url);
+            if (emailOn)
+            {
+                lines.Add("Rather use a different email? Press **Use a different email** and we'll send it a code.");
+                buttons.WithButton("Use a different email", $"{Introduce}:email", ButtonStyle.Secondary);
+            }
+            else
+                lines.Add($"Rather use a different email? We can't check other addresses automatically yet - ask {Helper(settings)} and they'll verify you.");
+        }
+        else if (emailOn)
+        {
+            lines.Add("**One more step - verify your email.** Press **Verify my email** and we'll send it a code.");
+            buttons.WithButton("Verify my email", $"{Introduce}:email", ButtonStyle.Primary);
+        }
+        else
+            lines.Add($"Email verification isn't switched on yet - ask {Helper(settings)} if you need access to the members-only channels.");
+        return (string.Join("\n", lines), buttons.Build());
+    }
+
+    private async Task SubmitEmailAsync(SocketModal modal, SocketGuildUser user, string? typed, BotContext bot)
+    {
+        var (address, problem) = MemberDirectory.CleanEmail(typed);
         if (address is null)
         {
-            await modal.FollowupAsync(string.Join("\n", said), ephemeral: true);
+            await modal.RespondAsync(problem ?? "Please enter an email address.", ephemeral: true, components: new ComponentBuilder()
+                .WithButton("Try again", $"{Introduce}:email", ButtonStyle.Primary).Build());
+            return;
+        }
+        await modal.DeferAsync(ephemeral: true);
+        var saved = await directories.UseAsync(DirectoryId(user), d =>
+            d.Find(user.Id) is { } member ? (d.Introduce(user.Id, user.Username, member.RealName, address, DateTime.UtcNow), true) : (null, false));
+        if (saved is null)
+        {
+            await modal.FollowupAsync("Use `/introduce` first, to tell us your name.", ephemeral: true);
             return;
         }
         if (saved.VerifiedEmail == address)
         {
-            said.Add($"{address} is already verified.");
-            if (await GrantRoleAsync(user, settings, bot) is { } roleNote) said.Add(roleNote);
-            await modal.FollowupAsync(string.Join("\n", said), ephemeral: true);
+            var note = await GrantRoleAsync(user.Guild, user, Read(bot), bot);
+            await modal.FollowupAsync($"{address} is already verified." + (note is null ? "" : "\n" + note), ephemeral: true);
             return;
         }
-        await modal.FollowupAsync(string.Join("\n", said), ephemeral: true);
         await SendCodeAsync(modal, user, address, bot);
+    }
+
+    // The page Discord sends them back to, after Verify with Discord:
+    // check the link is theirs, read their account's email, record it and
+    // give them the role.
+    public async Task<LoginPage> CompleteDiscordLoginAsync(BotContext bot, string? code, string? state, string? error, CancellationToken cancel = default)
+    {
+        if (Login(bot) is not { } login)
+            return new(false, "Not set up", "Verifying with Discord isn't switched on for this server.");
+        if (error is not null)
+            return new(false, "Not verified", error == "access_denied"
+                ? "You chose not to share your email, so nothing changed. Run /introduce again if you change your mind."
+                : $"Discord said: {error}. Try the button again.");
+        var now = DateTimeOffset.UtcNow;
+        if (DiscordLogin.ReadState(login.Secret, bot.Name, state, now) is not { } who || code is null)
+            return new(false, "Link expired", "That link has expired or isn't valid. Run /introduce in the server again for a fresh one.");
+
+        DiscordLogin.Account account;
+        try
+        {
+            account = await DiscordLogin.ExchangeAsync(http.CreateClient(), await ClientIdAsync(bot), login.Secret,
+                DiscordLogin.RedirectUri(login.PublicUrl, bot.Name), code, cancel);
+        }
+        catch (Exception ex) when (ex is DiscordLoginException or HttpRequestException or System.Text.Json.JsonException or KeyNotFoundException)
+        {
+            bot.Logger.LogWarning(ex, "Bot {Bot}: Discord sign-in failed", bot.Name);
+            return new(false, "Didn't work", "Discord didn't accept that sign-in. Go back to Discord and press Verify with Discord again.");
+        }
+        if (account.Id != who.UserId)
+            return new(false, "Wrong account",
+                $"You signed in to Discord as {account.Username}, but /introduce was used from a different account. Sign in with that account and try again.");
+        if (account.Email is null || !account.EmailVerified)
+            return new(false, "Email not verified by Discord",
+                "Your Discord account's email hasn't been verified with Discord yet. Verify it in Discord (User Settings > My Account), then press Verify with Discord again.");
+        var address = MemberDirectory.CleanEmail(account.Email).Email ?? account.Email.Trim().ToLowerInvariant();
+
+        var guild = bot.Client.GetGuild(who.GuildId);
+        if (guild is null)
+            return new(false, "Not verified", "The bot isn't in that server any more.");
+        await directories.UseAsync(who.GuildId.ToString(), d => (d.VerifyFromDiscord(who.UserId, account.Username, address, now.UtcDateTime), true));
+        var member = await bot.Client.Rest.GetGuildUserAsync(who.GuildId, who.UserId);
+        var roleNote = member is null ? null : await GrantRoleAsync(guild, member, Read(bot), bot);
+        var message = $"{address} is verified for {guild.Name}." + (roleNote is null ? "" : " " + roleNote.Replace("*", "")) +
+            " You can close this tab and go back to Discord.";
+        return new(true, "You're verified", message);
     }
 
     private async Task SendCodeAsync(SocketInteraction interaction, SocketGuildUser user, string address, BotContext bot)
@@ -251,18 +386,18 @@ public sealed class MembersFeature(MemberDirectoryStore directories, Verificatio
             case VerificationCodes.Check.Wrong: return "That's not the code - check the email and try again.";
         }
         await directories.UseAsync(DirectoryId(user), d => (0, d.MarkVerified(user.Id, address!, DateTime.UtcNow)));
-        var note = await GrantRoleAsync(user, Read(bot), bot);
+        var note = await GrantRoleAsync(user.Guild, user, Read(bot), bot);
         return $"Verified - {address} is yours. ✅" + (note is null ? "" : "\n" + note);
     }
 
     // Gives the verified role, if there is one; a note when it says something.
-    private static async Task<string?> GrantRoleAsync(SocketGuildUser user, Settings settings, BotContext bot)
+    private static async Task<string?> GrantRoleAsync(SocketGuild guild, IGuildUser user, Settings settings, BotContext bot)
     {
-        if (settings.VerifiedRoleId is not { } roleId || user.Roles.Any(r => r.Id == roleId)) return null;
-        var role = user.Guild.GetRole(roleId);
+        if (settings.VerifiedRoleId is not { } roleId || user.RoleIds.Contains(roleId)) return null;
+        var role = guild.GetRole(roleId);
         if (role is null)
         {
-            bot.Logger.LogWarning("Bot {Bot}: verified role {Role} isn't in server {Guild}", bot.Name, roleId, user.Guild.Id);
+            bot.Logger.LogWarning("Bot {Bot}: verified role {Role} isn't in server {Guild}", bot.Name, roleId, guild.Id);
             return null;
         }
         try
