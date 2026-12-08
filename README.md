@@ -99,4 +99,4 @@ Claude Code wrote nearly all of the code and docs (511 of 526 commits are author
 - **Done:** Dice Kingdom is playable end to end on mobile and desktop: vs. computer, vs. a friend, pass-and-play, the boss ladder, coins and packs, accounts, and game records with replay.
 - **Rough:** the mobile and desktop UIs are separate code paths. The v1 Dice Masters engine and `/teambuilder` still ship, but work since September has gone into Dice Kingdom. Games live in server memory and are rebuilt from records when needed, so the service assumes one instance.
 - **Not built:** email sign-in (accounts link devices by code only), bot personas per Champion, and the v2 tail gaps listed above.
-- The API process also hosts some unrelated Discord bots (`src/DiceFight.DiscordBot`), which are off unless a token is configured.
+- The Discord bots that used to run in the API process moved to [churchdiscordbot](https://github.com/yort5/churchdiscordbot); its Dice Masters bot reads the card data from this repo's engine.

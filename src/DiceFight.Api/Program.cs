@@ -1,5 +1,4 @@
 using DiceFight.Api;
-using DiceFight.DiscordBot;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,16 +36,8 @@ builder.Services.AddSingleton(sp => new V2GameStore(
 builder.Services.Configure<GameExpiryOptions>(builder.Configuration.GetSection("GameExpiry"));
 builder.Services.AddHostedService<GameSweeper>();
 
-// Discord bots (2026-11-02): every bot under "DiscordBots" that has a
-// token (DiscordBots__<name>__Token), each running the features its
-// config names - see DiceFight.DiscordBot/DiscordBots.cs. Each holds a
-// long-lived gateway connection, so the deployment needs one always-on
-// instance. Their data (game libraries) goes in the game-records bucket
-// under discord/.
-builder.Services.AddDiscordBots();
-builder.Services.AddSingleton<IBotDataStore>(sp => DiceFight.Api.Recording.GameRecorderSetup.SinkFromConfig(sp) is { } sink
-    ? new DiceFight.Api.SinkBotDataStore(sink)
-    : new MemoryBotDataStore());
+// The Discord bots that lived here from 2026-11-02 moved to their own repo
+// (github.com/yort5/churchdiscordbot) on 2026-12-08.
 
 var app = builder.Build();
 
