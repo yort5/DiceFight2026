@@ -126,7 +126,7 @@ public sealed class MembersFeature(MemberDirectoryStore directories, Verificatio
                 await button.RespondWithModalAsync(await FormAsync(user));
                 break;
             case $"{Introduce}:email":
-                var known = await directories.UseAsync(DirectoryId(user), d => (d.Find(user.Id), false));
+                var known = await KnownQuicklyAsync(user);
                 await button.RespondWithModalAsync(new ModalBuilder()
                     .WithTitle("Verify a different email")
                     .WithCustomId($"{Introduce}:emailform")
@@ -174,10 +174,20 @@ public sealed class MembersFeature(MemberDirectoryStore directories, Verificatio
 
     private static string DirectoryId(SocketGuildUser user) => user.Guild.Id.ToString();
 
+    // What they gave last time, to fill in a form - but a form has to open
+    // within Discord's 3 seconds, and the first look at a server's directory
+    // reads it from the bucket. If that's slow, the form opens empty (the
+    // read carries on, so next time it's there).
+    private async Task<MemberDirectory.MemberInfo?> KnownQuicklyAsync(SocketGuildUser user)
+    {
+        var lookup = directories.UseAsync(DirectoryId(user), d => (d.Find(user.Id), false));
+        return await Task.WhenAny(lookup, Task.Delay(TimeSpan.FromSeconds(1.5))) == lookup ? await lookup : null;
+    }
+
     // The form, filled in with what they gave last time.
     private async Task<Modal> FormAsync(SocketGuildUser user)
     {
-        var known = await directories.UseAsync(DirectoryId(user), d => (d.Find(user.Id), false));
+        var known = await KnownQuicklyAsync(user);
         return new ModalBuilder()
             .WithTitle("Introduce yourself")
             .WithCustomId($"{Introduce}:form")
