@@ -65,8 +65,24 @@ var app = builder.Build();
 // run only for requests static files didn't already short-circuit -
 // confirmed against a minimal repro before touching this file for real.
 // Found 2026-09-03 verifying the v3 prototype's /alpha deploy.
+// Caching (2026-12-24, user: the iPhone home-screen app kept showing the
+// page from before an update). The HTML went out with no Cache-Control, so
+// browsers guessed how long it stayed fresh - and an installed iOS web app
+// held on to the old page and the old bundle it names. The HTML now says
+// "check every time" (no-cache: a 304 when unchanged); Vite's /assets/
+// files have a content hash in their names, so they can be kept forever.
+static void CacheHeaders(Microsoft.AspNetCore.StaticFiles.StaticFileResponseContext ctx)
+{
+    var headers = ctx.Context.Response.Headers;
+    if (ctx.Context.Request.Path.StartsWithSegments("/assets"))
+        headers.CacheControl = "public, max-age=31536000, immutable";
+    else if (ctx.File.Name.EndsWith(".html", StringComparison.OrdinalIgnoreCase) || ctx.File.Name.EndsWith(".webmanifest", StringComparison.OrdinalIgnoreCase))
+        headers.CacheControl = "no-cache";
+}
+var staticFiles = new StaticFileOptions { OnPrepareResponse = CacheHeaders };
+
 app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseStaticFiles(staticFiles);
 app.UseRouting();
 
 // Converts the engine's validation exceptions into HTTP responses instead
@@ -109,7 +125,7 @@ app.Use(async (context, next) =>
 app.UseMiddleware<DiceFight.Api.Accounts.PlayerTokenMiddleware>();
 
 app.MapControllers();
-app.MapFallbackToFile("index.html");
+app.MapFallbackToFile("index.html", staticFiles);
 
 app.Run();
 

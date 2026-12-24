@@ -6358,3 +6358,16 @@ animal fact and 10 coins for solving it (user: "We could also give them
   and "+10 coins" (or "already yours today"), or "Not this time" with Try
   again. Check: `~/.devtools/playwright/daily-puzzle-check.js` (plays the
   day's line through the API as the page's seat; GIVE_UP=1 for a miss).
+
+## 2026-12-24 - The page tells browsers to check for updates
+
+User (iPhone, the site installed to the Home Screen): no Daily Puzzle tile
+after the deploy - the app still showed the page from before. The HTML was
+served with no Cache-Control, so the browser guessed how long its copy
+stayed fresh, and the installed app kept the old page (and the old bundle
+it names). Program.cs now sends `Cache-Control: no-cache` for HTML (and the
+manifest) - revalidated every load, a 304 when unchanged - and `public,
+max-age=31536000, immutable` for Vite's content-hashed /assets/ files.
+A phone already holding the old page may need one manual refresh (close
+the app fully, or clear the site's data) to pick up the first copy with
+the new header; every update after that arrives on its own.
