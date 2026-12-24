@@ -187,6 +187,21 @@ public static class DailyPuzzles
                 b.Field(Them, null, TardigradeL2);
             },
             Hint: "Hippopotamus's On Field knocks out any creature - pick the right one."),
+
+        new("hard-shell", "Hard Shell",
+            "Win this turn. Their Box Turtle will block whatever you send.",
+            DiceKingdomConfig.BoxTurtle.Id,
+            "A box turtle's lower shell has a hinge, so it can shut itself in completely - head, legs and tail.",
+            new("Armadillo", [DiceKingdomConfig.Archnemesis.Id], 9),
+            new("GoldenEagle", [DiceKingdomConfig.BoxTurtle.Id], 4),
+            b =>
+            {
+                b.Field(You, null, TardigradeL2);
+                b.Field(You, null, TardigradeL2);
+                b.Reserve(You, null, OneEnergy);
+                b.Field(Them, DiceKingdomConfig.BoxTurtle.Id, L1);
+            },
+            Hint: "Archnemesis's Global sets a creature's D equal to its A. What is a Box Turtle's A?"),
     ];
 
     public static PuzzleDef? Find(string? id) => All.FirstOrDefault(p => p.Id == id);

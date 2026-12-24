@@ -6339,9 +6339,11 @@ animal fact and 10 coins for solving it (user: "We could also give them
   Pack Hunter (stacked lane + Wolf's pump after blocks), Mutation (swap
   their Elephant for their Cuttlefish), Silent Partner (Barn Owl stops a
   blocker + stacked lane), Hungry Hippo (Hippopotamus KOs the right
-  blocker). A rules question parked: a creature at 0 D with no damage is
-  NOT KO'd (KoDiceOutOfDefense needs damage > 0) - the first "Hard Shell"
-  idea (Archnemesis on a 0-ATK Box Turtle) didn't work because of it.
+  blocker). Ruled the same day (user): "a 0 defense should KO a creature on
+  its own" - KoDiceOutOfDefense no longer needs damage > 0 (no printed face
+  has 0 D; it's for effects that bring one there). That made the eighth
+  puzzle work: Hard Shell (Archnemesis's Global on a 0-ATK Box Turtle KOs
+  it). Test: A_Creature_At_0_Defense_Is_KOd_Without_Damage.
 - **Server**: `api/v2/puzzles/today` (the tile: title, goal, solved today)
   and `today/play` (a new game, the server plays teamB like a boss -
   `V2GameSession.PuzzleId`/`ServerPlaysTwo`). Records carry `PuzzleId`, and

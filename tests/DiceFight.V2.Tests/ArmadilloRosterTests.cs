@@ -169,6 +169,34 @@ public class ArmadilloRosterTests
         Assert.Equal(Zone.PrepArea, target.Zone);
     }
 
+    // 0 D KOs on its own, damage or not (user, 2026-12-24): Archnemesis's
+    // Global on a 0-ATK Box Turtle sets its D to 0, and it's gone.
+    [Fact]
+    public void A_Creature_At_0_Defense_Is_KOd_Without_Damage()
+    {
+        var state = NewGame();
+        var queue = new AbilityQueue();
+        var turtle = new DieInstance
+        {
+            Id = "p2-turtle", CardId = DiceKingdomConfig.BoxTurtle.Id, OwnerId = "p2", ControllerId = "p2",
+            Zone = Zone.FieldZone, CurrentFaceIndex = 0, // L1 0/3
+        };
+        state.Dice.Add(turtle);
+        Assert.Equal(0, QueryEngine.GetAttack(state, turtle));
+        var pay = Shell(state, 2); // 1 Shell
+        var global = DiceKingdomConfig.Archnemesis.Abilities.ToList().FindIndex(a => a.Trigger == TriggerKind.Global);
+
+        TurnEngine.UseGlobal(state, queue, DiceKingdomConfig.Archnemesis.Id, "p1", global, [pay.Id]);
+        Drain(state, queue);
+        if (state.PendingChoice is not null)
+        {
+            EffectInterpreter.AnswerPendingChoice(state, [turtle.Id]);
+            Drain(state, queue);
+        }
+
+        Assert.Equal(Zone.PrepArea, turtle.Zone);
+    }
+
     // Kree Captain's Global on Musk Ox (2026-10-04, since taken off the live
     // card): pay 2 Shell, the next creature this turn costs 3 less (min 1).
     private static int MuskOxGlobal => DiceKingdomConfig.WithKreeCaptainGlobal(DiceKingdomConfig.MuskOx).Abilities.ToList().FindIndex(a => a.Trigger == TriggerKind.Global);

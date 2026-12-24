@@ -87,11 +87,15 @@ public static class EffectInterpreter
     // or the aura holding its D up leaving play. TryResolveKO only ran when
     // damage landed, so this sweep catches the rest: once an action's
     // abilities have all resolved, every active creature whose damage meets
-    // its D is KO'd. Combat's own waves KO before it gets here.
+    // its D is KO'd. Combat's own waves KO before it gets here. That
+    // includes 0 D with no damage at all (user, 2026-12-24: "a 0 defense
+    // should KO a creature on its own") - Archnemesis's Global on a 0-ATK
+    // creature, say.
     private static bool KoDiceOutOfDefense(GameState state, AbilityQueue queue)
     {
         var doomed = state.Dice
-            .Where(d => d.Zone is Zone.FieldZone or Zone.AttackZone && d.Damage > 0 && QueryEngine.GetDefense(state, d) <= d.Damage)
+            .Where(d => d.Zone is Zone.FieldZone or Zone.AttackZone && state.GetCurrentFace(d)?.Character is not null
+                && QueryEngine.GetDefense(state, d) <= d.Damage)
             .ToList();
         foreach (var die in doomed)
         {
