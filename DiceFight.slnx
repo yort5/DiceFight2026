@@ -13,5 +13,6 @@
     <Project Path="tools/CardCatalogDocs/CardCatalogDocs.csproj" />
     <Project Path="tools/GameRecords/GameRecords.csproj" />
     <Project Path="tools/Simulator/Simulator.csproj" />
+    <Project Path="tools/PuzzleCheck/PuzzleCheck.csproj" />
   </Folder>
 </Solution>

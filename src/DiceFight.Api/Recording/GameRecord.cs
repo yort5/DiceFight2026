@@ -32,6 +32,8 @@ public sealed class GameRecord
     public string? FirstPlayerId { get; init; }
     // A boss battle (DiceKingdomBosses id) - teamB is the boss.
     public string? BossId { get; set; }
+    // A Daily Puzzle (DailyPuzzles id) - the game starts from its board.
+    public string? PuzzleId { get; set; }
     public List<RecordedAction> Actions { get; init; } = [];
     public int Turns { get; set; }
     public RecordedResult? Result { get; set; }
@@ -99,6 +101,7 @@ public sealed class LiveGame
     public Dictionary<string, string> SeatOwners { get; init; } = [];
     public List<string> BotSeats { get; init; } = [];
     public string? BossId { get; init; }
+    public string? PuzzleId { get; init; }
     public int Version { get; init; }
 }
 

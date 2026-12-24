@@ -5,7 +5,7 @@ import { startTransition, useEffect, useLayoutEffect, useRef, useState } from "r
 import "./dicekingdom.css";
 import "./mobilePlay.css";
 import { ScreenMenu } from "../ScreenMenu";
-import { api, apiAs } from "./api";
+import { api, apiAs, puzzles } from "./api";
 import {
   ArrowRightIcon,
   CHAMPION_ICONS,
@@ -2214,6 +2214,10 @@ export function DiceKingdomMobilePage() {
   // callback, not just "we tried." Self-clears; the persistent Invite
   // row above the Log is still there afterward for a second copy.
   const [inviteCopiedBanner, setInviteCopiedBanner] = useState(false);
+  // The Daily Puzzle's hint, once asked for; and which puzzle game's
+  // intro card has been dismissed (it opens with each new try).
+  const [puzzleHint, setPuzzleHint] = useState(false);
+  const [puzzleIntroSeen, setPuzzleIntroSeen] = useState<string | null>(null);
   const [linksOpen, setLinksOpen] = useState(false);
   const [linkCopied, setLinkCopied] = useState<"invite" | "own" | "failed-invite" | "failed-own" | null>(null);
   function copyLink(url: string, which: "invite" | "own") {
@@ -3456,6 +3460,19 @@ export function DiceKingdomMobilePage() {
           forgetSeats();
           setGame(null);
         }}
+        onRetry={game.puzzle ? async () => {
+          try {
+            const created = await puzzles.play();
+            forgetSeats();
+            rememberSeats(created.game.gameId, created.seats, created.game.playerOne.id);
+            describeSavedGame(created.game.gameId, `Puzzle: ${created.game.puzzle?.title ?? "Daily Puzzle"}`, true);
+            setPuzzleHint(false);
+            setVsComputer(true);
+            setGame(created.game);
+          } catch (e) {
+            setError(e instanceof Error ? e.message : String(e));
+          }
+        } : undefined}
       />
       <div className="dkm-header">
         <div className="dkm-header-controls">
@@ -3470,6 +3487,33 @@ export function DiceKingdomMobilePage() {
       <div className="dkm-scroll">
         {error && <p className="dkm-error dkm-error-pinned" role="alert">{error}</p>}
         {inviteCopiedBanner && <p className="dkm-invite-toast">Invite link copied — send it to your opponent.</p>}
+
+        {/* The goal up front when a puzzle opens - the banner below can
+            scroll out of view as the board follows the action. */}
+        {game.puzzle && puzzleIntroSeen !== game.gameId && !game.gameOver && (
+          <div className="dkm-overlay-backdrop" onClick={() => setPuzzleIntroSeen(game.gameId)}>
+            <div className="dkm-sheet dkm-puzzle-intro" onClick={(e) => e.stopPropagation()}>
+              <span className="dkm-puzzle-eyebrow">Daily Puzzle</span>
+              <h2>{game.puzzle.title}</h2>
+              <p>{game.puzzle.goal}</p>
+              <p className="dkm-puzzle-small">Everything's already rolled. Your turn is the only turn - if it ends with them still standing, try again.</p>
+              <button type="button" className="dkm-primary-btn" onClick={() => setPuzzleIntroSeen(game.gameId)}>
+                <span>Let's go</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Daily Puzzle (2026-12-24): what to do, and a hint on request. */}
+        {game.puzzle && (
+          <div className="dkm-puzzle-banner">
+            <span className="dkm-puzzle-eyebrow">Daily Puzzle · {game.puzzle.title}</span>
+            <b>{game.puzzle.goal}</b>
+            {game.puzzle.hint && (puzzleHint
+              ? <span className="dkm-puzzle-hint">{game.puzzle.hint}</span>
+              : <button type="button" className="dkm-text-btn" onClick={() => setPuzzleHint(true)}>Show a hint</button>)}
+          </div>
+        )}
 
         <MatCard
           mine={false}

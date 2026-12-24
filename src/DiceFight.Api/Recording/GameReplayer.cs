@@ -22,10 +22,9 @@ public static class GameReplayer
 
     public static Outcome Replay(GameRecord record, Action<GameState, RecordedAction>? onAction = null)
     {
-        var players = PlayersOf(record);
-        var state = GameSetup.NewGame(DiceKingdomConfig.Config, DiceKingdomConfig.Catalog, players[0], players[1], record.FirstPlayerId);
+        var state = InitialState(record);
         var store = new V2GameStore();
-        var session = store.Create(state, record.GameId, record.Seed);
+        var session = store.Create(state, record.GameId, record.Seed, puzzleId: record.PuzzleId);
 
         var replayed = 0;
         foreach (var action in record.Actions)
@@ -51,11 +50,10 @@ public static class GameReplayer
     // that was refused now would), and the record is cut back to match.
     public static (V2GameSession Session, string? Divergence) Restore(GameRecord record, LiveGame live)
     {
-        var players = PlayersOf(record);
-        var state = GameSetup.NewGame(DiceKingdomConfig.Config, DiceKingdomConfig.Catalog, players[0], players[1], record.FirstPlayerId);
+        var state = InitialState(record);
         var store = new V2GameStore();
         var seats = record.Seats.Select(s => new Seat(s.PlayerId, live.SeatTokens[s.PlayerId])).ToList();
-        var session = store.Create(state, record.GameId, record.Seed, live.BossId, seats);
+        var session = store.Create(state, record.GameId, record.Seed, live.BossId, seats, live.PuzzleId ?? record.PuzzleId);
 
         string? divergence = null;
         var replayed = 0;
@@ -105,6 +103,14 @@ public static class GameReplayer
         {
             return ex.InnerException.Message;
         }
+    }
+
+    // The game as it began: a Daily Puzzle's board, or a fresh deal.
+    private static GameState InitialState(GameRecord record)
+    {
+        if (DailyPuzzles.Find(record.PuzzleId) is { } puzzle) return DailyPuzzles.Build(puzzle);
+        var players = PlayersOf(record);
+        return GameSetup.NewGame(DiceKingdomConfig.Config, DiceKingdomConfig.Catalog, players[0], players[1], record.FirstPlayerId);
     }
 
     // Both seats as dealt. A boss battle's boss (teamB) gets the boss's name

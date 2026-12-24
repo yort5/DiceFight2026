@@ -634,10 +634,14 @@ public sealed class V2GamesController(V2GameStore store) : ControllerBase, IActi
             store.Accounts?.AfterMove(session);
         }
         Priority.Sync(state);
-        return V2GameStateDto.From(gameId, state, _seatPlayerId, session.Version) with { ServerSeatId = ServerSeat(session) };
+        return V2GameStateDto.From(gameId, state, _seatPlayerId, session.Version) with
+        {
+            ServerSeatId = ServerSeat(session),
+            Puzzle = V2PuzzleDto.From(DailyPuzzles.Find(session.PuzzleId)),
+        };
     }
 
-    private static string? ServerSeat(V2GameSession session) => session.BossId is null ? null : session.State.PlayerTwo.Id;
+    private static string? ServerSeat(V2GameSession session) => session.ServerPlaysTwo ? session.State.PlayerTwo.Id : null;
 
     // Same "there's no real legal-target UI resolver yet" shape as v1's
     // own Drain - the difference is v2 doesn't need one: every real

@@ -58,6 +58,11 @@ public sealed class V2GameSession
     // A boss battle: the boss (DiceKingdomBosses) is teamB, the computer's
     // seat from the start, playing in the boss's Style.
     public string? BossId { get; init; }
+    // A Daily Puzzle (DailyPuzzles): the game started from its board, the
+    // opponent (teamB) is the server's from the start, like a boss.
+    public string? PuzzleId { get; init; }
+    // The server plays teamB itself (BossTurns): a boss, or a puzzle's opponent.
+    public bool ServerPlaysTwo => BossId is not null || PuzzleId is not null;
     // The server plays the boss (BossTurns): dice the engine refused it
     // this turn, and whose turn that was.
     public HashSet<string> BossSkip { get; } = [];

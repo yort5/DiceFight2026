@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { navigate } from "../router";
 import { api } from "./api";
 import { resultText } from "./BossesPage";
+import { Painting, hasPainting } from "./cardArt";
 import { Crown } from "./kingdomArt";
 import { players, type BossResult } from "./player";
 import type { CardDef, GameState } from "./types";
@@ -23,7 +24,11 @@ import type { CardDef, GameState } from "./types";
 // land. One that was already over when the page opened shows at once.
 const END_PAUSE_MS = 2200;
 
-export function GameOverOverlay({ game, you, onNewGame, onHome }: { game: GameState; you: string | null; onNewGame?: () => void; onHome?: () => void }) {
+// A Daily Puzzle (2026-12-24) reads as one: "Solved!" with its animal fact
+// and coins, or "Not this time" with `onRetry` - a fresh game of it.
+export function GameOverOverlay({ game, you, onNewGame, onHome, onRetry }: {
+  game: GameState; you: string | null; onNewGame?: () => void; onHome?: () => void; onRetry?: () => void;
+}) {
   const [boss, setBoss] = useState<{ name: string; result: BossResult; cards: Map<string, CardDef> } | null>(null);
   // Coins for finishing it (2026-11-15) - settled on the move that ended it.
   const [coins, setCoins] = useState<{ earned: number; mode: string } | null>(null);
@@ -60,15 +65,17 @@ export function GameOverOverlay({ game, you, onNewGame, onHome }: { game: GameSt
 
   if (!game.gameOver || !shown) return null;
   const winner = game.winnerId === game.playerOne.id ? game.playerOne : game.winnerId === game.playerTwo.id ? game.playerTwo : null;
-  const title = !winner ? "It's a tie" : you && winner.id === you ? "You win!" : `${winner.name} wins`;
   const won = !!winner && !!you && winner.id === you;
+  const puzzle = game.puzzle;
+  const title = puzzle ? (won ? "Solved!" : "Not this time")
+    : !winner ? "It's a tie" : you && winner.id === you ? "You win!" : `${winner.name} wins`;
   const ladderSearch = window.location.pathname === "/dice-kingdom/mobile" ? "?from=mobile" : "";
   return (
     <div className="dk-gameover-backdrop" role="dialog" aria-label="Game over">
       <div className={`dk-gameover${won ? " is-won" : winner ? " is-lost" : ""}`}>
         {/* Shown on mobile only (mobilePlay.css); hidden on desktop. */}
         {won && <Crown className="dk-gameover-crown" />}
-        <p className="dk-gameover-eyebrow">Game over</p>
+        <p className="dk-gameover-eyebrow">{puzzle ? `Daily Puzzle · ${puzzle.title}` : "Game over"}</p>
         <h2>{title}</h2>
         {/* Plain spans, so desktop reads exactly as before; mobile makes
             them two pills (2026-11-12). */}
@@ -89,20 +96,37 @@ export function GameOverOverlay({ game, you, onNewGame, onHome }: { game: GameSt
               : `${boss.name} holds. Try again from the Boss Ladder.`}
           </p>
         )}
-        {coins && coins.mode !== "local" && (
+        {puzzle && won && (
+          <div className="dk-gameover-fact">
+            {hasPainting(puzzle.factCardId) && <Painting cardId={puzzle.factCardId} alt="" className="dk-gameover-fact-art" />}
+            <p>{puzzle.fact}</p>
+          </div>
+        )}
+        {puzzle && won && coins && (
+          <p className="dk-gameover-boss dk-gameover-coins">
+            {coins.earned > 0 ? `+${coins.earned} coins for solving today's puzzle!` : "Today's puzzle coins are already yours - a new puzzle tomorrow."}
+          </p>
+        )}
+        {puzzle && !won && (
+          <p className="dk-gameover-boss">Your turn ended with {(game.playerOne.id === you ? game.playerTwo : game.playerOne).name} still standing. Every piece you need is on the board.</p>
+        )}
+        {puzzle && !won && onRetry && (
+          <button type="button" className="btn" onClick={onRetry}>Try again</button>
+        )}
+        {!puzzle && coins && coins.mode !== "local" && (
           <p className="dk-gameover-boss dk-gameover-coins">
             {coins.earned > 0
               ? `+${coins.earned} coins for finishing the game.`
               : "No coins this time - today's 50 from games are already yours. More tomorrow."}
           </p>
         )}
-        {onNewGame && (
+        {onNewGame && !puzzle && (
           <button type="button" className="btn" onClick={onNewGame}>
             {onHome ? "Play again" : "New game"}
           </button>
         )}
         {onHome && (
-          <button type="button" className={onNewGame ? "btn ghost" : "btn"} onClick={onHome}>
+          <button type="button" className={(onNewGame && !puzzle) || (puzzle && !won && onRetry) ? "btn ghost" : "btn"} onClick={onHome}>
             Home
           </button>
         )}

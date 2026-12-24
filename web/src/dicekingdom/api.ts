@@ -2,7 +2,7 @@ import { playerHeader } from "./player";
 import { seatsFor, tokenFor } from "./seats";
 import { apiErrorMessage } from "./apiErrors";
 import type { CustomTeam } from "./customTeams";
-import type { BlockAssignment, BotDecision, CardDef, Champion, CreatedGame, GameState, LobbyStatus, OpenedGame } from "./types";
+import type { BlockAssignment, BotDecision, CardDef, Champion, CreatedGame, GameState, LobbyStatus, OpenedGame, PuzzleToday } from "./types";
 
 /** One side's team for an online game: a Champion preset's id, or a custom team. */
 export type TeamPick = string | CustomTeam;
@@ -160,3 +160,22 @@ export const api = makeClient();
 export function apiAs(gameId: string, playerId: string, auto = false): ReturnType<typeof makeClient> {
   return makeClient(seatsFor(gameId).find((s) => s.playerId === playerId)?.token ?? null, auto);
 }
+
+// The Daily Puzzle (2026-12-24, PuzzlesController): today's, and a new game
+// of it - only your seat comes back, the server plays the opponent.
+async function puzzleRequest<T>(path: string, method = "GET"): Promise<T> {
+  const res = await fetch(`/api/v2/puzzles${path}`, {
+    method,
+    headers: { "Content-Type": "application/json", ...(await playerHeader()) },
+  });
+  if (!res.ok) {
+    const body: unknown = await res.json().catch(() => ({ title: res.statusText }));
+    throw new Error(apiErrorMessage(res.status, body));
+  }
+  return res.json() as Promise<T>;
+}
+
+export const puzzles = {
+  today: () => puzzleRequest<PuzzleToday>("/today"),
+  play: () => puzzleRequest<CreatedGame>("/today/play", "POST"),
+};

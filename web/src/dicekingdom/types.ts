@@ -211,6 +211,27 @@ export interface GameState {
   firstPlayerId?: string | null;
   /** Turns started so far; 0 until the first Clear and Draw. */
   turnNumber?: number;
+  /** A Daily Puzzle (2026-12-24): win this turn. Its fact is the reward. */
+  puzzle?: PuzzleInfo | null;
+}
+
+export interface PuzzleInfo {
+  id: string;
+  title: string;
+  goal: string;
+  hint?: string | null;
+  factCardId: string;
+  fact: string;
+}
+
+/** Today's Daily Puzzle, as the home page shows it (no fact - that's the reward). */
+export interface PuzzleToday {
+  id: string;
+  title: string;
+  goal: string;
+  date: string;
+  solvedToday: boolean;
+  coins: number;
 }
 
 export interface Seat {

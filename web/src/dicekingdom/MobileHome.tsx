@@ -22,8 +22,10 @@ import { CHAMPION_ICONS, ENERGY_ICONS, EnergyBadge, TardigradeIcon, type IconCom
 import { BOSS_FACES, BackIcon, BuilderIcon, CheckIcon, CoinIcon, Crown, Line, PackArt, PawIcon, Sky, tone } from "./kingdomArt";
 import { ago, useResumeGames, type Resumed } from "./lobby";
 import { players, type BossLadder, type Collection, type Me } from "./player";
+import { puzzles } from "./api";
+import { describeSavedGame, rememberSeats } from "./seats";
 import { playSound } from "./sound";
-import type { CardDef } from "./types";
+import type { CardDef, PuzzleToday } from "./types";
 import "./mobileHome.css";
 
 const HOME: Route = "/dice-kingdom/mobile";
@@ -389,6 +391,9 @@ export function MobileHome({ cardsById, error, onResume }: {
   const [me, setMe] = useState<Me | null | undefined>(undefined);
   const [collection, setCollection] = useState<Collection | null>(null);
   const [ladder, setLadder] = useState<BossLadder | null>(null);
+  const [puzzle, setPuzzle] = useState<PuzzleToday | null>(null);
+  const [puzzleBusy, setPuzzleBusy] = useState(false);
+  const [puzzleError, setPuzzleError] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
   const { games, note, resume, forget } = useResumeGames(onResume);
   const team = pendingCustomTeam();
@@ -407,6 +412,7 @@ export function MobileHome({ cardsById, error, onResume }: {
         if (!live) return;
         players.collection().then((c) => live && setCollection(c), () => {});
         players.bosses().then((l) => live && setLadder(l), () => {});
+        puzzles.today().then((p) => live && setPuzzle(p), () => {});
       });
     return () => {
       live = false;
@@ -425,6 +431,21 @@ export function MobileHome({ cardsById, error, onResume }: {
   const faceBoss = nextBoss ?? ladder?.bosses.findLast((b) => b.status === "beaten");
   const bossCard = faceBoss ? (BOSS_FACES[faceBoss.id] ?? Object.keys(faceBoss.cards).find(hasPainting)) : undefined;
   const shown = showAll ? games : games.slice(0, 2);
+
+  // The Daily Puzzle (2026-12-24): a fresh game of today's, straight in.
+  async function playPuzzle() {
+    setPuzzleBusy(true);
+    setPuzzleError(null);
+    try {
+      const created = await puzzles.play();
+      rememberSeats(created.game.gameId, created.seats, created.game.playerOne.id);
+      describeSavedGame(created.game.gameId, `Puzzle: ${created.game.puzzle?.title ?? "Daily Puzzle"}`, true);
+      onResume({ kind: "game", game: created.game, vsComputer: true });
+    } catch (e) {
+      setPuzzleError(e instanceof Error ? e.message : String(e));
+      setPuzzleBusy(false);
+    }
+  }
 
   return (
     <div className="dkh">
@@ -507,6 +528,19 @@ export function MobileHome({ cardsById, error, onResume }: {
           </span>
           <span className="dkh-quick-go"><PlayIcon size={24} /></span>
         </button>
+
+        <button type="button" className={`dkh-tile is-wide is-puzzle${puzzle?.solvedToday ? " is-solved" : ""}`}
+          disabled={puzzleBusy} onClick={playPuzzle}>
+          <PuzzleArt solved={!!puzzle?.solvedToday} />
+          <b>Daily Puzzle</b>
+          <span>
+            {puzzle ? <>{puzzle.title} - win this turn</> : "A new one every day - win this turn"}
+          </span>
+          <span className="dkh-tile-foot">
+            {puzzleBusy ? "Setting up the board..." : puzzle?.solvedToday ? "Solved today - try it again any time" : `Solve it for ${puzzle?.coins ?? 10} coins`}
+          </span>
+        </button>
+        {puzzleError && <p className="dkm-error dkh-error">{puzzleError}</p>}
 
         <Go to="/dice-kingdom/bosses" className="dkh-tile is-wide is-boss">
           <span className="dkh-art dkh-art-boss" aria-hidden="true">
@@ -751,5 +785,23 @@ export function MobileSetup({ mode, champions, busy, error, onBack, onStart }: {
         </button>
       </div>
     </div>
+  );
+}
+
+// The Daily Puzzle tile's picture: a die with a question mark, tipped
+// over - a check mark once today's is solved.
+function PuzzleArt({ solved }: { solved: boolean }) {
+  return (
+    <span className="dkh-art dkh-art-puzzle" aria-hidden="true">
+      <svg viewBox="0 0 100 100" className="dkh-puzzle-die">
+        <rect x="14" y="14" width="72" height="72" rx="16" fill="#fff8ec" stroke="#0d4a4f" strokeWidth="5" />
+        {solved
+          ? <path d="M32 52 45 65 69 37" fill="none" stroke="#18805b" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
+          : <>
+              <path d="M38 40a12 12 0 1 1 18 10c-4 3-6 5-6 10" fill="none" stroke="#0d4a4f" strokeWidth="9" strokeLinecap="round" />
+              <circle cx="50" cy="72" r="5.5" fill="#0d4a4f" />
+            </>}
+      </svg>
+    </span>
   );
 }

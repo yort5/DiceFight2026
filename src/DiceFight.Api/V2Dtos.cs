@@ -262,7 +262,9 @@ public sealed record V2GameStateDto(
     // Who took (or takes) the first turn, and how many turns have started -
     // 0 until the first Clear and Draw, when the client shows the coin flip.
     string? FirstPlayerId = null,
-    int TurnNumber = 0)
+    int TurnNumber = 0,
+    // A Daily Puzzle: what it is, and the fact shown once it's solved.
+    V2PuzzleDto? Puzzle = null)
 {
     public static V2GameStateDto From(string gameId, GameState state, string? yourPlayerId = null, int version = 0) => new(
         gameId, state.ActivePlayerId, state.CurrentStep.ToString(), state.CurrentStepId,
@@ -388,3 +390,10 @@ public sealed record V2OpenGameDto(string GameId, string HostChampionId, IReadOn
 // Started: the invited player has picked and the real game exists (GET
 // .../{id} works from then on). YourPlayerId: which seat the caller holds.
 public sealed record V2LobbyDto(string GameId, string HostChampionId, bool Started, string? YourPlayerId, string HostLabel);
+
+// A Daily Puzzle (DailyPuzzles), as the board and the home page show it.
+public sealed record V2PuzzleDto(string Id, string Title, string Goal, string? Hint, string FactCardId, string Fact)
+{
+    public static V2PuzzleDto? From(PuzzleDef? puzzle) => puzzle is null ? null
+        : new(puzzle.Id, puzzle.Title, puzzle.Goal, puzzle.Hint, puzzle.FactCardId, puzzle.Fact);
+}

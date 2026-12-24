@@ -244,6 +244,21 @@ public sealed class GameState
     public bool IsGameOver { get; private set; }
     public string? WinnerId { get; private set; }
 
+    // A puzzle (Data/DailyPuzzles.cs) is played out within its turns: the
+    // turn after LastTurnNumber never starts - ClearAndDraw ends the game
+    // instead, won by the player whose turn it would have been.
+    public int? LastTurnNumber { get; set; }
+
+    // Ends the game other than on life (a puzzle running out of turns).
+    public void EndGame(string? winnerId, string message)
+    {
+        if (IsGameOver) return;
+        IsGameOver = true;
+        WinnerId = winnerId;
+        LogEvent(winnerId, message);
+        _gameOverEntry = Log[^1];
+    }
+
     public void CheckGameOver()
     {
         if (IsGameOver) return;

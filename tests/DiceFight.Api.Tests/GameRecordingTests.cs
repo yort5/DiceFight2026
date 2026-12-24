@@ -156,6 +156,38 @@ public class GameRecordingTests : IDisposable
         }
     }
 
+    // A Daily Puzzle starts from its own board, not a fresh deal - so a
+    // forgotten one has to be rebuilt from that board (the record names the
+    // puzzle), or every move after would replay onto the wrong game.
+    [Fact]
+    public async Task A_Forgotten_Puzzle_Is_Restored_From_Its_Board()
+    {
+        string gameId;
+        string token;
+        JsonElement before;
+        await using (var server = Server())
+        {
+            var http = server.CreateClient();
+            var created = await (await http.PostAsync("/api/v2/puzzles/today/play", null)).Content.ReadFromJsonAsync<JsonElement>();
+            gameId = created.GetProperty("game").GetProperty("gameId").GetString()!;
+            token = created.GetProperty("seats")[0].GetProperty("token").GetString()!;
+            // A move, so there's something to replay: straight on to attacking.
+            using var pass = new HttpRequestMessage(HttpMethod.Post, $"/api/v2/games/{gameId}/pass");
+            pass.Headers.Add("X-Seat-Token", token);
+            Assert.True((await http.SendAsync(pass)).IsSuccessStatusCode);
+            before = await Get(http, gameId, token);
+        }
+
+        await using (var server = Server())
+        {
+            var after = await Get(server.CreateClient(), gameId, token);
+            foreach (var field in new[] { "dice", "activePlayerId", "currentStepId", "playerOne", "playerTwo" })
+                Assert.Equal(before.GetProperty(field).GetRawText(), after.GetProperty(field).GetRawText());
+            Assert.Equal(before.GetProperty("puzzle").GetProperty("id").GetString(), after.GetProperty("puzzle").GetProperty("id").GetString());
+            Assert.Equal("teamB", after.GetProperty("serverSeatId").GetString());
+        }
+    }
+
     private static async Task<JsonElement> Get(HttpClient http, string gameId, string token)
     {
         using var get = new HttpRequestMessage(HttpMethod.Get, $"/api/v2/games/{gameId}");

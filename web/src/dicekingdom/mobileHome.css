@@ -1703,3 +1703,34 @@
   color: var(--text);
   opacity: 1;
 }
+
+/* Daily Puzzle (2026-12-24): teal, a tipped-over question-mark die. */
+.dk-mobile .dkh-tile.is-puzzle {
+  --a: #3cc6c0;
+  --b: #137f86;
+  --lip: #0a4f55;
+  animation-delay: 0.08s;
+  text-align: left;
+}
+.dk-mobile .dkh-tile.is-puzzle:disabled {
+  opacity: 0.75;
+}
+.dk-mobile .dkh-art-puzzle {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 140px;
+  background: radial-gradient(circle at 55% 52%, rgba(255, 255, 255, 0.28), transparent 62%);
+}
+.dk-mobile .dkh-puzzle-die {
+  position: absolute;
+  top: 22px;
+  right: 28px;
+  width: 84px;
+  height: 84px;
+  rotate: -12deg;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45));
+}
+.dk-mobile .dkh-tile.is-puzzle.is-solved .dkh-puzzle-die {
+  rotate: 0deg;
+}

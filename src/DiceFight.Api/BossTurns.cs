@@ -32,7 +32,8 @@ public static class BossTurns
     public static bool Step(V2GameStore store, V2GameSession session)
     {
         var state = session.State;
-        if (session.BossId is not { } bossId || state.IsGameOver) return false;
+        // A puzzle's opponent too (DailyPuzzles) - in the default style.
+        if (!session.ServerPlaysTwo || state.IsGameOver) return false;
         var boss = state.PlayerTwo.Id;
         if (BotDriver.DecisionOwner(state) != boss) return false;
         if (DateTime.UtcNow - session.LastMoveUtc < store.BossPace) return false;
@@ -44,7 +45,7 @@ public static class BossTurns
             session.BossSkip.Clear();
             session.BossSkipTurn = state.ActivePlayerId;
         }
-        var style = DiceKingdomBosses.Find(bossId)?.Style;
+        var style = DiceKingdomBosses.Find(session.BossId)?.Style;
         for (var attempt = 0; attempt < 10; attempt++)
         {
             if (DiceKingdomBot.Decide(state, boss, session.BossSkip, style) is not { } decision) return false;

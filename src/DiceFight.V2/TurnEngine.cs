@@ -46,6 +46,15 @@ public static class TurnEngine
     {
         RequireStep(state, TurnStep.StartOfTurn);
 
+        // A puzzle's last turn is over (GameState.LastTurnNumber). Here, not
+        // at Clean Up: "at the end of your turn" abilities (Basilisk) only
+        // resolve after Clean Up returns, and still count.
+        if (state.LastTurnNumber is { } last && state.TurnNumber >= last)
+        {
+            state.EndGame(state.ActivePlayerId, $"Out of turns - {state.NameOf(state.ActivePlayerId)} wins.");
+            return;
+        }
+
         // Turn-scoped trackers reset as the new turn begins rather than
         // as the old one ends - see CleanUp's own remarks for the card
         // that forced this (an end-of-turn ability resolves after CleanUp

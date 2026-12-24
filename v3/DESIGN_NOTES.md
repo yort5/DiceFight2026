@@ -6306,3 +6306,53 @@ Archnemesis fights (BestFight) count it too. Ko picks now carry their
 effect (PendingChoice.Effect). Game 2461d07a ran Nov 28 - Dec 6 across
 deploys and drifts on replay at move 44, so the test rebuilds the spot:
 A_KO_Does_Not_Recycle_An_On_Field_Win_Condition (Osprey over Phoenix).
+
+## 2026-12-24 - Daily Puzzle
+
+User: a "daily challenge" - maybe "a game already in progress where you
+have to figure out how to win". Built as a win-this-turn puzzle, plus an
+animal fact and 10 coins for solving it (user: "We could also give them
+10 coins after the animal fact").
+- **Puzzles** (`src/DiceFight.V2/Data/DailyPuzzles.cs`): a board mid-game -
+  your turn, Main, your Reserve already rolled - built on a normal deal by
+  `PuzzleBoard` (Field/Reserve/UsedPile one die at a time). One a day by
+  UTC date, cycling (`ForDate`). Each has a title, a goal line, a hint, and
+  an animal fact. The opponent gets no energy and no Champion power on
+  your turn, so it only blocks (and answers its own choices).
+- **Engine**: `GameState.LastTurnNumber` - the turn after it never starts:
+  ClearAndDraw ends the game for the player whose turn it would be ("Out of
+  turns"). At turn start, not Clean Up, so end-of-turn abilities (Basilisk)
+  still count. `GameState.EndGame(winner, message)`.
+- **Fairness, proven** (`src/DiceFight.V2/Puzzles/PuzzleSolver.cs`): searches
+  every line of yours - fields (each distinct way to pay), action dice,
+  Globals, your Champion power, every attack arrangement (lanes as ordered
+  lists), your own picks - against EVERY block and every pick the opponent
+  is asked for, replaying each position from the puzzle through BotDriver.
+  A puzzle must be solvable, and NOT solvable with `tricks: false` (just
+  attacking). `tests/DiceFight.V2.Tests/DailyPuzzleTests.cs` checks all;
+  `tools/PuzzleCheck` prints each one's winning line (`dotnet run -c
+  Release [id]`) - use it when writing new puzzles. Each solves in < 1 s.
+- **The first seven**: Free Bird (Eagle's free field + Peregrine Falcon's
+  KO + a stacked Overcrush lane), Thick Skin (Archnemesis's Global drops a
+  blocking Rhinoceros's D to its A under an Overcrush Grizzly), Forced
+  March (Hermit Crab forces their Elephant to block a lone Rhinoceros),
+  Pack Hunter (stacked lane + Wolf's pump after blocks), Mutation (swap
+  their Elephant for their Cuttlefish), Silent Partner (Barn Owl stops a
+  blocker + stacked lane), Hungry Hippo (Hippopotamus KOs the right
+  blocker). A rules question parked: a creature at 0 D with no damage is
+  NOT KO'd (KoDiceOutOfDefense needs damage > 0) - the first "Hard Shell"
+  idea (Archnemesis on a 0-ATK Box Turtle) didn't work because of it.
+- **Server**: `api/v2/puzzles/today` (the tile: title, goal, solved today)
+  and `today/play` (a new game, the server plays teamB like a boss -
+  `V2GameSession.PuzzleId`/`ServerPlaysTwo`). Records carry `PuzzleId`, and
+  a forgotten puzzle game is rebuilt from the puzzle's board
+  (GameReplayer.InitialState). Mode "puzzle"; solving pays
+  `PlayerAccounts.PuzzleCoins` (10) once per UTC day
+  (`PlayerCollection.PuzzleSolvedDate`), and no regular game coins.
+- **Page (mobile)**: a teal Daily Puzzle tile on the home screen; an intro
+  sheet with the goal when a puzzle opens (the follow-the-action scroll
+  hides the top banner), a banner with the goal and a "Show a hint"
+  button; game over reads "Solved!" with the animal's painting and fact
+  and "+10 coins" (or "already yours today"), or "Not this time" with Try
+  again. Check: `~/.devtools/playwright/daily-puzzle-check.js` (plays the
+  day's line through the API as the page's seat; GIVE_UP=1 for a miss).

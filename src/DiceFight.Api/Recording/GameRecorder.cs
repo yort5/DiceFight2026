@@ -45,9 +45,10 @@ public sealed class GameRecorder(IGameRecordSink sink, GameRecordOptions options
             ],
             Turns = 1,
             BossId = session.BossId,
+            PuzzleId = session.PuzzleId,
             FirstPlayerId = session.State.ActivePlayerId,
         };
-        if (session.BossId is not null) session.Record.Seats[1].Bot = true;
+        if (session.ServerPlaysTwo) session.Record.Seats[1].Bot = true;
         session.RecordedActivePlayerId = session.State.ActivePlayerId;
         Save(session);
     }
@@ -117,6 +118,7 @@ public sealed class GameRecorder(IGameRecordSink sink, GameRecordOptions options
             SeatOwners = new(session.SeatOwners),
             BotSeats = [.. session.BotSeats],
             BossId = session.BossId,
+            PuzzleId = session.PuzzleId,
             Version = session.Version,
         }));
     }

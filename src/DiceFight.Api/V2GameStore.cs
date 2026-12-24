@@ -23,6 +23,9 @@ public sealed class V2GameStore(Recording.GameRecorder? recorder = null, Account
     public Recording.GameRecorder? Recorder => recorder;
     public Accounts.PlayerAccounts? Accounts => accounts;
     public TimeSpan BossPace { get; set; } = BossTurns.Pace;
+    // Which day's Daily Puzzle is "today" (PuzzlesController) - UTC today
+    // unless a test fixes it.
+    public Func<DateOnly>? PuzzleToday { get; set; }
     // Who goes first in a new game (player one, player two -> its id); null
     // = a coin flip (V2GamesController.CoinFlip). For tests: the default is
     // set once for a whole test project, the per-store one by a single test.
@@ -33,7 +36,7 @@ public sealed class V2GameStore(Recording.GameRecorder? recorder = null, Account
     public IEnumerable<V2Lobby> Lobbies => _lobbies.Values;
 
     // `id`/`seed` (and `seats`, restoring) are given only when replaying a recorded game.
-    public V2GameSession Create(GameState state, string? id = null, int? seed = null, string? bossId = null, IReadOnlyList<Seat>? seats = null)
+    public V2GameSession Create(GameState state, string? id = null, int? seed = null, string? bossId = null, IReadOnlyList<Seat>? seats = null, string? puzzleId = null)
     {
         id ??= Guid.NewGuid().ToString("N")[..8];
         var session = new V2GameSession
@@ -47,8 +50,9 @@ public sealed class V2GameStore(Recording.GameRecorder? recorder = null, Account
             ],
             Seed = seed ?? Random.Shared.Next(),
             BossId = bossId,
+            PuzzleId = puzzleId,
         };
-        if (bossId is not null) session.BotSeats.Add(state.PlayerTwo.Id);
+        if (session.ServerPlaysTwo) session.BotSeats.Add(state.PlayerTwo.Id);
         _games[id] = session;
         recorder?.Start(session);
         return session;

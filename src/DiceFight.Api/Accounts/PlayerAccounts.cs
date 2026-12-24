@@ -330,6 +330,28 @@ public sealed class PlayerAccounts(IGameRecordSink? store, ILogger<PlayerAccount
         return paid;
     }
 
+    // Coins for solving a Daily Puzzle: PuzzleCoins, the first solve of
+    // each UTC day. Under _gate.
+    private int PayPuzzleCoins(PlayerAccount player)
+    {
+        var collection = Collection(player);
+        var today = Today();
+        if (collection.PuzzleSolvedDate == today) return 0;
+        collection.PuzzleSolvedDate = today;
+        collection.Coins += PuzzleCoins;
+        return PuzzleCoins;
+    }
+
+    public const int PuzzleCoins = 10;
+
+    private string Today() => DateOnly.FromDateTime((clock ?? TimeProvider.System).GetUtcNow().UtcDateTime).ToString("yyyy-MM-dd");
+
+    // Whether today's puzzle coins are already paid (the home page's tile).
+    public bool SolvedPuzzleToday(PlayerAccount player)
+    {
+        lock (_gate) return player.Collection?.PuzzleSolvedDate == Today();
+    }
+
     // Counts a finished boss battle and pays its reward: FirstWin the first
     // time this boss is beaten, Rematch after. Under _gate.
     private BossResult SettleBoss(PlayerAccount player, string bossId, bool won)
@@ -370,7 +392,7 @@ public sealed class PlayerAccounts(IGameRecordSink? store, ILogger<PlayerAccount
         lock (_gate)
         {
             // Not a seat the server plays (a boss's) - its token stays there.
-            foreach (var seat in session.Seats.Where(s => session.BossId is null || !session.BotSeats.Contains(s.PlayerId)))
+            foreach (var seat in session.Seats.Where(s => !session.ServerPlaysTwo || !session.BotSeats.Contains(s.PlayerId)))
                 session.SeatOwners[seat.PlayerId] = creator.Id;
             Touch(session, creator);
         }
@@ -426,7 +448,7 @@ public sealed class PlayerAccounts(IGameRecordSink? store, ILogger<PlayerAccount
     {
         // A boss battle's seats are fixed from the start: the boss is the
         // computer, the other seat the player, whoever asks for a hint.
-        if (session.BossId is not null) return;
+        if (session.ServerPlaysTwo) return;
         lock (_gate)
         {
             if (!session.BotSeats.Add(seatId)) return;
@@ -466,8 +488,9 @@ public sealed class PlayerAccounts(IGameRecordSink? store, ILogger<PlayerAccount
 
         }
         var owners = session.SeatOwners.Values.Distinct().Count();
-        game.Mode = session.BossId is not null ? "boss" : session.BotSeats.Count > 0 ? "computer" : owners > 1 ? "online" : "local";
+        game.Mode = session.PuzzleId is not null ? "puzzle" : session.BossId is not null ? "boss" : session.BotSeats.Count > 0 ? "computer" : owners > 1 ? "online" : "local";
         game.BossId = session.BossId;
+        game.PuzzleId = session.PuzzleId;
         var others = session.SeatOwners.Where(kv => kv.Value != owner.Id).Select(kv => Get(kv.Value)?.Name).FirstOrDefault(n => n is not null);
         if (others is not null) game.OpponentName = others;
 
@@ -486,7 +509,10 @@ public sealed class PlayerAccounts(IGameRecordSink? store, ILogger<PlayerAccount
             // Settled once: Touch runs again on later visits to the game.
             if (session.BossId is { } bossId && game.Result is not null && game.BossResult is null)
                 game.BossResult = SettleBoss(owner, bossId, game.Result == "win");
-            game.CoinsEarned ??= !endingNow || game.Mode == "local" || human.Count == 0 ? 0 : PayGameCoins(owner);
+            // A puzzle pays only for solving it, once a day (PayPuzzleCoins).
+            game.CoinsEarned ??= !endingNow || game.Mode == "local" || human.Count == 0 ? 0
+                : session.PuzzleId is not null ? (game.Result == "win" ? PayPuzzleCoins(owner) : 0)
+                : PayGameCoins(owner);
         }
         Save(owner);
     }
