@@ -6414,3 +6414,8 @@ of the night US time, like 4am central"). `DailyPuzzles.DayAt` gives the
 puzzle's day, following daylight saving; both the puzzle and its 10 coins
 use it. The daily coins and the per-day game coins still reset at midnight
 UTC.
+
+**2026-12-25: solid corners on the home page's dice.** The user saw the
+background through them: the rounded faces leave a gap where three meet.
+`.dkh-die-core`, a square-cornered cube 1.5px inside the faces, fills it.
+Check: home-dice-check.js (in ~/.devtools/playwright).

@@ -334,6 +334,7 @@
   transition: transform 1.1s cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 .dk-mobile .dkh-die-face {
+  --z: calc(var(--s) / 2);
   position: absolute;
   inset: 0;
   display: grid;
@@ -344,12 +345,21 @@
   color: #fff;
   backface-visibility: hidden;
 }
-.dk-mobile .dkh-die-face.is-f0 { transform: translateZ(calc(var(--s) / 2)); }
-.dk-mobile .dkh-die-face.is-f1 { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
-.dk-mobile .dkh-die-face.is-f2 { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); }
-.dk-mobile .dkh-die-face.is-f3 { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); }
-.dk-mobile .dkh-die-face.is-f4 { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); }
-.dk-mobile .dkh-die-face.is-f5 { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); }
+/* A square-cornered cube just inside the faces: their rounded corners leave
+   a gap where three meet, and you could see through the die there. */
+.dk-mobile .dkh-die-core {
+  --z: calc(var(--s) / 2 - 1.5px);
+  position: absolute;
+  inset: 1.5px;
+  background: color-mix(in srgb, var(--tone) 84%, #000);
+  backface-visibility: hidden;
+}
+.dk-mobile .dkh-die-cube .is-f0 { transform: translateZ(var(--z)); }
+.dk-mobile .dkh-die-cube .is-f1 { transform: rotateY(180deg) translateZ(var(--z)); }
+.dk-mobile .dkh-die-cube .is-f2 { transform: rotateY(90deg) translateZ(var(--z)); }
+.dk-mobile .dkh-die-cube .is-f3 { transform: rotateY(-90deg) translateZ(var(--z)); }
+.dk-mobile .dkh-die-cube .is-f4 { transform: rotateX(90deg) translateZ(var(--z)); }
+.dk-mobile .dkh-die-cube .is-f5 { transform: rotateX(-90deg) translateZ(var(--z)); }
 
 /* ---- The logo ---- */
 /* A filled crown, coloured by its parent (the logo's K, the boss tile, the ladder's rungs). */

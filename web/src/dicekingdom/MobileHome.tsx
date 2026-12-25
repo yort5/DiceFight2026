@@ -271,6 +271,7 @@ function HeroDie({ energy, side, startFace }: { energy: string; side: "left" | "
       <span className={`dkh-die-hop${roll.turns === 0 ? "" : roll.turns % 2 ? " is-odd" : " is-even"}`}>
         <span className="dkh-die-tilt">
           <span className="dkh-die-cube" style={{ transform: `rotateX(${x + roll.turns * 360}deg) rotateY(${y + roll.turns * 720}deg)` }}>
+            {DIE_FACES.map((_, i) => <span key={`core${i}`} className={`dkh-die-core is-f${i}`} />)}
             {DIE_FACES.map((Face, i) => (
               <span key={i} className={`dkh-die-face is-f${i}`}><Face size={24} /></span>
             ))}
