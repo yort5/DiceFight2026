@@ -22,6 +22,8 @@ export interface Die3D {
   /** The rolled face's energy, from the live die. */
   energy?: { type: string; amount: number };
   mine: boolean;
+  /** Its energy type, for its ink (faces.ts). */
+  type?: string;
 }
 
 // Which way is "up" in each side's picture, in the die's own axes - read off
@@ -86,7 +88,7 @@ export async function roll3d(dice: Die3D[], onLand: (id: string) => void): Promi
       const energy = side === topFace[i]
         ? die.energy
         : face.kind === "energy" ? { type: face.icon, amount: face.amount } : undefined;
-      return drawFace({ face, energy, mine: die.mine });
+      return drawFace({ face, energy, mine: die.mine, type: die.type });
     }));
   }));
 

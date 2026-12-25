@@ -4,28 +4,30 @@
 // of text links, a "Play vs Computer" checkbox and two columns of Champion
 // buttons. Now it's a lobby in two steps:
 //
-//   MobileHome  - key art (a fan of the card paintings, two dice to roll),
-//                 who you are and your coins, a game to continue, then one
-//                 tile per way to play and per place to go.
+//   MobileHome  - the title page of a naturalist's journal (2026-12-25,
+//                 v3/DESIGN_NOTES.md; before that a dusk sky and jewel
+//                 buttons): who you are and your coins, the big way to play,
+//                 a game to continue, then the entries.
 //   MobileSetup - the Champion pick for the way you chose, at ?play=<mode>
 //                 so the phone's back button returns to the home.
 //
 // DiceKingdomMobilePage.tsx still owns the game; these two only decide
 // what to start. The desktop page keeps the old shared pickers.
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { navigate, type Route } from "../router";
 import { ScreenMenu } from "../ScreenMenu";
 import { hasPainting, paintingSrc } from "./cardArt";
 import { OPPONENT_PICKS, PLAYSTYLES, championLabel, usePowerText, type ChampionChoice } from "./ChampionPicker";
 import { CUSTOM_TEAM_PICK, pendingCustomTeam, type CustomTeam } from "./customTeams";
-import { CHAMPION_ICONS, ENERGY_ICONS, EnergyBadge, TardigradeIcon, type IconComponent } from "./icons";
-import { BOSS_FACES, BackIcon, BuilderIcon, CheckIcon, CoinIcon, Crown, Line, PackArt, PawIcon, Sky, tone } from "./kingdomArt";
+import { ChampionArt, hasChampionArt } from "./championArt";
+import { EnergyBadge } from "./icons";
+import { BOSS_FACES, BackIcon, BuilderIcon, CheckIcon, Line, tone } from "./kingdomArt";
 import { ago, useResumeGames, type Resumed } from "./lobby";
 import { players, type BossLadder, type Collection, type Me } from "./player";
 import { puzzles } from "./api";
 import { describeSavedGame, rememberSeats } from "./seats";
-import { playSound } from "./sound";
-import type { CardDef, PuzzleToday } from "./types";
+import type { PuzzleToday } from "./types";
+import octopus from "./assets/journal/octopus.webp";
 import "./mobileHome.css";
 
 const HOME: Route = "/dice-kingdom/mobile";
@@ -87,239 +89,22 @@ const DieIcon = ({ size }: { size?: number }) => (
     ))}
   </Line>
 );
-const BookIcon = ({ size }: { size?: number }) => (
-  <Line size={size}>
-    <path d="M12 6.8C10 5.3 7 4.8 3.5 5.2v13c3.5-.4 6.5.1 8.5 1.6 2-1.5 5-2 8.5-1.6v-13C17 4.8 14 5.3 12 6.8zM12 6.8v13" />
-  </Line>
-);
 const CloseIcon = () => <Line size={14}><path d="M6 6l12 12M18 6 6 18" /></Line>;
-const PlayIcon = ({ size = 20 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19.5 12z" fill="currentColor" /></svg>
-);
+// ---- The title page ----
 
-function useReducedMotion(): boolean {
-  const [reduced] = useState(() => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
-  return reduced;
-}
-
-// ---- Key art: a fan of the card paintings ----
-
-// The showiest of the vintage paintings (cardArt.tsx). Not the family
-// photos - those are a Super Rare's reward, not the front door.
-const HERO_CARDS: { id: string; name: string }[] = [
-  { id: "DPS056", name: "Caracal" },
-  { id: "DOOM013", name: "Cassowary" },
-  { id: "DK-WING-03", name: "Hummingbird" },
-  { id: "CW056", name: "Peacock" },
-  { id: "MSW020", name: "Puffin" },
-  { id: "DPS031", name: "Woodpecker" },
-  { id: "DK-EYE-07", name: "Elephant" },
-  { id: "DK-CLAW-03", name: "Grizzly Bear" },
-  { id: "DK-WING-01", name: "Osprey" },
-  { id: "DK-WING-08", name: "Phoenix" },
-  { id: "CW054", name: "Red Panda" },
-  { id: "DK-EYE-01", name: "Barn Owl" },
-  { id: "DPS086", name: "Lionfish" },
-  { id: "DPS152", name: "Starfish" },
-  { id: "DK-SHELL-02", name: "Musk Ox" },
-  { id: "DPS148", name: "Bison" },
-  { id: "WOL071", name: "Polar Bear" },
-  { id: "GOTG021", name: "Chipmunk" },
-  { id: "DK-EYE-05", name: "Magpie" },
-  { id: "DK-WING-05", name: "Monarch Butterfly" },
-  { id: "DOOM017", name: "Platypus" },
-  { id: "AI031", name: "Raven" },
-];
-const FAN = [-2, -1, 0, 1, 2];
-const FLIP_MS = 520;
-const AUTO_FLIP_MS = 3400;
-
-function dealHand(): number[] {
-  const deck = HERO_CARDS.map((_, i) => i);
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [deck[i], deck[j]] = [deck[j], deck[i]];
-  }
-  return deck.slice(0, FAN.length);
-}
-
-function HeroFan({ cardsById }: { cardsById: Map<string, CardDef> }) {
-  const [hand, setHand] = useState(dealHand);
-  const [flipping, setFlipping] = useState<number | null>(null);
-  const reduced = useReducedMotion();
-  const handRef = useRef(hand);
-  const busyRef = useRef(false);
-  const timers = useRef<number[]>([]);
-  useEffect(() => {
-    handRef.current = hand;
-  }, [hand]);
-
-  // Turn one card of the fan over to an animal that isn't showing. The
-  // next painting loads first, so the turn never lands on a blank card.
-  function turn(slot: number) {
-    if (busyRef.current) return;
-    const showing = handRef.current;
-    const rest = HERO_CARDS.map((_, i) => i).filter((i) => !showing.includes(i));
-    const next = rest[Math.floor(Math.random() * rest.length)];
-    busyRef.current = true;
-    const img = new Image();
-    img.onload = () => {
-      setFlipping(slot);
-      timers.current.push(
-        window.setTimeout(() => setHand((h) => h.map((card, i) => (i === slot ? next : card))), FLIP_MS / 2),
-        window.setTimeout(() => {
-          setFlipping(null);
-          busyRef.current = false;
-        }, FLIP_MS),
-      );
-    };
-    img.onerror = () => {
-      busyRef.current = false;
-    };
-    img.src = paintingSrc(HERO_CARDS[next].id)!;
-  }
-
-  useEffect(() => {
-    const pending = timers.current;
-    const auto = reduced
-      ? null
-      : window.setInterval(() => {
-          if (!document.hidden) turn(Math.floor(Math.random() * FAN.length));
-        }, AUTO_FLIP_MS);
-    return () => {
-      if (auto !== null) window.clearInterval(auto);
-      pending.forEach((t) => window.clearTimeout(t));
-      pending.length = 0;
-      busyRef.current = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reduced]);
-
-  return (
-    <div className="dkh-fan">
-      {FAN.map((offset, slot) => {
-        const card = HERO_CARDS[hand[slot]];
-        const def = cardsById.get(card.id);
-        const energy = def?.energyTypes[0];
-        return (
-          <button
-            key={slot}
-            type="button"
-            className={`dkh-card${flipping === slot ? " is-flipping" : ""}`}
-            style={{ ["--i" as string]: offset, zIndex: 3 - Math.abs(offset) }}
-            aria-label={`${def?.name ?? card.name} - tap for another animal`}
-            onClick={() => {
-              playSound("cardFlip");
-              turn(slot);
-            }}
-          >
-            <span className="dkh-card-bob">
-              <span className="dkh-card-face">
-                <img src={paintingSrc(card.id)!} alt="" draggable={false} />
-                <span className="dkh-card-name">{def?.name ?? card.name}</span>
-                {energy && ENERGY_ICONS[energy] && (
-                  <span className="dkh-card-energy"><EnergyBadge type={energy} size={20} /></span>
-                )}
-              </span>
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-// ---- Key art: two dice to roll ----
-
-const DIE_FACES: IconComponent[] = [
-  ENERGY_ICONS.Claw, ENERGY_ICONS.Shell, ENERGY_ICONS.Wing, ENERGY_ICONS.Eye, ENERGY_ICONS.Wild, TardigradeIcon,
-];
-// The cube's turn that brings each face (front, back, right, left, top, bottom) to the front.
-const FACE_TURN: [number, number][] = [[0, 0], [0, 180], [0, -90], [0, 90], [-90, 0], [90, 0]];
-
-function HeroDie({ energy, side, startFace }: { energy: string; side: "left" | "right"; startFace: number }) {
-  const [roll, setRoll] = useState({ face: startFace, turns: 0 });
-  const reduced = useReducedMotion();
-
-  function throwDie() {
-    setRoll((r) => {
-      const face = (r.face + 1 + Math.floor(Math.random() * 5)) % 6;
-      return { face, turns: r.turns + 1 };
-    });
-  }
-
-  // One roll of its own as the page settles, so it reads as a die and not a logo.
-  useEffect(() => {
-    if (reduced) return;
-    const timer = window.setTimeout(throwDie, side === "left" ? 1100 : 1350);
-    return () => window.clearTimeout(timer);
-  }, [reduced, side]);
-
-  const [x, y] = FACE_TURN[roll.face];
-  return (
-    <button
-      type="button"
-      className={`dkh-die is-${side}`}
-      style={tone(energy)}
-      aria-label="Roll the die"
-      onClick={() => {
-        playSound("roll");
-        throwDie();
-      }}
-    >
-      {/* Alternating names restart the hop without remounting the cube mid-turn. */}
-      <span className={`dkh-die-hop${roll.turns === 0 ? "" : roll.turns % 2 ? " is-odd" : " is-even"}`}>
-        <span className="dkh-die-tilt">
-          <span className="dkh-die-cube" style={{ transform: `rotateX(${x + roll.turns * 360}deg) rotateY(${y + roll.turns * 720}deg)` }}>
-            {DIE_FACES.map((_, i) => <span key={`core${i}`} className={`dkh-die-core is-f${i}`} />)}
-            {DIE_FACES.map((Face, i) => (
-              <span key={i} className={`dkh-die-face is-f${i}`}><Face size={24} /></span>
-            ))}
-          </span>
-        </span>
-      </span>
-    </button>
-  );
-}
-
-// ---- The logo ----
-
-// Four letters, four energies: DICE is spelled on a die of each.
-const LOGO_DICE: [string, string][] = [["D", "Claw"], ["I", "Shell"], ["C", "Wing"], ["E", "Eye"]];
-const LOGO_WORD = [..."KINGDOM"];
-
-// 2026-11-11, user: "I'd like to try something different/better for the
-// words 'Dice Kingdom'" - it was one line of gradient type. Each KINGDOM
-// letter is two layers (a dark outline with its drop, the gold face over
-// it) on an arch; --i is its place from the middle.
+/** The name, set in old type: the plate's caption on the home, a line of its own elsewhere. */
 function Wordmark({ small = false }: { small?: boolean }) {
   return (
     <h1 className={`dkh-logo${small ? " is-small" : ""}`}>
-      <span className="dkh-visually-hidden">Dice Kingdom</span>
-      <span className="dkh-logo-dice" aria-hidden="true">
-        {LOGO_DICE.map(([letter, energy], n) => (
-          <span key={letter} className="dkh-logo-die" style={{ ...tone(energy), ["--n" as string]: n }}>
-            <b>{letter}</b>
-          </span>
-        ))}
-      </span>
-      <span className="dkh-logo-word" aria-hidden="true">
-        {LOGO_WORD.map((letter, n) => (
-          <span key={n} className="dkh-logo-ch" data-ch={letter} style={{ ["--i" as string]: n - 3 }}>
-            {letter}
-            {n === 0 && <Crown className="dkh-logo-crown" />}
-          </span>
-        ))}
-      </span>
+      <span>Dice</span> <b>Kingdom</b>
     </h1>
   );
 }
 
-/** The key-art band alone, for the screens between the home and a game (waiting for an opponent, an invite's pick). */
+/** The name alone, for the screens between the home and a game (waiting for an opponent, an invite's pick). */
 export function MobileBrand() {
   return (
-    <header className="dkh-hero is-compact">
-      <Sky />
+    <header className="dkh-brand">
       <Wordmark small />
     </header>
   );
@@ -327,18 +112,16 @@ export function MobileBrand() {
 
 // ---- The home ----
 
-function Go({ to, search = FROM, className, style, children }: {
+function Go({ to, search = FROM, className, children }: {
   to: Route;
   search?: string;
   className: string;
-  style?: CSSProperties;
   children: ReactNode;
 }) {
   return (
     <a
       href={to + search}
       className={className}
-      style={style}
       onClick={(e) => {
         if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
@@ -350,31 +133,21 @@ function Go({ to, search = FROM, className, style, children }: {
   );
 }
 
-// ---- The tiles' art (2026-11-11, user: "a bit more pizzaz ... instead of
-// just being a bunch of boxes with text in them") ----
+/** A line ruled by hand between the entries. */
+const Rule = () => (
+  <svg className="dkh-rule" viewBox="0 0 350 5" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 2.6Q60 1.4 130 2.7T260 2.2T350 2.9" fill="none" stroke="currentColor" strokeWidth="1.3" vectorEffect="non-scaling-stroke" />
+  </svg>
+);
 
-/** A paper plane and the loop it flew. */
-function PlaneArt() {
-  return (
-    <svg className="dkh-art dkh-art-plane" viewBox="0 0 120 92" aria-hidden="true">
-      <path className="dkh-art-trail" d="M2 68c12 4 28 1 34-12 5-11-6-20-13-13-7 8 7 19 21 15 8-2 14-4 20-6" />
-      <g className="dkh-art-float">
-        <path d="M112 8 44 34l26 16z" fill="#fff8ec" />
-        <path d="M112 8 70 50l14 28z" fill="#cfe4f8" />
-        <path d="M70 50l2 20 9-9z" fill="#9cc3ea" />
-      </g>
-    </svg>
-  );
-}
-
-/** Player 1's and Player 2's chips. */
-function ChipsArt() {
-  return (
-    <span className="dkh-art dkh-art-chips" aria-hidden="true">
-      <i className="is-two">2</i>
-      <i className="is-one">1</i>
-    </span>
-  );
+/** The Champion who stands on the Quick Match block: whoever you played last. */
+function frontChampion(): string {
+  try {
+    const id = localStorage.getItem(LAST_CHAMPION_KEY);
+    return hasChampionArt(id) ? id! : "Wolf";
+  } catch {
+    return "Wolf";
+  }
 }
 
 function teamSummary(team: CustomTeam): string {
@@ -383,8 +156,7 @@ function teamSummary(team: CustomTeam): string {
   return `${team.championId ? championLabel(team.championId) : "No Champion"} · ${dice} card dice · ${tardigrades} Tardigrades`;
 }
 
-export function MobileHome({ cardsById, error, onResume }: {
-  cardsById: Map<string, CardDef>;
+export function MobileHome({ error, onResume }: {
   error: string | null;
   onResume: (r: Resumed) => void;
 }) {
@@ -398,6 +170,7 @@ export function MobileHome({ cardsById, error, onResume }: {
   const [showAll, setShowAll] = useState(false);
   const { games, note, resume, forget } = useResumeGames(onResume);
   const team = pendingCustomTeam();
+  const [champion] = useState(frontChampion);
 
   useEffect(() => {
     let live = true;
@@ -450,38 +223,32 @@ export function MobileHome({ cardsById, error, onResume }: {
 
   return (
     <div className="dkh">
-      <header className="dkh-hero">
-        <Sky />
+      <header className="dkh-title">
+        <img className="dkh-plate" src={octopus} alt="" draggable={false} />
         <div className="dkh-top">
           <Go to="/dice-kingdom/account" className="dkh-player">
-            <span className="dkh-avatar">{me?.name ? me.name.trim().charAt(0).toUpperCase() : <PawIcon />}</span>
-            <span className="dkh-player-text">
-              <b>{me === undefined ? " " : (me?.name ?? "Guest")}</b>
-              <small>
-                {me === undefined ? " " : me?.name ? `${wins} ${wins === 1 ? "win" : "wins"}` : "Make an account"}
-              </small>
-            </span>
+            <span>{me === undefined ? "\u00a0" : (me?.name ?? "Guest")}</span>
+            {me?.name && <small>{wins} {wins === 1 ? "win" : "wins"}</small>}
           </Go>
           <span className="dkh-top-gap" />
           {coins !== undefined && (
             <Go to="/dice-kingdom/packs" className="dkh-coins">
-              <CoinIcon />
-              <b>{coins}</b>
-              <span className="dkh-visually-hidden"> coins</span>
-              {daily > 0 && <span className="dkh-coins-plus">+{daily}</span>}
+              <span>{coins} coins</span>
+              {daily > 0 && <b className="dkh-coins-plus">+{daily}</b>}
             </Go>
           )}
           <ScreenMenu screen="start" startRoute={HOME} />
         </div>
-        {daily > 0 && <p className="dkh-toast" role="status"><CoinIcon size={16} /> Daily bonus: +{daily} coins</p>}
-        <div className="dkh-stage">
-          <HeroFan cardsById={cardsById} />
-          <HeroDie energy="Claw" side="left" startFace={0} />
-          <HeroDie energy="Eye" side="right" startFace={3} />
-        </div>
+        {daily > 0 && <p className="dkh-toast" role="status">Daily bonus: +{daily} coins</p>}
         <Wordmark />
-        <p className="dkh-tagline">Roll the dice. Rally the wild.</p>
+        <p className="dkh-tagline">Roll the dice.<br />Rally the wild.</p>
+        <span className={`dkh-champ is-${champion}`}><ChampionArt id={champion} /></span>
       </header>
+
+      <button type="button" className="dkh-quick" onClick={() => openSetup("computer")}>
+        <b>Quick match</b>
+        <span>You against the computer</span>
+      </button>
 
       <main className="dkh-body">
         {error && <p className="dkm-error dkh-error">{error}</p>}
@@ -490,7 +257,6 @@ export function MobileHome({ cardsById, error, onResume }: {
         {shown.map((g) => (
           <div key={g.gameId} className="dkh-continue">
             <button type="button" className="dkh-continue-main" onClick={() => resume(g)}>
-              <span className="dkh-continue-dot" aria-hidden="true" />
               <span className="dkh-continue-text">
                 <small>Continue</small>
                 <b>{g.label ?? `Game ${g.gameId}`}</b>
@@ -499,7 +265,6 @@ export function MobileHome({ cardsById, error, onResume }: {
                   {ago(g.savedAt)}
                 </span>
               </span>
-              <span className="dkh-continue-go"><PlayIcon size={18} /></span>
             </button>
             <button type="button" className="dkh-continue-forget" aria-label="Forget this game" title="Forget this game"
               onClick={() => forget(g)}>
@@ -520,90 +285,52 @@ export function MobileHome({ cardsById, error, onResume }: {
           </p>
         )}
 
-        <h2 className="dkh-label">Play</h2>
-        <button type="button" className="dkh-quick" onClick={() => openSetup("computer")}>
-          <span className="dkh-quick-mark" aria-hidden="true"><ENERGY_ICONS.Claw size={120} /></span>
-          <span className="dkh-quick-text">
-            <b>Quick Match</b>
-            <span>You against the computer</span>
+        <button type="button" className="dkh-entry is-puzzle" disabled={puzzleBusy} onClick={playPuzzle}>
+          <span className="dkh-entry-text">
+            <small>Today's puzzle</small>
+            <b>{puzzle?.title ?? "Win this turn"}</b>
+            <span>
+              {puzzleBusy ? "Setting up the board..."
+                : puzzle?.solvedToday ? "Solved. Try it again any time."
+                : `Win this turn, and it's worth ${puzzle?.coins ?? 10} coins.`}
+            </span>
           </span>
-          <span className="dkh-quick-go"><PlayIcon size={24} /></span>
-        </button>
-
-        <button type="button" className={`dkh-tile is-wide is-puzzle${puzzle?.solvedToday ? " is-solved" : ""}`}
-          disabled={puzzleBusy} onClick={playPuzzle}>
-          <PuzzleArt solved={!!puzzle?.solvedToday} />
-          <b>Daily Puzzle</b>
-          <span>
-            {puzzle ? <>{puzzle.title} - win this turn</> : "A new one every day - win this turn"}
-          </span>
-          <span className="dkh-tile-foot">
-            {puzzleBusy ? "Setting up the board..." : puzzle?.solvedToday ? "Solved today - try it again any time" : `Solve it for ${puzzle?.coins ?? 10} coins`}
-          </span>
+          <span className="dkh-die" aria-hidden="true">{puzzle?.solvedToday ? <CheckIcon size={34} /> : "?"}</span>
         </button>
         {puzzleError && <p className="dkm-error dkh-error">{puzzleError}</p>}
+        <Rule />
 
-        <Go to="/dice-kingdom/bosses" className="dkh-tile is-wide is-boss">
-          <span className="dkh-art dkh-art-boss" aria-hidden="true">
-            <span className="dkh-boss-card">
-              {bossCard && <img src={paintingSrc(bossCard)!} alt="" loading="lazy" />}
-            </span>
-            <Crown />
-          </span>
-          <b>Boss Ladder</b>
-          <span>
-            {!ladder ? "Beat the bosses, win their dice"
-              : nextBoss ? `Next: ${nextBoss.name}`
-              : beaten === ladder.bosses.length ? "Every boss beaten!" : "Beat the bosses, win their dice"}
-          </span>
-          {ladder && ladder.bosses.length > 0 && (
-            <span className="dkh-rungs" role="img" aria-label={`${beaten} of ${ladder.bosses.length} bosses beaten`}>
-              {ladder.bosses.map((b) => <Crown key={b.id} className={`is-${b.status}`} />)}
-            </span>
+        <Go to="/dice-kingdom/bosses" className="dkh-entry is-boss">
+          {bossCard && (
+            <span className="dkh-print" aria-hidden="true"><img src={paintingSrc(bossCard)!} alt="" loading="lazy" /></span>
           )}
-        </Go>
-
-        <div className="dkh-grid">
-          <button type="button" className="dkh-tile is-friend" onClick={() => openSetup("friend")}>
-            <PlaneArt />
-            <b>Play a Friend</b>
-            <span>Online - send them an invite link</span>
-          </button>
-          <button type="button" className="dkh-tile is-local" onClick={() => openSetup("local")}>
-            <ChipsArt />
-            <b>Pass &amp; Play</b>
-            <span>Two players, one device</span>
-          </button>
-        </div>
-
-        <Go to="/dice-kingdom/packs" className={`dkh-tile is-wide is-gold${packReady ? " is-ready" : ""}`}>
-          <PackArt />
-          <b>Card Packs</b>
-          <span>
-            {!collection ? "Spend coins on new dice"
-              : packReady ? "A pack is ready to open!"
-              : `${collection.packPrice - collection.coins} more coins to the next pack`}
+          <span className="dkh-entry-text">
+            <small>Boss ladder{ladder && ladder.bosses.length > 0 ? `, ${beaten} of ${ladder.bosses.length} beaten` : ""}</small>
+            <b>{nextBoss ? nextBoss.name : ladder && beaten === ladder.bosses.length ? "Every boss beaten" : "The bosses"}</b>
+            <span>{nextBoss ? "Next up. Beat them, win their dice." : "Beat the bosses, win their dice."}</span>
           </span>
-          {collection && !packReady && (
-            <span className="dkh-meter" aria-hidden="true">
-              <i style={{ width: `${Math.round((100 * collection.coins) / collection.packPrice)}%` }} />
-            </span>
-          )}
-          {collection && <span className="dkh-tile-foot">{owned} {owned === 1 ? "card" : "cards"} collected</span>}
         </Go>
+        <Rule />
 
-        <h2 className="dkh-label">More</h2>
-        <div className="dkh-grid">
-          <Go to="/teambuilder" search="" className="dkh-tile is-slim">
-            <span className="dkh-tile-icon"><BuilderIcon size={20} /></span>
-            <b>Team Builder</b>
-          </Go>
-          <Go to="/dice-kingdom/how-to-play" className="dkh-tile is-slim">
-            <span className="dkh-tile-icon"><BookIcon size={20} /></span>
-            <b>How to Play</b>
-            {newPlayer && <em className="dkh-tag">Start here</em>}
-          </Go>
-        </div>
+        <Go to="/dice-kingdom/packs" className="dkh-entry">
+          <span className="dkh-entry-text">
+            <small>Card packs{collection ? `, ${owned} ${owned === 1 ? "card" : "cards"} collected` : ""}</small>
+            <b>
+              {!collection ? "Spend coins on new dice"
+                : packReady ? "A pack is ready to open"
+                : `${collection.packPrice - collection.coins} more ${collection.packPrice - collection.coins === 1 ? "coin" : "coins"} to a pack`}
+            </b>
+          </span>
+          <span className={`dkh-packet${packReady ? " is-ready" : ""}`} aria-hidden="true"><i>Set 1</i></span>
+        </Go>
+        <Rule />
+
+        <nav className="dkh-also">
+          <button type="button" onClick={() => openSetup("friend")}>Play a friend<small>online, by invite link</small></button>
+          <button type="button" onClick={() => openSetup("local")}>Pass &amp; play<small>two players, one device</small></button>
+          <Go to="/teambuilder" search="" className="">Team builder<small>make your own team</small></Go>
+          <Go to="/dice-kingdom/how-to-play" className="">How to play<small>{newPlayer ? "start here" : "the rules"}</small></Go>
+        </nav>
       </main>
     </div>
   );
@@ -645,12 +372,11 @@ function ChampionCards({ champions, value, onPick, compact = false, lead }: {
       <div className={`dks-champs${compact ? " is-compact" : ""}`}>
         {lead}
         {champions.map((c) => {
-          const Icon = CHAMPION_ICONS[c.id];
           const on = value === c.id;
           return (
             <button key={c.id} type="button" className={`dks-champ${on ? " is-on" : ""}`} style={tone(c.energy)}
               aria-pressed={on} onClick={() => onPick(c.id)}>
-              <span className="dks-champ-art"><Icon size={compact ? 26 : 54} /></span>
+              <span className="dks-champ-art"><ChampionArt id={c.id} /></span>
               <span className="dks-champ-name">{championLabel(c.id)}</span>
               {!compact && (
                 <span className="dks-champ-meta">
@@ -786,23 +512,5 @@ export function MobileSetup({ mode, champions, busy, error, onBack, onStart }: {
         </button>
       </div>
     </div>
-  );
-}
-
-// The Daily Puzzle tile's picture: a die with a question mark, tipped
-// over - a check mark once today's is solved.
-function PuzzleArt({ solved }: { solved: boolean }) {
-  return (
-    <span className="dkh-art dkh-art-puzzle" aria-hidden="true">
-      <svg viewBox="0 0 100 100" className="dkh-puzzle-die">
-        <rect x="14" y="14" width="72" height="72" rx="16" fill="#fff8ec" stroke="#0d4a4f" strokeWidth="5" />
-        {solved
-          ? <path d="M32 52 45 65 69 37" fill="none" stroke="#18805b" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
-          : <>
-              <path d="M38 40a12 12 0 1 1 18 10c-4 3-6 5-6 10" fill="none" stroke="#0d4a4f" strokeWidth="9" strokeLinecap="round" />
-              <circle cx="50" cy="72" r="5.5" fill="#0d4a4f" />
-            </>}
-      </svg>
-    </span>
   );
 }

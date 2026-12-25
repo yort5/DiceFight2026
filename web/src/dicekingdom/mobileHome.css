@@ -1,20 +1,11 @@
-/* The mobile launch page and its setup step (MobileHome.tsx). Everything
-   sits under .dk-mobile, so it reads that page's tokens (dicekingdom.css)
-   and follows the light/dark preference - except the key-art band, which
-   is a dusk sky in both. dkh- is the home, dks- the setup step. The rules
-   under `:is(.dk-mobile, .dkp)` are the ones the side pages borrow
-   (kingdomArt.tsx, PageShell.tsx, kingdomPages.css). */
+/* The mobile home and its setup step (MobileHome.tsx). dkh- is the home,
+   dks- the setup step. The home is the title page of a naturalist's journal
+   (2026-12-25, v3/DESIGN_NOTES.md): a plate, the name in old type, a block
+   of ink to press, then entries ruled off by hand. Everything reads the
+   paper-and-ink tokens under .dk-mobile (dicekingdom.css).
 
-.dk-mobile {
-  --dkh-gold: #f2c14e;
-  --dkh-go-a: #ffb066;
-  --dkh-go-b: #f0793f;
-  --dkh-go-c: #dd5a2a;
-  --dkh-go-ink: #2a1206;
-}
-:root[data-theme="light"] .dk-mobile {
-  --dkh-gold: #a8740c;
-}
+   The rules under `:is(.dk-mobile, .dkp)` belong to the side pages
+   (kingdomArt.tsx, PageShell.tsx, kingdomPages.css). */
 
 .dk-mobile .dkh,
 .dk-mobile .dks {
@@ -23,1120 +14,386 @@
   flex-direction: column;
   min-width: 0;
 }
-:is(.dk-mobile, .dkp) .dkh-visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 
-/* ---- Key art ---- */
-:is(.dk-mobile, .dkp) .dkh-hero {
-  /* The dark palette's energy colours, whatever the theme: this band is always night. */
-  --claw: #e78a5a;
-  --shell: #6cb494;
-  --wing: #7cb8e6;
-  --eye: #c093dd;
-  --wild: #b3a892;
-  --cw: clamp(84px, 26vw, 112px);
+/* ---- The title page ---- */
+
+.dk-mobile .dkh-title {
   position: relative;
   flex: none;
-  padding: max(12px, env(safe-area-inset-top, 0px)) 0 22px;
-  border-radius: 0 0 30px 30px;
-  background: #1a1528;
-  color: #fff8ec;
-  box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.8);
+  /* Leaves the block below it on the first screen. */
+  --h: clamp(500px, calc(100svh - 104px), 602px);
+  height: var(--h);
+  overflow-x: clip;
 }
-:is(.dk-mobile, .dkp) .dkh-hero.is-compact {
-  padding: max(20px, env(safe-area-inset-top, 0px)) 0 18px;
-  margin-bottom: 16px;
-}
-/* The sky clips itself, not the band: the menu's panel hangs out of it. */
-:is(.dk-mobile, .dkp) .dkh-sky {
+.dk-mobile .dkh-plate {
   position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
-  background:
-    radial-gradient(70% 46% at 50% 47%, rgba(255, 164, 84, 0.62) 0%, rgba(226, 92, 86, 0.3) 45%, transparent 75%),
-    linear-gradient(180deg, #171427 0%, #2c2147 38%, #50305c 62%, #2a1f3f 86%, #1b1729 100%);
+  inset: 0 0 auto;
+  width: 100%;
+  height: calc(var(--h) - 172px);
+  object-fit: cover;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(#000 62%, transparent 98%);
+  mask-image: linear-gradient(#000 62%, transparent 98%);
 }
-:is(.dk-mobile, .dkp) .dkh-hero.is-compact .dkh-sky {
-  background:
-    radial-gradient(80% 90% at 50% 100%, rgba(255, 164, 84, 0.42) 0%, rgba(226, 92, 86, 0.2) 50%, transparent 80%),
-    linear-gradient(180deg, #171427 0%, #2c2147 60%, #472c58 100%);
-}
-:is(.dk-mobile, .dkp) .dkh-stars {
-  position: absolute;
-  inset: 0 0 55% 0;
-  opacity: 0.8;
-  background-image:
-    radial-gradient(1.2px 1.2px at 12% 22%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 27% 58%, #fff 50%, transparent 51%),
-    radial-gradient(1.4px 1.4px at 41% 14%, #ffe9c4 50%, transparent 51%),
-    radial-gradient(1px 1px at 58% 40%, #fff 50%, transparent 51%),
-    radial-gradient(1.3px 1.3px at 71% 18%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 83% 52%, #ffe9c4 50%, transparent 51%),
-    radial-gradient(1.2px 1.2px at 93% 28%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 6% 70%, #fff 50%, transparent 51%);
-  animation: dkh-twinkle 5s ease-in-out infinite alternate;
-}
-:is(.dk-mobile, .dkp) .dkh-rays {
-  position: absolute;
-  left: 50%;
-  top: 47%;
-  width: 150vmax;
-  height: 150vmax;
-  max-width: 900px;
-  max-height: 900px;
-  margin: max(-75vmax, -450px) 0 0 max(-75vmax, -450px);
-  background: repeating-conic-gradient(from 0deg, rgba(255, 214, 150, 0.13) 0deg 7deg, transparent 7deg 20deg);
-  -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.5) 34%, transparent 62%);
-  mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.5) 34%, transparent 62%);
-  animation: dkh-spin 90s linear infinite;
-}
-:is(.dk-mobile, .dkp) .dkh-hero.is-compact .dkh-rays {
-  top: 100%;
-}
-
-/* Who you are, your coins, the menu. */
 .dk-mobile .dkh-top {
   position: relative;
   z-index: 20;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 12px;
+  padding: max(10px, env(safe-area-inset-top, 0px)) 8px 0 12px;
 }
 .dk-mobile .dkh-top-gap {
   flex: 1;
 }
+/* Who you are and your coins: typed labels stuck on the plate. */
 .dk-mobile .dkh-player,
 .dk-mobile .dkh-coins {
+  position: relative;
   display: flex;
-  align-items: center;
-  height: 44px;
-  border-radius: 22px;
-  border: 1px solid rgba(255, 248, 236, 0.2);
-  background: rgba(20, 16, 34, 0.5);
-  color: #fff8ec;
+  align-items: baseline;
+  gap: 8px;
+  max-width: 180px;
+  padding: 9px 11px 6px;
+  background: var(--bone);
+  box-shadow: 0 1px 3px rgba(50, 34, 16, 0.5);
+  color: var(--dkm-ink);
+  font: 400 15px/1 var(--typed);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
 }
-.dk-mobile .dkh-player {
-  gap: 9px;
-  padding: 0 14px 0 5px;
-  min-width: 0;
+/* A thumb's worth of target round a small label. */
+.dk-mobile .dkh-player::after,
+.dk-mobile .dkh-coins::after {
+  content: "";
+  position: absolute;
+  inset: -8px 0;
 }
-.dk-mobile .dkh-avatar {
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(140deg, var(--dkh-go-a), var(--dkh-go-c));
-  color: var(--dkh-go-ink);
-  font: 400 18px/1 var(--display);
-}
-.dk-mobile .dkh-player-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  line-height: 1.15;
-}
-.dk-mobile .dkh-player-text b {
-  font-size: 13.5px;
-  font-weight: 700;
-  max-width: 130px;
+.dk-mobile .dkh-player span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.dk-mobile .dkh-player-text small {
-  font-size: 11px;
-  color: rgba(255, 248, 236, 0.68);
-}
-.dk-mobile .dkh-coins {
-  position: relative;
-  gap: 6px;
-  padding: 0 13px 0 10px;
-  color: #f2c14e;
-  font-size: 15px;
-  font-variant-numeric: tabular-nums;
-}
-.dk-mobile .dkh-coins b {
-  color: #fff8ec;
-  font-weight: 700;
+.dk-mobile .dkh-player small {
+  flex: none;
+  color: var(--dkm-ink-dim);
+  font-size: 13px;
 }
 .dk-mobile .dkh-coins-plus {
-  position: absolute;
-  top: -7px;
-  right: -4px;
-  padding: 2px 6px;
-  border-radius: 9px;
-  background: #f2c14e;
-  color: #2a1206;
-  font: 700 10.5px/1.2 "Work Sans", var(--sans);
-  animation: dkh-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) 0.9s both;
+  color: var(--shell);
+  font-weight: 400;
 }
-/* Only the button: the panel it opens keeps the page's own theme. */
 .dk-mobile .dkh-top .screen-menu-button {
-  border-radius: 50%;
-  border-color: rgba(255, 248, 236, 0.2);
-  background: rgba(20, 16, 34, 0.5);
-  color: #fff8ec;
+  border: 0;
+  border-radius: 0;
+  background: none;
 }
 .dk-mobile .dkh-toast {
   position: absolute;
   z-index: 15;
-  top: calc(max(12px, env(safe-area-inset-top, 0px)) + 54px);
+  top: calc(max(10px, env(safe-area-inset-top, 0px)) + 54px);
   left: 50%;
-  display: flex;
-  align-items: center;
-  gap: 6px;
   margin: 0;
-  padding: 7px 13px 7px 9px;
-  border-radius: 16px;
-  background: #f2c14e;
-  color: #2a1206;
-  font-size: 12.5px;
-  font-weight: 700;
+  padding: 9px 14px 6px;
+  background: var(--shell);
+  color: var(--dkm-on-accent);
+  font: 400 15px/1.1 var(--typed);
   white-space: nowrap;
-  box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 3px 6px rgba(50, 34, 16, 0.5);
   pointer-events: none;
   transform: translateX(-50%);
   animation: dkh-toast 4.2s ease 0.7s both;
 }
-
-/* The fan of paintings. Each card's place comes from --i (-2..2). */
-.dk-mobile .dkh-stage {
-  position: relative;
-  z-index: 1;
-  height: calc(var(--cw) * 1.82);
-  margin-top: 16px;
-}
-.dk-mobile .dkh-fan {
+.dk-mobile .dkh-logo {
   position: absolute;
-  top: 4px;
-  left: 50%;
-  width: var(--cw);
-  margin-left: calc(var(--cw) / -2);
-}
-.dk-mobile .dkh-card {
-  position: absolute;
-  top: 0;
+  bottom: 154px;
   left: 0;
-  width: 100%;
-  padding: 0;
-  transform-origin: 50% 100%;
-  transform:
-    translate(calc(var(--i) * var(--cw) * 0.47), calc(var(--i) * var(--i) * 5px))
-    rotate(calc(var(--i) * 8deg))
-    scale(calc(1.08 - var(--i) * var(--i) * 0.03));
-  animation: dkh-deal 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
-  animation-delay: calc((var(--i) + 2) * 80ms + 120ms);
-}
-.dk-mobile .dkh-card-bob {
-  display: block;
-  animation: dkh-bob 5.5s ease-in-out infinite;
-  animation-delay: calc(var(--i) * -1.1s);
-}
-.dk-mobile .dkh-card-face {
-  position: relative;
-  display: block;
-  padding: 4px 4px 0;
-  border-radius: 10px;
-  background: #fff8ec;
-  box-shadow: 0 0 0 1px rgba(42, 18, 6, 0.3), 0 14px 22px -8px rgba(0, 0, 0, 0.7);
-}
-.dk-mobile .dkh-card.is-flipping .dkh-card-face {
-  animation: dkh-flip 520ms ease-in-out;
-}
-.dk-mobile .dkh-card-face img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 480 / 544;
-  object-fit: cover;
-  border-radius: 7px;
-  background: #d8c9ad;
-  -webkit-user-drag: none;
-  user-select: none;
-}
-.dk-mobile .dkh-card-name {
-  display: block;
-  padding: 5px 2px;
-  overflow: hidden;
-  color: #2a1206;
-  font: 400 11px/1 var(--display);
-  letter-spacing: 0.04em;
+  right: 0;
+  margin: 0;
+  text-transform: none;
+  color: var(--dkm-ink);
+  font: 400 min(16vw, 64px) / 0.82 var(--display);
   text-align: center;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
-  white-space: nowrap;
 }
-.dk-mobile .dkh-card-energy {
-  position: absolute;
-  top: -6px;
-  left: -6px;
-  display: flex;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px #fff8ec;
-}
-
-/* Two dice, one either side of the fan. */
-.dk-mobile .dkh-die {
-  --s: 46px;
-  position: absolute;
-  z-index: 6;
-  bottom: -4px;
-  width: calc(var(--s) + 20px);
-  height: calc(var(--s) + 20px);
-  padding: 10px;
-  animation: dkh-drop 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 0.75s both;
-}
-.dk-mobile .dkh-die.is-left {
-  left: 5%;
-}
-.dk-mobile .dkh-die.is-right {
-  right: 5%;
-  bottom: 8px;
-  animation-delay: 0.9s;
-}
-.dk-mobile .dkh-die-hop {
+.dk-mobile .dkh-logo span,
+.dk-mobile .dkh-logo b {
   display: block;
-  width: var(--s);
-  height: var(--s);
-  perspective: 320px;
 }
-.dk-mobile .dkh-die-hop.is-odd {
-  animation: dkh-hop-a 1.1s cubic-bezier(0.3, 0, 0.3, 1);
+.dk-mobile .dkh-logo b {
+  color: var(--claw);
+  font-size: min(26vw, 118px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
 }
-.dk-mobile .dkh-die-hop.is-even {
-  animation: dkh-hop-b 1.1s cubic-bezier(0.3, 0, 0.3, 1);
+.dk-mobile .dkh-tagline {
+  position: absolute;
+  left: 18px;
+  bottom: 38px;
+  margin: 0;
+  color: var(--dkm-ink);
+  font: italic 400 24px/1.2 var(--display);
 }
-.dk-mobile .dkh-die-tilt,
-.dk-mobile .dkh-die-cube {
-  display: block;
+/* Your Champion, standing on the block below. */
+.dk-mobile .dkh-champ {
+  position: absolute;
+  right: 14px;
+  bottom: -5px;
+  width: 148px;
+  height: 168px;
+}
+.dk-mobile .dkh-champ img {
   width: 100%;
   height: 100%;
-  transform-style: preserve-3d;
+  object-fit: contain;
+  object-position: 100% 100%;
 }
-.dk-mobile .dkh-die-tilt {
-  transform: rotateX(-20deg) rotateY(24deg);
+.dk-mobile .dkh-champ.is-Armadillo,
+.dk-mobile .dkh-champ.is-GoldenEagle {
+  width: 176px;
 }
-.dk-mobile .dkh-die.is-right .dkh-die-tilt {
-  transform: rotateX(-18deg) rotateY(-28deg) rotateZ(6deg);
+.dk-mobile .dkh-champ.is-GoldenEagle {
+  bottom: 0;
 }
-.dk-mobile .dkh-die-cube {
-  transition: transform 1.1s cubic-bezier(0.2, 0.75, 0.25, 1);
+/* The name on a line of its own (MobileBrand). */
+.dk-mobile .dkh-brand {
+  padding: max(20px, env(safe-area-inset-top, 0px)) 16px 14px;
 }
-.dk-mobile .dkh-die-face {
-  --z: calc(var(--s) / 2);
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 9px;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--tone) 86%, #fff) 0%, var(--tone) 50%, color-mix(in srgb, var(--tone) 74%, #000) 100%);
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.28), inset 0 -6px 10px rgba(0, 0, 0, 0.18);
-  color: #fff;
-  backface-visibility: hidden;
+.dk-mobile .dkh-logo.is-small {
+  position: static;
+  font-size: 44px;
+  line-height: 1;
 }
-/* A square-cornered cube just inside the faces: their rounded corners leave
-   a gap where three meet, and you could see through the die there. */
-.dk-mobile .dkh-die-core {
-  --z: calc(var(--s) / 2 - 1.5px);
-  position: absolute;
-  inset: 1.5px;
-  background: color-mix(in srgb, var(--tone) 84%, #000);
-  backface-visibility: hidden;
-}
-.dk-mobile .dkh-die-cube .is-f0 { transform: translateZ(var(--z)); }
-.dk-mobile .dkh-die-cube .is-f1 { transform: rotateY(180deg) translateZ(var(--z)); }
-.dk-mobile .dkh-die-cube .is-f2 { transform: rotateY(90deg) translateZ(var(--z)); }
-.dk-mobile .dkh-die-cube .is-f3 { transform: rotateY(-90deg) translateZ(var(--z)); }
-.dk-mobile .dkh-die-cube .is-f4 { transform: rotateX(90deg) translateZ(var(--z)); }
-.dk-mobile .dkh-die-cube .is-f5 { transform: rotateX(-90deg) translateZ(var(--z)); }
-
-/* ---- The logo ---- */
-/* A filled crown, coloured by its parent (the logo's K, the boss tile, the ladder's rungs). */
-:is(.dk-mobile, .dkp) .dkh-crown {
-  display: block;
-  fill: currentColor;
-  overflow: visible;
-}
-:is(.dk-mobile, .dkp) .dkh-crown-band {
-  fill: none;
-  stroke: rgba(0, 0, 0, 0.3);
-  stroke-width: 2.5;
-  stroke-linecap: round;
+.dk-mobile .dkh-logo.is-small span,
+.dk-mobile .dkh-logo.is-small b {
+  display: inline;
+  font-size: inherit;
 }
 
-/* DICE on four dice over an arched, gold KINGDOM. The font size here is KINGDOM's. */
-.dk-mobile .dkh-logo {
-  --d: clamp(46px, 13.4vw, 60px);
-  --arc: 0.021em;
-  --tilt: 3deg;
+/* ---- The one big way in ---- */
+
+.dk-mobile .dkh-quick {
   position: relative;
-  z-index: 2;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  margin: -8px 0 0;
-  font: 400 clamp(64px, 21.4vw, 96px) / 1 var(--display);
-  text-transform: uppercase;
-  white-space: nowrap;
-  -webkit-user-select: none;
-  user-select: none;
-}
-.dk-mobile .dkh-logo-dice {
-  display: flex;
-  gap: calc(var(--d) * 0.13);
-}
-.dk-mobile .dkh-logo-die {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: var(--d);
-  height: var(--d);
-  border-radius: 24%;
-  background: linear-gradient(150deg, color-mix(in srgb, var(--tone) 78%, #fff) 0%, var(--tone) 46%, color-mix(in srgb, var(--tone) 74%, #000) 100%);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.5),
-    inset 0 calc(var(--d) * -0.09) 0 rgba(0, 0, 0, 0.16),
-    0 calc(var(--d) * 0.09) 0 color-mix(in srgb, var(--tone) 42%, #000),
-    0 calc(var(--d) * 0.22) calc(var(--d) * 0.24) calc(var(--d) * -0.06) rgba(0, 0, 0, 0.6);
-  animation:
-    dkh-drop 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.35s + var(--n) * 0.09s) both,
-    dkh-logo-hop 7s ease-in-out calc(3.2s + var(--n) * 0.11s) infinite;
-}
-.dk-mobile .dkh-logo-die:nth-child(1) { rotate: -7deg; }
-.dk-mobile .dkh-logo-die:nth-child(2) { rotate: 4deg; }
-.dk-mobile .dkh-logo-die:nth-child(3) { rotate: -3deg; }
-.dk-mobile .dkh-logo-die:nth-child(4) { rotate: 7deg; }
-.dk-mobile .dkh-logo-die b {
-  /* Anton sits high in its box; nudge it onto the die's face, clear of the shaded foot. */
-  margin-top: calc(var(--d) * -0.06);
-  color: #fffaf0;
-  font: 400 calc(var(--d) * 0.74) / 1 var(--display);
-  text-shadow: 0 calc(var(--d) * 0.04) 0 rgba(0, 0, 0, 0.28);
-}
-
-.dk-mobile .dkh-logo-word {
-  display: flex;
-  margin-top: 0.1em;
-  letter-spacing: 0;
-  animation: dkh-rise 0.6s ease 0.6s both;
-}
-/* A letter is three layers: the dropped edge (::before), the outline (its
-   own text), the gold face (::after). The outline is a ring of shadows -
-   a text stroke spikes at K's and M's corners. */
-.dk-mobile .dkh-logo-ch {
-  --ring: #4a1c0c;
-  position: relative;
-  margin: 0 0.012em;
-  color: var(--ring);
-  transform: translateY(calc(var(--i) * var(--i) * var(--arc))) rotate(calc(var(--i) * var(--tilt)));
-  text-shadow:
-    0.05em 0 0 var(--ring), 0.043em 0.025em 0 var(--ring), 0.025em 0.043em 0 var(--ring),
-    0 0.05em 0 var(--ring), -0.025em 0.043em 0 var(--ring), -0.043em 0.025em 0 var(--ring),
-    -0.05em 0 0 var(--ring), -0.043em -0.025em 0 var(--ring), -0.025em -0.043em 0 var(--ring),
-    0 -0.05em 0 var(--ring), 0.025em -0.043em 0 var(--ring), 0.043em -0.025em 0 var(--ring);
-}
-.dk-mobile .dkh-logo-ch::before,
-.dk-mobile .dkh-logo-ch::after {
-  content: attr(data-ch);
-  position: absolute;
-  left: 0;
-  top: 0;
-}
-.dk-mobile .dkh-logo-ch::before {
-  --ring: #1f0a05;
-  z-index: -1;
-  top: 0.075em;
-  color: var(--ring);
-  text-shadow:
-    0.05em 0 0 var(--ring), 0.043em 0.025em 0 var(--ring), 0.025em 0.043em 0 var(--ring),
-    0 0.05em 0 var(--ring), -0.025em 0.043em 0 var(--ring), -0.043em 0.025em 0 var(--ring),
-    -0.05em 0 0 var(--ring), -0.043em -0.025em 0 var(--ring), -0.025em -0.043em 0 var(--ring),
-    0 0.16em 0.16em rgba(0, 0, 0, 0.55);
-}
-.dk-mobile .dkh-logo-ch::after {
-  color: #ffd56e;
-  text-shadow: none;
-  background:
-    linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.95) 50%, transparent 58%) 100% 0 / 300% 100% no-repeat,
-    linear-gradient(180deg, #fffdf0 8%, #ffe592 40%, #ffc24e 50%, #f59a3a 74%, #e2702e 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: dkh-sheen 6s ease-in-out calc(2.4s + var(--i) * 0.07s) infinite;
-}
-.dk-mobile .dkh-logo-crown {
-  position: absolute;
-  z-index: 1;
-  left: -0.19em;
-  top: -0.2em;
-  width: 0.44em;
-  rotate: -24deg;
-  color: #ffd56e;
-  stroke: #4a1c0c;
-  stroke-width: 3.5;
-  stroke-linejoin: round;
-  paint-order: stroke;
-  filter: drop-shadow(0 0.03em 0 #1f0a05);
-}
-.dk-mobile .dkh-logo-crown .dkh-crown-band {
-  stroke: #c9762a;
-  stroke-width: 2.5;
-}
-
-/* On one line, for the screens that only carry the name (MobileBrand). */
-.dk-mobile .dkh-logo.is-small {
-  --d: 30px;
-  --arc: 0em;
-  --tilt: 0deg;
-  flex-direction: row;
   justify-content: center;
-  gap: 12px;
-  margin: 0;
-  font-size: 42px;
+  gap: 5px;
+  width: 100%;
+  min-height: 104px;
+  padding: 0 18px;
+  background: var(--felt);
+  color: #ece2ca;
+  font-size: 17px;
+  line-height: 1.2;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
 }
-.dk-mobile .dkh-logo.is-small .dkh-logo-word {
-  margin-top: 0;
-  animation-delay: 0.2s;
+.dk-mobile .dkh-quick b {
+  font: 400 40px/1 var(--display);
 }
-.dk-mobile .dkh-logo.is-small .dkh-logo-die {
-  animation-delay: calc(var(--n) * 0.07s), calc(3.2s + var(--n) * 0.11s);
-}
-.dk-mobile .dkh-logo.is-small .dkh-logo-crown {
-  display: none;
-}
-
-.dk-mobile .dkh-tagline {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin: 26px 0 0;
-  color: rgba(255, 248, 236, 0.8);
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-align: center;
-  text-transform: uppercase;
-  white-space: nowrap;
-  animation: dkh-rise 0.6s ease 0.75s both;
-}
-.dk-mobile .dkh-tagline::before,
-.dk-mobile .dkh-tagline::after {
-  content: "";
-  flex: 0 1 26px;
-  height: 1.5px;
-  background: linear-gradient(90deg, transparent, rgba(255, 248, 236, 0.55));
-}
-.dk-mobile .dkh-tagline::after {
-  transform: scaleX(-1);
+.dk-mobile .dkh-quick:active {
+  background: color-mix(in srgb, var(--felt) 85%, #000);
 }
 
-/* ---- Below the key art ---- */
+/* ---- The entries ---- */
+
 .dk-mobile .dkh-body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 16px 14px calc(28px + env(safe-area-inset-bottom, 0px));
+  gap: 16px;
+  padding: 20px 18px calc(30px + env(safe-area-inset-bottom, 0px));
 }
 .dk-mobile .dkh-label {
-  margin: 8px 2px 0;
+  margin: 10px 2px 0;
   color: var(--dkm-ink-dim);
-  font: 700 11px/1 "Work Sans", var(--sans);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font: 400 15px/1 var(--typed);
 }
 .dk-mobile .dkh-error {
   margin: 0;
 }
 .dk-mobile .dkh-note {
   margin: 0;
-  padding: 9px 12px;
-  border-radius: 10px;
-  background: var(--dkm-raised);
   color: var(--dkm-ink-2);
-  font-size: 12.5px;
+  font-size: 15px;
+}
+.dk-mobile .dkh-rule {
+  display: block;
+  width: 100%;
+  height: 5px;
+  color: var(--dkm-ink);
+}
+.dk-mobile .dkh-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: 100%;
+  min-height: 72px;
+  padding: 0;
+  color: var(--dkm-ink);
+  text-align: left;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.dk-mobile .dkh-entry.is-boss {
+  justify-content: flex-start;
+}
+.dk-mobile .dkh-entry:active {
+  opacity: 0.65;
+}
+.dk-mobile .dkh-entry-text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.dk-mobile .dkh-entry-text small {
+  color: var(--claw);
+  font: 400 13.5px/1.2 var(--typed);
+}
+.dk-mobile .dkh-entry-text b {
+  font: 400 29px/1.03 var(--display);
+}
+.dk-mobile .dkh-die {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin-right: 4px;
+  border-radius: 9px;
+  background: var(--bone);
+  box-shadow: inset 0 0 0 1px rgba(120, 95, 50, 0.4), 0 4px 0 var(--bone-edge), 2px 8px 7px rgba(50, 34, 16, 0.35);
+  color: var(--claw);
+  font: 400 40px/1 var(--display);
+  rotate: 7deg;
+}
+/* A print, stuck in. */
+.dk-mobile .dkh-print {
+  flex: none;
+  width: 112px;
+  height: 126px;
+  padding: 6px;
+  background: var(--bone);
+  box-shadow: 1px 3px 6px rgba(50, 34, 16, 0.45);
+  rotate: -2deg;
+}
+.dk-mobile .dkh-print img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* A pack is a paper packet, like seeds come in. */
+.dk-mobile .dkh-packet {
+  flex: none;
+  position: relative;
+  width: 74px;
+  height: 96px;
+  margin-right: 4px;
+  background: linear-gradient(#a67c47 20px, #7a5930 20px 21px, #b98f58 21px);
+  box-shadow: 2px 4px 6px rgba(50, 34, 16, 0.45);
+  rotate: 4deg;
+}
+.dk-mobile .dkh-packet i {
+  position: absolute;
+  inset: 33px 9px 12px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #4d3418;
+  background: #ece2ca;
+  color: #231b14;
+  font: 400 21px/1 var(--display);
+}
+.dk-mobile .dkh-packet.is-ready {
+  animation: dkh-wiggle 2.6s ease-in-out 1.5s infinite;
+}
+.dk-mobile .dkh-also {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 18px;
+}
+.dk-mobile .dkh-also > * {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 44px;
+  padding: 8px 0;
+  color: var(--dkm-ink);
+  font: 400 24px/1 var(--display);
+  text-align: left;
+  text-decoration: none;
+}
+.dk-mobile .dkh-also small {
+  color: var(--dkm-ink-dim);
+  font: 400 13.5px/1.25 var(--body);
 }
 
+/* A game to go back to: a slip tucked into the page. */
 .dk-mobile .dkh-continue {
   display: flex;
-  border: 1px solid color-mix(in srgb, var(--shell) 55%, var(--dkm-border));
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--shell) 12%, var(--dkm-card));
-  box-shadow: var(--shadow);
-  overflow: hidden;
+  background: var(--bone);
+  box-shadow: 0 0 0 1px rgba(60, 40, 15, 0.3), 1px 3px 6px rgba(50, 34, 16, 0.4);
 }
 .dk-mobile .dkh-continue-main {
   flex: 1;
   min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 10px 12px 14px;
+  padding: 12px 12px 11px 14px;
   text-align: left;
 }
-.dk-mobile .dkh-continue-dot {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--shell);
-  animation: dkh-pulse 1.8s ease-out infinite;
-}
 .dk-mobile .dkh-continue-text {
-  flex: 1;
-  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   color: var(--dkm-ink-dim);
-  font-size: 12px;
+  font-size: 14px;
 }
 .dk-mobile .dkh-continue-text small {
-  color: var(--shell);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  color: var(--claw);
+  font: 400 13.5px/1.2 var(--typed);
 }
 .dk-mobile .dkh-continue-text b {
   color: var(--dkm-ink);
-  font-size: 15px;
-  font-weight: 700;
+  font: 400 23px/1.05 var(--display);
   overflow-wrap: anywhere;
-}
-.dk-mobile .dkh-continue-go {
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--shell);
-  color: var(--dkm-on-accent);
 }
 .dk-mobile .dkh-continue-forget {
   flex: none;
-  width: 42px;
-  border-left: 1px solid var(--dkm-hairline);
+  width: 46px;
   color: var(--dkm-ink-dim);
 }
 .dk-mobile .dkh-more {
-  align-self: center;
-  padding: 6px 12px;
-  color: var(--dkm-ink-dim);
-  font-size: 12.5px;
-  font-weight: 600;
+  align-self: flex-start;
+  min-height: 34px;
+  padding: 0;
+  color: var(--dkm-ink-2);
+  font-size: 15px;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .dk-mobile .dkh-team {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   margin: 0;
-  padding: 11px 14px;
-  border: 1.5px dashed var(--wing);
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--wing) 10%, var(--dkm-card));
   color: var(--dkm-ink-2);
-  font-size: 12.5px;
+  font-size: 15px;
+  line-height: 1.4;
 }
 .dk-mobile .dkh-team b {
   color: var(--dkm-ink);
-  font-size: 13.5px;
+  font: 400 23px/1.05 var(--display);
 }
-
-/* ---- The buttons ---- */
-/* Chunky ones: a face in a jewel colour over a darker lip, which the press
-   sinks into. Their colours are their own, the same in light and dark. */
-.dk-mobile .dkh-quick,
-.dk-mobile .dkh-tile {
-  --a: var(--dkm-raised);
-  --b: var(--dkm-raised);
-  --lip: var(--dkm-border);
-  --drop: 5px;
-  position: relative;
-  margin-bottom: var(--drop);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 52%),
-    repeating-linear-gradient(118deg, rgba(255, 255, 255, 0.055) 0 16px, transparent 16px 32px),
-    linear-gradient(160deg, var(--a), var(--b));
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.12),
-    0 var(--drop) 0 var(--lip),
-    0 calc(var(--drop) + 9px) 16px -8px rgba(0, 0, 0, 0.55);
-  text-align: left;
-  text-decoration: none;
-  overflow: hidden;
-  transition: transform 0.09s ease, box-shadow 0.09s ease;
-  animation: dkh-rise 0.5s ease backwards;
-  -webkit-tap-highlight-color: transparent;
-}
-.dk-mobile .dkh-quick:active,
-.dk-mobile .dkh-tile:active {
-  transform: translateY(calc(var(--drop) - 1px));
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.12),
-    0 1px 0 var(--lip),
-    0 5px 8px -6px rgba(0, 0, 0, 0.55);
-}
-.dk-mobile .dks-start {
-  background: linear-gradient(135deg, var(--dkh-go-a) 0%, var(--dkh-go-b) 58%, var(--dkh-go-c) 100%);
-  color: var(--dkh-go-ink);
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.45), 0 12px 22px -12px rgba(221, 90, 42, 0.9);
-  transition: transform 0.12s ease;
-}
-.dk-mobile .dks-start:active:not(:disabled),
-.dk-mobile .dks-champ:active,
-.dk-mobile .dkh-continue-main:active {
-  transform: scale(0.975);
-}
-
-/* The one big button. */
-.dk-mobile .dkh-quick {
-  --a: var(--dkh-go-a);
-  --b: var(--dkh-go-c);
-  --lip: #96380f;
-  --drop: 6px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 18px 16px 18px 20px;
-  border-radius: 22px;
-  color: var(--dkh-go-ink);
-  animation-delay: 0.05s;
-}
-/* A glint crosses it now and then. */
-.dk-mobile .dkh-quick::after {
-  content: "";
-  position: absolute;
-  top: -20%;
-  bottom: -20%;
-  left: -30%;
-  width: 22%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
-  transform: skewX(-20deg);
-  animation: dkh-glint 6.5s ease-in-out 2.6s infinite;
-  pointer-events: none;
-}
-.dk-mobile .dkh-quick-mark {
-  position: absolute;
-  right: 44px;
-  top: 50%;
-  display: flex;
-  margin-top: -60px;
-  opacity: 0.14;
-  transform: rotate(-14deg);
-}
-.dk-mobile .dkh-quick-text {
-  position: relative;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 13.5px;
-  font-weight: 600;
-}
-.dk-mobile .dkh-quick-text b {
-  font: 400 34px/1 var(--display);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  text-shadow: 0 1.5px 0 rgba(255, 255, 255, 0.35);
-}
-.dk-mobile .dkh-quick-go {
-  position: relative;
-  flex: none;
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  padding-left: 3px;
-  background: var(--dkh-go-ink);
-  color: var(--dkh-go-a);
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25), inset 0 1.5px 0 rgba(255, 255, 255, 0.18);
-  animation: dkh-beckon 2.4s ease-in-out 2s infinite;
-}
-
-.dk-mobile .dkh-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.dk-mobile .dkh-tile {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
-  gap: 3px;
-  min-height: 158px;
-  padding: 14px 14px 13px;
-  border-radius: 20px;
-  color: rgba(255, 252, 244, 0.9);
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 1.3;
-}
-.dk-mobile .dkh-tile > b {
-  position: relative;
-  color: #fff;
-  font: 400 clamp(19px, 5.7vw, 23px) / 1.05 var(--display);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
-}
-.dk-mobile .dkh-tile > span:not(.dkh-art) {
-  position: relative;
-}
-.dk-mobile .dkh-tile.is-wide {
-  min-height: 126px;
-  justify-content: center;
-  padding-right: 136px;
-}
-.dk-mobile .dkh-tile.is-boss {
-  --a: #9468dc;
-  --b: #55299a;
-  --lip: #331766;
-  animation-delay: 0.12s;
-}
-.dk-mobile .dkh-tile.is-friend {
-  --a: #55aaf0;
-  --b: #2262bd;
-  --lip: #153b80;
-  animation-delay: 0.19s;
-}
-.dk-mobile .dkh-tile.is-local {
-  --a: #45c592;
-  --b: #18805b;
-  --lip: #0c553c;
-  animation-delay: 0.24s;
-}
-.dk-mobile .dkh-tile.is-gold {
-  --a: #ffd96a;
-  --b: #f09c22;
-  --lip: #a05c08;
-  color: rgba(58, 32, 2, 0.86);
-  font-weight: 600;
-  animation-delay: 0.31s;
-}
-.dk-mobile .dkh-tile.is-gold > b {
-  color: #3a2002;
-  text-shadow: 0 1.5px 0 rgba(255, 255, 255, 0.4);
-}
-.dk-mobile .dkh-tile-foot {
-  font-size: 11px;
-  font-weight: 700;
-  opacity: 0.75;
-}
-
-/* The art sits behind the words, off to the top or the right. */
-:is(.dk-mobile, .dkp) .dkh-art {
-  position: absolute;
-  pointer-events: none;
-}
-
-/* Boss Ladder: the boss's card, crowned. */
-.dk-mobile .dkh-art-boss {
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 150px;
-  background: radial-gradient(circle at 58% 55%, rgba(255, 214, 120, 0.5), transparent 62%);
-}
-.dk-mobile .dkh-boss-card {
-  position: absolute;
-  top: 20px;
-  right: 24px;
-  width: 88px;
-  height: 120px;
-  border: 4px solid #fff8ec;
-  border-radius: 10px;
-  background: linear-gradient(160deg, #3a2066, #170b30);
-  box-shadow: 0 8px 14px -4px rgba(0, 0, 0, 0.6);
-  overflow: hidden;
-  rotate: 7deg;
-}
-.dk-mobile .dkh-boss-card img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.dk-mobile .dkh-art-boss .dkh-crown {
-  position: absolute;
-  top: 1px;
-  right: 9px;
-  width: 46px;
-  rotate: 21deg;
-  color: #ffd45f;
-  stroke: #5a2c08;
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-  paint-order: stroke;
-  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.4));
-  animation: dkh-nod 5s ease-in-out 2s infinite;
-}
-.dk-mobile .dkh-art-boss .dkh-crown-band {
-  stroke: #c98524;
-}
-/* A crown for each boss: won, up next, still locked. */
-.dk-mobile .dkh-rungs {
-  display: flex;
-  gap: 5px;
-  margin-top: 7px;
-}
-.dk-mobile .dkh-rungs .dkh-crown {
-  width: 22px;
-  color: rgba(255, 255, 255, 0.24);
-}
-.dk-mobile .dkh-rungs .dkh-crown .dkh-crown-band {
-  stroke: none;
-}
-.dk-mobile .dkh-rungs .dkh-crown.is-beaten {
-  color: #ffd45f;
-  filter: drop-shadow(0 1.5px 0 rgba(0, 0, 0, 0.3));
-}
-.dk-mobile .dkh-rungs .dkh-crown.is-open {
-  color: #fff8ec;
-  animation: dkh-blink 1.2s ease-in-out infinite alternate;
-}
-
-/* Play a Friend: a paper plane. */
-.dk-mobile .dkh-art-plane {
-  top: 6px;
-  right: 2px;
-  width: 116px;
-  overflow: visible;
-}
-.dk-mobile .dkh-art-trail {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.6);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-dasharray: 5 7;
-  animation: dkh-dash 1.4s linear infinite;
-}
-.dk-mobile .dkh-art-float {
-  filter: drop-shadow(0 5px 4px rgba(10, 30, 80, 0.4));
-  animation: dkh-float 3.4s ease-in-out infinite alternate;
-}
-
-/* Pass & Play: a chip for each player. */
-.dk-mobile .dkh-art-chips {
-  top: 12px;
-  right: 10px;
-  width: 104px;
-  height: 80px;
-}
-.dk-mobile .dkh-art-chips i {
-  --c: #e2703f;
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle, var(--c) 0 53%, #fff8ec 54% 60%, transparent 61%),
-    repeating-conic-gradient(#fff8ec 0 22.5deg, var(--c) 22.5deg 45deg);
-  box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 55%, #000), 0 9px 9px -3px rgba(0, 0, 0, 0.45);
-  color: #fff8ec;
-  font: 400 27px/1 var(--display);
-  font-style: normal;
-  text-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.3);
-}
-.dk-mobile .dkh-art-chips .is-one {
-  left: 2px;
-  top: 18px;
-  rotate: -10deg;
-}
-.dk-mobile .dkh-art-chips .is-two {
-  --c: #3b4f9f;
-  right: 0;
-  top: 0;
-  rotate: 14deg;
-  animation: dkh-float 3s ease-in-out 0.6s infinite alternate;
-}
-
-/* Card Packs: a foil pack, two cards on their way out of it. */
-:is(.dk-mobile, .dkp) .dkh-art-pack {
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 140px;
-}
-:is(.dk-mobile, .dkp) .dkh-art-pack img {
-  position: absolute;
-  width: 50px;
-  height: 68px;
-  border: 3px solid #fff8ec;
-  border-radius: 7px;
-  box-shadow: 0 4px 8px -3px rgba(60, 30, 0, 0.6);
-  object-fit: cover;
-}
-:is(.dk-mobile, .dkp) .dkh-art-pack img.is-a {
-  top: 5px;
-  right: 74px;
-  rotate: -17deg;
-}
-:is(.dk-mobile, .dkp) .dkh-art-pack img.is-b {
-  top: 1px;
-  right: 16px;
-  rotate: 13deg;
-}
-:is(.dk-mobile, .dkp) .dkh-pack {
-  position: absolute;
-  top: 26px;
-  right: 34px;
-  display: grid;
-  place-items: center;
-  width: 70px;
-  height: 92px;
-  border-radius: 6px;
-  background:
-    linear-gradient(112deg, transparent 30%, rgba(255, 255, 255, 0.34) 44%, transparent 58%),
-    linear-gradient(160deg, #d0559c 0%, #8a2f96 52%, #4a1d78 100%);
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.35), 0 8px 12px -4px rgba(60, 30, 0, 0.65);
-  color: #fff8ec;
-  rotate: -5deg;
-}
-/* The crimped seal. */
-:is(.dk-mobile, .dkp) .dkh-pack::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 9px;
-  border-radius: 6px 6px 0 0;
-  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.5) 0 2px, rgba(74, 29, 120, 0.25) 2px 5px);
-}
-:is(.dk-mobile, .dkp) .dkh-pack svg {
-  width: 34px;
-  height: 34px;
-  margin-top: -10px;
-  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.25));
-}
-:is(.dk-mobile, .dkp) .dkh-spark {
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  background: #fff;
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-  animation: dkh-spark 2.6s ease-in-out infinite;
-}
-:is(.dk-mobile, .dkp) .dkh-spark.is-a {
-  top: 24px;
-  right: 122px;
-}
-:is(.dk-mobile, .dkp) .dkh-spark.is-b {
-  top: 78px;
-  right: 14px;
-  width: 12px;
-  height: 12px;
-  animation-delay: 0.9s;
-}
-:is(.dk-mobile, .dkp) .dkh-spark.is-c {
-  top: 92px;
-  right: 112px;
-  width: 10px;
-  height: 10px;
-  animation-delay: 1.7s;
-}
-.dk-mobile .dkh-tile.is-ready .dkh-pack {
-  animation: dkh-wiggle 2.6s ease-in-out 1.5s infinite;
-}
-/* Coins saved towards the next pack. */
-.dk-mobile .dkh-meter {
-  width: 100%;
-  max-width: 170px;
-  height: 8px;
-  margin: 6px 0 3px;
-  border-radius: 4px;
-  background: rgba(74, 40, 0, 0.26);
-  box-shadow: inset 0 1px 1px rgba(74, 40, 0, 0.3);
-  overflow: hidden;
-}
-.dk-mobile .dkh-meter i {
-  display: block;
-  min-width: 8px;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(180deg, #7a4208, #4a2600);
-}
-
-/* The quieter pair under "More". */
-.dk-mobile .dkh-tile.is-slim {
-  --drop: 4px;
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 10px;
-  min-height: 0;
-  padding: 10px 12px;
-  border-radius: 16px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 60%), var(--dkm-raised);
-  box-shadow:
-    inset 0 0 0 1px var(--dkm-border),
-    0 var(--drop) 0 var(--dkm-border),
-    0 calc(var(--drop) + 8px) 12px -8px rgba(0, 0, 0, 0.4);
-  animation-delay: 0.38s;
-}
-.dk-mobile .dkh-tile.is-slim:active {
-  box-shadow: inset 0 0 0 1px var(--dkm-border), 0 1px 0 var(--dkm-border);
-}
-.dk-mobile .dkh-tile.is-slim > b {
-  color: var(--dkm-ink);
-  font-size: clamp(14px, 4.2vw, 17px);
-  text-shadow: none;
-}
-.dk-mobile .dkh-tile-icon {
-  flex: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(160deg, #55aaf0, #2262bd);
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.4), 0 2px 0 #153b80;
-  color: #fff;
-  rotate: -5deg;
-}
-.dk-mobile .dkh-grid > :nth-child(2) > .dkh-tile-icon {
-  background: linear-gradient(160deg, var(--dkh-go-a), var(--dkh-go-c));
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.4), 0 2px 0 #96380f;
-  rotate: 5deg;
-}
-.dk-mobile .dkh-tag {
-  position: absolute;
-  top: 0;
-  right: 0;
-  padding: 3px 9px 3px 8px;
-  border-radius: 0 0 0 10px;
-  background: var(--claw);
-  color: var(--dkm-on-accent);
-  font-size: 9.5px;
-  font-style: normal;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.dk-mobile .dkh button:focus-visible,
+.dk-mobile .dkh a:focus-visible,
+.dk-mobile .dks button:focus-visible {
+  outline: 2px solid var(--wing);
+  outline-offset: 2px;
 }
 
 /* ---- The setup step ---- */
+
 .dk-mobile .dks-head {
   display: flex;
   align-items: center;
@@ -1147,15 +404,13 @@
   flex: none;
   width: 44px;
   height: 44px;
-  border: 1px solid var(--dkm-border);
-  border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--dkm-card);
   color: var(--dkm-ink);
 }
 .dk-mobile .dks-head .screen-menu-button {
-  border-radius: 50%;
+  border: 0;
+  background: none;
 }
 .dk-mobile .dks-head-text {
   flex: 1;
@@ -1164,14 +419,14 @@
 .dk-mobile .dks-head-text h1 {
   margin: 0;
   color: var(--dkm-ink);
-  font: 400 27px/1.05 var(--display);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  font: 400 36px/1 var(--display);
+  letter-spacing: 0;
+  text-transform: none;
 }
 .dk-mobile .dks-head-text p {
-  margin: 2px 0 0;
+  margin: 3px 0 0;
   color: var(--dkm-ink-dim);
-  font-size: 12.5px;
+  font-size: 15px;
 }
 .dk-mobile .dks-body {
   display: flex;
@@ -1190,51 +445,46 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   min-width: 0;
-  padding: 14px 8px 12px;
-  border: 2px solid var(--dkm-border);
-  border-radius: 18px;
-  background: var(--dkm-card);
+  padding: 12px 8px 11px;
+  border-radius: 2px;
+  background: var(--bone);
+  box-shadow: 0 0 0 1px rgba(60, 40, 15, 0.35), 0 3px 5px rgba(50, 30, 10, 0.3);
   color: var(--dkm-ink-2);
   text-align: center;
-  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+  transition: transform 0.12s ease;
 }
 .dk-mobile .dks-champ.is-on,
 .dk-mobile .dks-team.is-on {
-  border-color: var(--tone);
-  background: color-mix(in srgb, var(--tone) 17%, var(--dkm-card));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 28%, transparent);
+  box-shadow: 0 0 0 3px var(--tone), 0 5px 8px rgba(50, 30, 10, 0.4);
 }
 .dk-mobile .dks-champ-art {
-  width: 72px;
-  height: 72px;
-  border-radius: 22px;
+  position: relative;
+  width: 100%;
+  height: 92px;
   display: grid;
   place-items: center;
-  background: color-mix(in srgb, var(--tone) 24%, var(--dkm-raised));
   color: var(--tone);
-  overflow: hidden;
 }
-/* The Wolf is a drawing, not a glyph (icons.tsx WolfIcon): it fills the plate. */
 .dk-mobile .dks-champ-art img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  border-radius: 0 !important;
+  object-fit: contain;
+  object-position: 50% 100%;
 }
 .dk-mobile .dks-champ-name {
   color: var(--dkm-ink);
-  font: 400 18px/1.05 var(--display);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  font: 400 20px/1.05 var(--display);
 }
 .dk-mobile .dks-champ-meta {
   display: flex;
   align-items: center;
-  gap: 5px;
-  color: var(--dkm-ink-dim);
-  font-size: 12px;
-  font-weight: 600;
+  gap: 6px;
+  color: var(--dkm-ink-2);
+  font-size: 14px;
 }
 .dk-mobile .dks-check {
   position: absolute;
@@ -1255,18 +505,13 @@
 }
 .dk-mobile .dks-champs.is-compact .dks-champ {
   gap: 5px;
-  padding: 9px 3px 8px;
-  border-radius: 14px;
+  padding: 8px 3px 7px;
 }
 .dk-mobile .dks-champs.is-compact .dks-champ-art {
-  width: 40px;
-  height: 40px;
-  border-radius: 13px;
+  height: 44px;
 }
 .dk-mobile .dks-champs.is-compact .dks-champ-name {
-  font: 700 10.5px/1.15 "Work Sans", var(--sans);
-  letter-spacing: 0;
-  text-transform: none;
+  font: 400 13px/1.1 var(--display);
 }
 .dk-mobile .dks-champs.is-compact .dks-check {
   top: -1px;
@@ -1281,7 +526,11 @@
   padding: 9px 14px 9px 10px;
 }
 .dk-mobile .dks-champs.is-compact .dks-champ.is-lead .dks-champ-name {
-  font-size: 14px;
+  font-size: 18px;
+}
+.dk-mobile .dks-champs.is-compact .dks-champ.is-lead .dks-champ-art {
+  width: 34px;
+  height: 28px;
 }
 .dk-mobile .dks-champs.is-compact .dks-champ.is-lead .dks-check {
   position: static;
@@ -1290,19 +539,13 @@
   height: 22px;
 }
 .dk-mobile .dks-power {
-  padding: 11px 14px 12px;
-  border-left: 4px solid var(--tone);
-  border-radius: 6px 14px 14px 6px;
-  background: var(--dkm-card);
-  box-shadow: var(--shadow);
-  font-size: 13.5px;
-  line-height: 1.4;
+  padding: 4px 2px 6px;
+  font-size: 15px;
+  line-height: 1.45;
 }
 .dk-mobile .dks-power b {
   color: var(--tone);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font: 400 14px/1.2 var(--typed);
 }
 .dk-mobile .dks-power p {
   margin: 4px 0 0;
@@ -1310,7 +553,7 @@
 }
 .dk-mobile .dks-power p.dks-style {
   color: var(--dkm-ink-dim);
-  font-size: 12.5px;
+  font-size: 14px;
 }
 .dk-mobile .dks-team {
   --tone: var(--wing);
@@ -1319,20 +562,18 @@
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  border: 2px solid var(--dkm-border);
-  border-radius: 18px;
-  background: var(--dkm-card);
+  border-radius: 2px;
+  background: var(--bone);
+  box-shadow: 0 0 0 1px rgba(60, 40, 15, 0.35), 0 3px 5px rgba(50, 30, 10, 0.3);
   text-align: left;
 }
 .dk-mobile .dks-team-icon {
   flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
-  background: var(--tone);
-  color: var(--dkm-on-accent);
+  color: var(--tone);
 }
 .dk-mobile .dks-team-text {
   flex: 1;
@@ -1345,9 +586,7 @@
 }
 .dk-mobile .dks-team-text b {
   color: var(--dkm-ink);
-  font: 400 18px/1.1 var(--display);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  font: 400 21px/1.1 var(--display);
 }
 .dk-mobile .dks-team .dks-check {
   position: static;
@@ -1357,8 +596,8 @@
 .dk-mobile .dks-hint {
   margin: 0;
   color: var(--dkm-ink-dim);
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: 14px;
+  line-height: 1.45;
 }
 .dk-mobile .dks-or {
   text-align: center;
@@ -1374,28 +613,20 @@
 }
 .dk-mobile .dks-steps li {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 12px;
-  padding: 11px 14px;
-  border-radius: 14px;
-  background: var(--dkm-card);
-  border: 1px solid var(--dkm-hairline);
+  padding: 6px 2px;
   color: var(--dkm-ink-2);
-  font-size: 13px;
-  line-height: 1.35;
+  font-size: 15px;
+  line-height: 1.4;
   counter-increment: step;
 }
 .dk-mobile .dks-steps li::before {
-  content: counter(step);
+  content: counter(step) ".";
   flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--wing);
-  color: var(--dkm-on-accent);
-  font: 400 15px/1 var(--display);
+  min-width: 20px;
+  color: var(--claw);
+  font: 400 24px/1 var(--display);
 }
 .dk-mobile .dks-steps li > span {
   flex: 1;
@@ -1408,105 +639,111 @@
   bottom: 0;
   z-index: 10;
   margin-top: auto;
-  padding: 18px 14px calc(14px + env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(to top, var(--dk-page-b) 62%, transparent);
+  padding: 12px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  background: var(--paper);
+  box-shadow: 0 -2px 8px rgba(50, 30, 10, 0.35);
+}
+.dk-mobile .dkh a:focus-visible,
+.dk-mobile .dks-champ:active {
+  transform: scale(0.98);
 }
 .dk-mobile .dks-start {
+  --lip: #561309;
   width: 100%;
-  min-height: 58px;
-  padding: 0 16px;
-  border-radius: 18px;
-  font: 400 23px/1 var(--display);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  height: 58px;
+  margin-bottom: 4px;
+  border-radius: 3px;
+  background: var(--claw);
+  box-shadow: 0 4px 0 var(--lip);
+  color: var(--dkm-on-accent);
+  font: 400 27px/1 var(--display);
+  transition: transform 0.09s ease, box-shadow 0.09s ease;
+}
+.dk-mobile .dks-start:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--lip);
 }
 .dk-mobile .dks-start:disabled {
-  background: var(--dkm-raised);
-  box-shadow: inset 0 0 0 1px var(--dkm-hairline);
-  color: var(--dkm-ink-disabled);
-  font: 600 15px/1 "Work Sans", var(--sans);
-  letter-spacing: 0;
-  text-transform: none;
+  background: var(--dkm-attacker);
+  box-shadow: inset 0 0 0 1px var(--dkm-border);
+  color: var(--dkm-ink-dim);
 }
 
-/* The lobby panels (lobby.tsx) under the compact band. */
-.dk-mobile .dkh-hero.is-compact ~ .panel,
-.dk-mobile .dkh-hero.is-compact ~ .dkm-error {
-  margin-left: 14px;
-  margin-right: 14px;
+/* ---- Shared with the side pages ---- */
+
+:is(.dk-mobile, .dkp) .dkh-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* A filled crown, coloured by its parent. */
+:is(.dk-mobile, .dkp) .dkh-crown {
+  display: block;
+  fill: currentColor;
+  overflow: visible;
+}
+:is(.dk-mobile, .dkp) .dkh-crown-band {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.3);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+:is(.dk-mobile, .dkp) .dkh-art {
+  position: absolute;
+  pointer-events: none;
+}
+:is(.dk-mobile, .dkp) .dkh-art-pack {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 120px;
+}
+:is(.dk-mobile, .dkp) .dkh-art-pack img {
+  position: absolute;
+  width: 52px;
+  height: 68px;
+  border: 4px solid var(--bone);
+  box-shadow: 0 2px 5px rgba(50, 34, 16, 0.5);
+  object-fit: cover;
+}
+:is(.dk-mobile, .dkp) .dkh-art-pack img.is-a {
+  top: 6px;
+  right: 62px;
+  rotate: -15deg;
+}
+:is(.dk-mobile, .dkp) .dkh-art-pack img.is-b {
+  top: 0;
+  right: 6px;
+  rotate: 11deg;
+}
+:is(.dk-mobile, .dkp) .dkh-pack {
+  position: absolute;
+  top: 30px;
+  right: 22px;
+  width: 76px;
+  height: 98px;
+  background: linear-gradient(#a67c47 20px, #7a5930 20px 21px, #b98f58 21px);
+  box-shadow: 2px 4px 7px rgba(50, 34, 16, 0.5);
+  rotate: -4deg;
+}
+:is(.dk-mobile, .dkp) .dkh-pack i {
+  position: absolute;
+  inset: 33px 9px 12px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #4d3418;
+  background: #ece2ca;
+  color: #231b14;
+  font: 400 22px/1 var(--display);
 }
 
-.dk-mobile .dkh a:focus-visible,
-.dk-mobile .dkh button:focus-visible,
-.dk-mobile .dks button:focus-visible {
-  outline: 2px solid var(--wing);
-  outline-offset: 2px;
-}
-
-@keyframes dkh-deal {
-  from {
-    opacity: 0;
-    transform: translate(0, 46px) rotate(0deg) scale(0.6);
-  }
-}
-@keyframes dkh-bob {
-  50% {
-    transform: translateY(-5px);
-  }
-}
-@keyframes dkh-flip {
-  0% {
-    transform: perspective(520px) rotateY(0deg);
-  }
-  50% {
-    transform: perspective(520px) rotateY(90deg) scale(1.06);
-  }
-  100% {
-    transform: perspective(520px) rotateY(0deg);
-  }
-}
-@keyframes dkh-drop {
-  from {
-    opacity: 0;
-    transform: translateY(-70px) rotate(-40deg);
-  }
-}
-@keyframes dkh-hop-a {
-  35% {
-    transform: translateY(-34px);
-  }
-  70% {
-    transform: translateY(0);
-  }
-  82% {
-    transform: translateY(-6px);
-  }
-}
-@keyframes dkh-hop-b {
-  35% {
-    transform: translateY(-34px);
-  }
-  70% {
-    transform: translateY(0);
-  }
-  82% {
-    transform: translateY(-6px);
-  }
-}
 @keyframes dkh-rise {
   from {
     opacity: 0;
     transform: translateY(14px);
-  }
-}
-@keyframes dkh-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes dkh-twinkle {
-  from {
-    opacity: 0.35;
   }
 }
 @keyframes dkh-pop {
@@ -1530,62 +767,6 @@
     transform: translate(-50%, -10px);
   }
 }
-@keyframes dkh-pulse {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--shell) 70%, transparent);
-  }
-  100% {
-    box-shadow: 0 0 0 9px transparent;
-  }
-}
-@keyframes dkh-beckon {
-  0%,
-  70%,
-  100% {
-    transform: translateX(0);
-  }
-  80% {
-    transform: translateX(5px);
-  }
-  90% {
-    transform: translateX(-1px);
-  }
-}
-@keyframes dkh-logo-hop {
-  0%,
-  9%,
-  100% {
-    translate: 0 0;
-  }
-  3.5% {
-    translate: 0 -10px;
-  }
-  6.5% {
-    translate: 0 2px;
-  }
-}
-@keyframes dkh-sheen {
-  0%,
-  100% {
-    background-position: 100% 0, 0 0;
-  }
-  22% {
-    background-position: 0% 0, 0 0;
-  }
-  22.01% {
-    background-position: 100% 0, 0 0;
-  }
-}
-@keyframes dkh-glint {
-  0%,
-  100% {
-    left: -30%;
-  }
-  16%,
-  99.9% {
-    left: 115%;
-  }
-}
 @keyframes dkh-nod {
   0%,
   86%,
@@ -1603,27 +784,6 @@
   from {
     opacity: 0.6;
     scale: 0.88;
-  }
-}
-@keyframes dkh-dash {
-  to {
-    stroke-dashoffset: -24;
-  }
-}
-@keyframes dkh-float {
-  to {
-    translate: 0 -5px;
-  }
-}
-@keyframes dkh-spark {
-  0%,
-  100% {
-    opacity: 0;
-    scale: 0.3;
-  }
-  50% {
-    opacity: 1;
-    scale: 1;
   }
 }
 @keyframes dkh-wiggle {
@@ -1645,102 +805,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dk-mobile .dkh *,
-  .dk-mobile .dkh *::before,
-  .dk-mobile .dkh *::after,
-  :is(.dk-mobile, .dkp) .dkh-hero *,
-  :is(.dk-mobile, .dkp) .dkh-hero *::before,
-  :is(.dk-mobile, .dkp) .dkh-hero *::after,
   .dk-mobile .dks * {
     animation: none !important;
   }
-  .dk-mobile .dkh-die-cube {
-    transition: none;
+  .dk-mobile .dkh-toast {
+    transform: translateX(-50%);
   }
-}
-
-/* ---- Waiting for an opponent / joining an invite (lobby.tsx) ---- */
-/* The launch page's buttons, small: a lip underneath that sinks on a press. */
-.dk-mobile .dk-lobby {
-  border-radius: 20px;
-}
-.dk-mobile .dk-lobby h3 {
-  font: 400 21px/1.1 var(--display);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-.dk-mobile .dk-lobby button.btn:not(.dk-lobby-cancel) {
-  --lip: #96380f;
-  min-height: 44px;
-  margin-bottom: 4px;
-  border: 0;
-  border-radius: 14px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 52%),
-    linear-gradient(160deg, #ffb066, #dd5a2a);
-  color: #2a1206;
-  font: 700 15px var(--sans);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.12),
-    0 4px 0 var(--lip),
-    0 11px 12px -8px rgba(0, 0, 0, 0.5);
-  transition: transform 0.09s ease, box-shadow 0.09s ease;
-}
-.dk-mobile .dk-lobby button.btn:not(.dk-lobby-cancel):active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.12),
-    0 1px 0 var(--lip),
-    0 4px 6px -5px rgba(0, 0, 0, 0.5);
-}
-.dk-mobile .dk-lobby .dk-lobby-link {
-  flex-wrap: wrap;
-}
-.dk-mobile .dk-lobby .dk-lobby-link input {
-  flex: 1 1 100%;
-  min-height: 44px;
-  border-radius: 12px;
-}
-.dk-mobile .dk-lobby .dk-lobby-link button.btn {
-  flex: 1;
-}
-.dk-mobile .dk-lobby .dk-lobby-cancel {
-  min-height: 44px;
-  border: 1.5px solid var(--border);
-  border-radius: 14px;
-  background: transparent;
-  color: var(--text);
-  opacity: 1;
-}
-
-/* Daily Puzzle (2026-12-24): teal, a tipped-over question-mark die. */
-.dk-mobile .dkh-tile.is-puzzle {
-  --a: #3cc6c0;
-  --b: #137f86;
-  --lip: #0a4f55;
-  animation-delay: 0.08s;
-  text-align: left;
-}
-.dk-mobile .dkh-tile.is-puzzle:disabled {
-  opacity: 0.75;
-}
-.dk-mobile .dkh-art-puzzle {
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 140px;
-  background: radial-gradient(circle at 55% 52%, rgba(255, 255, 255, 0.28), transparent 62%);
-}
-.dk-mobile .dkh-puzzle-die {
-  position: absolute;
-  top: 22px;
-  right: 28px;
-  width: 84px;
-  height: 84px;
-  rotate: -12deg;
-  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45));
-}
-.dk-mobile .dkh-tile.is-puzzle.is-solved .dkh-puzzle-die {
-  rotate: 0deg;
 }

@@ -1,14 +1,11 @@
-// The frame the side pages share (2026-11-11, user, after the launch page's
-// redesign: "it looks more like a real game now. Can we give the other
-// screens (packs, boss ladder, etc) a similar glow up?"): a dusk bar that
-// stays on screen - the installed app has no browser back button, so this is
-// the only way out - over the launch page's sky with the page's name on it.
-// kingdomPages.css styles it; the sky and the small art are the launch
-// page's own (kingdomArt.tsx, mobileHome.css).
+// The frame the side pages share (packs, boss ladder, rules, account): a
+// strip of paper that stays on screen - the installed app has no browser back
+// button, so this is the only way out - over the page's name. kingdomPages.css
+// styles it.
 import type { ReactNode } from "react";
 import { navigate } from "../router";
 import { useIsDark, useTheme } from "../theme";
-import { BackIcon, Line, Sky } from "./kingdomArt";
+import { BackIcon, Line } from "./kingdomArt";
 import { setSoundMuted, useSoundMuted } from "./sound";
 import "./mobileHome.css";
 import "./kingdomPages.css";
@@ -56,7 +53,7 @@ export function SoundButton() {
 
 /**
  * A side page: `tools` sit in the bar beside the theme switch, `art` hangs
- * off the hero's right edge, `hero` goes under the title on the sky.
+ * off the title's right edge, `hero` goes under the title.
  */
 export function KingdomPage({ className, title, dek, tools, art, hero, children }: {
   className?: string;
@@ -82,7 +79,6 @@ export function KingdomPage({ className, title, dek, tools, art, hero, children 
         </div>
       </header>
       <div className={`dkh-hero is-compact dkp-hero${art ? " has-art" : ""}`}>
-        <Sky />
         {art}
         <div className="dkp-hero-in">
           <h1 className="dkp-title" data-text={title}>{title}</h1>

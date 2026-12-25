@@ -1,7 +1,6 @@
-// The launch page's small art (MobileHome.tsx), shared with the side pages
-// since 2026-11-11 ("Can we give the other screens (packs, boss ladder, etc)
-// a similar glow up?"): the dusk sky, the crown, the coin, the foil pack. The
-// styles are in mobileHome.css, under `:is(.dk-mobile, .dkp)`.
+// Small art the mobile home and the side pages share: line icons, the crown,
+// the coin, the pack. The styles are in mobileHome.css, under
+// `:is(.dk-mobile, .dkp)`.
 import type { CSSProperties, ReactNode } from "react";
 import { paintingSrc } from "./cardArt";
 
@@ -51,16 +50,6 @@ export const CoinIcon = ({ size = 18 }: { size?: number }) => (
 /** An energy's colour as `--tone`, for a tile that takes its tint from one. */
 export const tone = (energy: string): CSSProperties => ({ ["--tone" as string]: `var(--${energy.toLowerCase()})` });
 
-/** The dusk behind a hero band: stars, and rays turning behind whatever stands on it. */
-export function Sky() {
-  return (
-    <div className="dkh-sky" aria-hidden="true">
-      <span className="dkh-stars" />
-      <span className="dkh-rays" />
-    </div>
-  );
-}
-
 /** A filled crown: on the logo's K, the boss tile, the ladder's rungs. */
 export function Crown({ className }: { className?: string }) {
   return (
@@ -82,16 +71,13 @@ export const BOSS_FACES: Record<string, string> = {
   sidekicks: "THOR036", // Moose
 };
 
-/** A foil pack with two cards on their way out of it. */
+/** A pack: a paper packet, two cards on their way out of it. */
 export function PackArt() {
   return (
     <span className="dkh-art dkh-art-pack" aria-hidden="true">
       <img className="is-a" src={paintingSrc("DK-WING-08")!} alt="" loading="lazy" />
       <img className="is-b" src={paintingSrc("CW054")!} alt="" loading="lazy" />
-      <span className="dkh-pack"><PawIcon /></span>
-      <i className="dkh-spark is-a" />
-      <i className="dkh-spark is-b" />
-      <i className="dkh-spark is-c" />
+      <span className="dkh-pack"><i>Set 1</i></span>
     </span>
   );
 }

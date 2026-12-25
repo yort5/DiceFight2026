@@ -2228,46 +2228,74 @@
    mobile and browser"). The original dark palette remains the base;
    the shared site preference selects the light palette below.
    ===================================================================== */
-.dk-mobile {
-  --claw: #e78a5a;
-  --shell: #6cb494;
-  --wing: #7cb8e6;
-  --eye: #c093dd;
-  --wild: #b3a892;
+/* The display face has old-style figures whose 1 reads as an I, so the
+   digits (and + - /) come from Old Standard TT Bold (OFL), cut down to those. */
+@font-face {
+  font-family: "Journal Digits";
+  src: url("./assets/journal/digits.woff2") format("woff2");
+  font-display: swap;
+}
+:root .dk-mobile,
+:root .dkp,
+:root[data-theme] .dk-mobile,
+:root[data-theme] .dkp {
+  /* The field journal (2026-12-25; journal.css, v3/DESIGN_NOTES.md): ink on
+     paper, by day here, by lamplight below. */
+  --claw: #8e2a1e;
+  --shell: #2c5a45;
+  --wing: #24507a;
+  --eye: #553780;
+  --wild: #6b5a3a;
+  --generic: #6b5a3a;
   /* Keep shared preview/desktop chrome aligned with the mobile surface. */
-  --panel-bg: #2e3548;
-  --panel-bg-strong: #3a4258;
-  --tile-bg: #20232e;
-  --border: #5c6484;
-  --text: #c7cce0;
-  --text-dim: #9198b0;
-  --text-h: #ffffff;
-  --on-fill: #14151c;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 10px 24px -10px rgba(0, 0, 0, 0.75);
-  --dkm-card: #20232e;
-  --dkm-raised: #2e3548;
-  --dkm-attacker: #3a4258;
-  --dkm-border: #5c6484;
-  --dkm-hairline: rgba(92, 100, 132, 0.45);
-  --dkm-ink: #fff;
-  --dkm-ink-2: #c7cce0;
-  --dkm-ink-dim: #9198b0;
-  --dkm-ink-disabled: #7a8099;
-  --dkm-on-accent: #14151c;
-  --dkm-cream: #fff8ec;
-  --dkm-error: #ffb4a3;
-  --dkm-line: #515b75;
-  --dk-page-a: #2b3143;
-  --dk-page-b: #14151c;
-
+  --panel-bg: #e6dcc5;
+  --panel-bg-strong: #efe7d4;
+  --tile-bg: #efe7d4;
+  --border: #a3946f;
+  --text: #3a2f22;
+  --text-dim: #5a4d39;
+  --text-h: #231b14;
+  --on-fill: #f5ead2;
+  --shadow: 0 2px 4px rgba(30, 12, 0, 0.4);
+  --dkm-card: #ded3ba;
+  --dkm-raised: #ece3cf;
+  --dkm-attacker: #d2c5a6;
+  --dkm-border: #a3946f;
+  --dkm-hairline: rgba(80, 58, 28, 0.38);
+  --dkm-ink: #231b14;
+  --dkm-ink-2: #3a2f22;
+  --dkm-ink-dim: #5a4d39;
+  --dkm-ink-disabled: #6e6048;
+  --dkm-on-accent: #f5ead2;
+  --dkm-cream: #f5ead2;
+  --dkm-error: #8e2a1e;
+  --dkm-line: #a3946f;
+  --dk-page-a: #ded3ba;
+  --dk-page-b: #ded3ba;
+  --lamp: linear-gradient(transparent, transparent);
+  --paper: var(--lamp), url("./assets/journal/paper.webp") 0 0 / 800px 1200px;
+  --wood: var(--lamp), url("./assets/journal/walnut.webp") 0 0 / 800px 900px;
+  --felt: #2c4438;
+  --bone: #f0e7d2;
+  --bone-edge: #b7a681;
+  --display: "Journal Digits", "IM Fell Double Pica", Georgia, serif;
+  --body: "Libre Caslon Text", Georgia, serif;
+  --rarity-Common: #5f6570;
+  --rarity-Uncommon: #2c6b47;
+  --rarity-Rare: #24507a;
+  --rarity-SuperRare: #9a6a10;
+  --rarity-Basic: #7b5528;
+  --typed: "Special Elite", "Courier New", monospace;
+}
+.dk-mobile {
   max-width: 480px;
   margin: 0 auto;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: radial-gradient(120% 90% at 50% 0%, var(--dk-page-a) 0%, var(--dk-page-b) 100%);
+  background: var(--paper);
   color: var(--dkm-ink-2);
-  font-family: "Work Sans", var(--sans);
+  font-family: var(--body);
   box-sizing: border-box;
   /* #root (index.css) defaults to text-align: center for the un-styled
      Vite template state; this page renders standalone (no .app wrapper),
@@ -2281,35 +2309,38 @@
      real screen edge. */
   padding: 0;
 }
-:root[data-theme="light"] .dk-mobile {
-  --claw: #b8451f;
-  --shell: #2f6b52;
-  --wing: #2f6690;
-  --eye: #6a4189;
-  --wild: #7d7565;
-  --dk-page-a: #e9ecf2;
-  --dk-page-b: #d6dbe4;
-  --panel-bg: #ffffff;
-  --panel-bg-strong: #f5f7fb;
-  --tile-bg: #ffffff;
-  --border: #c3c8d4;
-  --text: #454b5c;
-  --text-dim: #6e7488;
-  --text-h: #0f1117;
-  --on-fill: #ffffff;
-  --shadow: 0 1px 2px rgba(20, 15, 8, 0.06), 0 6px 16px -8px rgba(20, 15, 8, 0.18);
-  --dkm-card: #ffffff;
-  --dkm-raised: #f5f7fb;
-  --dkm-attacker: #e7ebf3;
-  --dkm-border: #c3c8d4;
-  --dkm-hairline: rgba(92, 100, 132, 0.3);
-  --dkm-ink: #0f1117;
-  --dkm-ink-2: #454b5c;
-  --dkm-ink-dim: #5b6274;
-  --dkm-ink-disabled: #71788a;
-  --dkm-on-accent: #ffffff;
-  --dkm-error: #9f2d20;
-  --dkm-line: #c3c8d4;
+:root[data-theme="dark"] .dk-mobile,
+:root[data-theme="dark"] .dkp {
+  --claw: #7a2015;
+  --shell: #214a38;
+  --wing: #1c4268;
+  --eye: #492e70;
+  --wild: #54462b;
+  --generic: #54462b;
+  --panel-bg: #b0a385;
+  --panel-bg-strong: #bcb093;
+  --tile-bg: #bcb093;
+  --border: #7a6a48;
+  --text: #2c2218;
+  --text-dim: #3f3422;
+  --text-h: #1a130d;
+  --dkm-card: #a89a7c;
+  --dkm-raised: #bbae91;
+  --dkm-attacker: #9c8e6e;
+  --dkm-border: #7a6a48;
+  --dkm-hairline: rgba(50, 34, 12, 0.45);
+  --dkm-ink: #1a130d;
+  --dkm-ink-2: #2c2218;
+  --dkm-ink-dim: #3f3422;
+  --dkm-ink-disabled: #54472f;
+  --dkm-error: #7a2015;
+  --dkm-line: #7a6a48;
+  --dk-page-a: #a89a7c;
+  --dk-page-b: #a89a7c;
+  --lamp: linear-gradient(rgba(44, 26, 8, 0.3), rgba(44, 26, 8, 0.3));
+  --felt: #203429;
+  --bone: #cfc3a6;
+  --bone-edge: #8f7f5c;
 }
 
 /* Also carries .dicekingdom itself (not just .dk-mobile) - NOT for that
@@ -2344,15 +2375,12 @@
 
 /* ---- Pre-game champion picker ---- */
 .dk-mobile .dkm-eyebrow {
-  font: 700 11px/1 "Work Sans", var(--sans);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font: 400 13px/1 var(--typed);
   color: var(--wild);
   margin: 24px 16px 4px;
 }
 .dk-mobile .dkm-title {
   font: 400 34px/1.1 var(--display);
-  text-transform: uppercase;
   color: var(--dkm-ink);
   margin: 0 16px 6px;
 }
@@ -2461,9 +2489,7 @@
   flex: 0 0 auto;
 }
 .dk-mobile .dkm-phase-label {
-  font: 600 9.5px/1 "Work Sans", var(--sans);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 400 11.5px/1 var(--typed);
   white-space: nowrap;
 }
 .dk-mobile .dkm-step-line {
@@ -2478,7 +2504,6 @@
 }
 .dk-mobile .dkm-step-title {
   font: 400 23px/1.3 var(--display);
-  text-transform: uppercase;
   color: var(--dkm-ink);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2493,9 +2518,7 @@
   border-radius: 8px;
   background: var(--dkm-card);
   border: 1px solid var(--dkm-border);
-  font: 600 9.5px/1 "Work Sans", var(--sans);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 400 11.5px/1 var(--typed);
   color: var(--dkm-ink-dim);
 }
 
@@ -2548,17 +2571,14 @@
 }
 .dk-mobile .dkm-card-title {
   font: 400 15px/1 var(--display);
-  text-transform: uppercase;
   color: var(--dkm-ink);
 }
 .dk-mobile .dkm-card-title.accent {
   color: var(--claw);
 }
 .dk-mobile .dkm-card-hint {
-  font: 600 10px/1 "Work Sans", var(--sans);
+  font: 400 12px/1 var(--typed);
   color: var(--dkm-ink-dim);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 .dk-mobile .dkm-empty-hint {
   font-size: 12px;
@@ -2587,9 +2607,7 @@
   margin-bottom: 8px;
 }
 .dk-mobile .dkm-mat-label {
-  font: 600 9.5px/1 "Work Sans", var(--sans);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font: 400 11.5px/1 var(--typed);
   color: var(--cc);
 }
 /* Names WHO (real gap, direct feedback 2026-09-17: "I can't tell what
@@ -2603,11 +2621,11 @@
   color: var(--dkm-ink-2);
 }
 .dk-mobile .dkm-champion-badge span {
-  font: 600 10.5px/1 "Work Sans", var(--sans);
+  font: 700 11.5px/1 var(--body);
 }
 .dk-mobile .dkm-champion-passive {
   margin: -2px 0 8px;
-  font: 400 10.5px/1.4 "Work Sans", var(--sans);
+  font: 400 11.5px/1.4 var(--body);
   color: var(--dkm-ink-dim);
 }
 .dk-mobile .dkm-mat-life {
@@ -2618,7 +2636,7 @@
   font-size: 22px;
 }
 .dk-mobile .dkm-mat-life small {
-  font: 400 10px/1 "Work Sans", var(--sans);
+  font: 400 11px/1 var(--body);
   color: var(--dkm-ink-dim);
   margin-left: 3px;
   text-transform: none;
@@ -2634,13 +2652,11 @@
   border-radius: 8px;
   background: var(--dkm-raised);
   border: 1px solid var(--dkm-border);
-  font: 600 9.5px/1 "Work Sans", var(--sans);
-  text-transform: uppercase;
+  font: 400 11.5px/1 var(--typed);
   color: var(--dkm-ink-2);
 }
 .dk-mobile .dkm-text-btn {
-  font: 600 10px/1 "Work Sans", var(--sans);
-  text-transform: uppercase;
+  font: 400 12px/1 var(--typed);
   color: var(--dkm-ink-dim);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -2678,8 +2694,7 @@
   gap: 4px;
 }
 .dk-mobile .dkm-pile-label {
-  font: 600 9px/1 "Work Sans", var(--sans);
-  text-transform: uppercase;
+  font: 400 11px/1 var(--typed);
   color: var(--dkm-ink-dim);
 }
 .dk-mobile .dkm-bag-count {
@@ -2690,8 +2705,7 @@
   display: flex;
   gap: 12px;
   margin-bottom: 9px;
-  font: 600 9px/1 "Work Sans", var(--sans);
-  text-transform: uppercase;
+  font: 400 11px/1 var(--typed);
   color: var(--dkm-ink-dim);
 }
 .dk-mobile .dkm-collapsed-row b {
@@ -2702,9 +2716,7 @@
 }
 .dk-mobile .dkm-field-label {
   display: block;
-  font: 600 9.5px/1 "Work Sans", var(--sans);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 400 11.5px/1 var(--typed);
   color: var(--cc);
   margin-bottom: 7px;
 }
@@ -2791,13 +2803,11 @@
   gap: 2px;
 }
 .dk-mobile .dkm-global-title {
-  font: 600 9px/1 "Work Sans", var(--sans);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font: 400 11px/1 var(--typed);
   color: var(--wild);
 }
 .dk-mobile .dkm-global-note {
-  font: 400 9.5px/1 "Work Sans", var(--sans);
+  font: 400 10.5px/1 var(--body);
   color: var(--dkm-ink-dim);
 }
 .dk-mobile .dkm-global-list {
@@ -2824,7 +2834,7 @@
   border: 0;
   padding: 0;
   color: var(--dkm-ink, inherit);
-  font: 600 11px/1.2 "Work Sans", var(--sans);
+  font: 700 12px/1.2 var(--body);
   cursor: pointer;
 }
 .dk-mobile .dkm-global-icon {
@@ -2917,7 +2927,7 @@
   opacity: 0.45;
 }
 .dk-mobile .dkm-buy-name {
-  font: 600 9.5px/1.2 "Work Sans", var(--sans);
+  font: 700 10.5px/1.2 var(--body);
   text-align: center;
   color: var(--dkm-ink-2);
 }
@@ -2996,9 +3006,7 @@
    targeted and .dkm-tile.picked already do elsewhere on this page - a
    fixed highlight pairing, not really about Claw/Wing energy. */
 .dk-mobile .dkm-lane-role {
-  font: 700 7px/1 "Work Sans", var(--sans);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font: 400 11px/1 var(--typed);
 }
 .dk-mobile .dkm-lane-role.atk {
   color: var(--claw);
@@ -3013,7 +3021,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  font: 600 8.5px/1.1 "Work Sans", var(--sans);
+  font: 700 9.5px/1.1 var(--body);
   color: var(--dkm-ink-2);
   text-align: center;
   padding: 2px;
@@ -3032,8 +3040,7 @@
   align-self: center;
   padding: 2px 6px;
   border-radius: 6px;
-  font: 600 9px/1 "Work Sans", var(--sans);
-  text-transform: uppercase;
+  font: 400 11px/1 var(--typed);
   color: var(--dkm-on-accent);
   background: var(--claw);
 }
@@ -3045,7 +3052,7 @@
 }
 .dk-mobile .dkm-lane-number {
   align-self: center;
-  font: 600 9.5px/1 "Work Sans", var(--sans);
+  font: 700 10.5px/1 var(--body);
   letter-spacing: 0.1em;
   color: var(--dkm-ink-dim);
 }
@@ -3056,7 +3063,7 @@
   align-items: center;
   gap: 8px;
   color: var(--dkm-ink-dim);
-  font: 600 10.5px/1 "Work Sans", var(--sans);
+  font: 700 11.5px/1 var(--body);
 }
 .dk-mobile .dkm-ledger-count {
   font: 400 17px/1 var(--display);
@@ -3082,7 +3089,7 @@
   opacity: 0.45;
 }
 .dk-mobile .dkm-roster-stats {
-  font: 400 9.5px/1.3 "Work Sans", var(--sans);
+  font: 400 10.5px/1.3 var(--body);
   font-variant-numeric: tabular-nums;
   color: var(--dkm-ink-dim);
 }
@@ -3097,9 +3104,7 @@
   border-bottom: none;
 }
 .dk-mobile .dkm-roster-col-label {
-  font: 600 9px/1 "Work Sans", var(--sans);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 400 11px/1 var(--typed);
   color: var(--dkm-ink-dim);
   min-width: 18px;
   text-align: right;
@@ -3118,7 +3123,7 @@
   min-width: 0;
 }
 .dk-mobile .dkm-roster-name {
-  font: 600 12px/1.2 "Work Sans", var(--sans);
+  font: 700 13px/1.2 var(--body);
   color: var(--dkm-ink);
 }
 /* Pairs the cost with an EnergyBadge (see RosterSheet's own remarks) -
@@ -3142,7 +3147,7 @@
   text-align: right;
 }
 .dk-mobile .dkm-roster-text {
-  font: 500 11px/1.35 "Work Sans", var(--sans);
+  font: 400 12px/1.35 var(--body);
   color: var(--dkm-ink);
   white-space: normal;
 }
@@ -3151,8 +3156,7 @@
   padding: 1px 6px;
   border: 1px dashed var(--wild);
   border-radius: 5px;
-  font: 600 9px/1.4 "Work Sans", var(--sans);
-  text-transform: uppercase;
+  font: 400 11px/1.4 var(--typed);
   color: var(--wild);
 }
 
@@ -3174,9 +3178,7 @@
    active player reads at a glance in a long log. */
 .dk-mobile .dkm-log-turn {
   margin: 8px 0 3px;
-  font: 600 9.5px/1.2 "Work Sans", var(--sans);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font: 400 11.5px/1.2 var(--typed);
   text-align: center;
   color: var(--dkm-ink-2);
 }
@@ -3190,15 +3192,13 @@
 }
 .dk-mobile .dkm-log-label {
   display: block;
-  font: 600 9.5px/1 "Work Sans", var(--sans);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font: 400 11.5px/1 var(--typed);
   color: var(--dkm-ink-dim);
   margin-bottom: 6px;
 }
 .dk-mobile .dkm-log-line {
   margin: 0 0 4px;
-  font: 400 10.5px/1.5 "Work Sans", var(--sans);
+  font: 400 11.5px/1.5 var(--body);
   color: var(--dkm-ink-dim);
 }
 .dk-mobile .dkm-log-line.newest {
@@ -3237,11 +3237,10 @@
 }
 .dk-mobile .dkm-inspect-name {
   font: 400 17px/1 var(--display);
-  text-transform: uppercase;
   color: var(--dkm-ink);
 }
 .dk-mobile .dkm-inspect-sub {
-  font: 400 10px/1.3 "Work Sans", var(--sans);
+  font: 400 11px/1.3 var(--body);
   color: var(--dkm-ink-dim);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3252,7 +3251,7 @@
    as "base + label = total" instead of only ever showing the total. */
 .dk-mobile .dkm-inspect-stats {
   display: block;
-  font: 400 10px/1.4 "Work Sans", var(--sans);
+  font: 400 11px/1.4 var(--body);
   color: var(--dkm-ink-dim);
 }
 .dk-mobile .dkm-inspect-engagement {
@@ -3282,8 +3281,7 @@
   border-radius: 9px;
   background: var(--claw);
   color: var(--dkm-on-accent);
-  font: 600 12px/1 "Work Sans", var(--sans);
-  text-transform: uppercase;
+  font: 400 14px/1 var(--typed);
 }
 .dk-mobile .dkm-inspect-action:disabled {
   opacity: 0.5;
@@ -3304,9 +3302,7 @@
   border-radius: 12px;
   background: transparent;
   border: 1px solid var(--dkm-border);
-  font: 600 12px/1 "Work Sans", var(--sans);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  font: 400 14px/1 var(--typed);
   color: var(--dkm-ink-2);
 }
 .dk-mobile .dkm-secondary-btn:disabled {
@@ -3399,11 +3395,10 @@
 }
 .dk-mobile .dkm-primary-btn span {
   font: 400 17px/1 var(--display);
-  text-transform: uppercase;
   color: var(--dkm-on-accent);
 }
 .dk-mobile .dkm-primary-btn small {
-  font: 600 10px/1 "Work Sans", var(--sans);
+  font: 700 11px/1 var(--body);
   color: rgba(20, 21, 28, 0.65);
 }
 .dk-mobile .dkm-primary-btn:disabled {
@@ -3438,7 +3433,6 @@
 }
 .dk-mobile .dkm-popout-title {
   font: 400 16px/1 var(--display);
-  text-transform: uppercase;
   color: var(--dkm-ink);
 }
 .dk-mobile .dkm-popout-row {
@@ -3468,7 +3462,7 @@
 }
 .dk-mobile .dkm-popout-label {
   flex: 1;
-  font: 600 11px/1.2 "Work Sans", var(--sans);
+  font: 700 12px/1.2 var(--body);
   color: var(--dkm-ink-2);
 }
 .dk-mobile .dkm-popout-row.current .dkm-popout-label {
@@ -3476,7 +3470,7 @@
 }
 .dk-mobile .dkm-popout-note {
   margin: 10px 0 0;
-  font: 400 10px/1.4 "Work Sans", var(--sans);
+  font: 400 11px/1.4 var(--body);
   color: var(--dkm-ink-dim);
 }
 .dk-mobile .dkm-sheet {
@@ -3546,7 +3540,7 @@
   border-radius: 7px;
   background: var(--dkm-raised);
   border: 1px solid var(--dkm-border);
-  font: 600 11px/1 "Work Sans", var(--sans);
+  font: 700 12px/1 var(--body);
   color: var(--dkm-ink);
 }
 
@@ -3582,7 +3576,7 @@
   margin-bottom: 12px;
 }
 .dk-mobile .dkm-sheet-title small {
-  font: 600 11px/1 "Work Sans", var(--sans);
+  font: 700 12px/1 var(--body);
   color: var(--dkm-ink-dim);
 }
 .dk-mobile .dkm-pile-sheet-tiles {
@@ -3596,7 +3590,7 @@
   width: 64px;
 }
 .dk-mobile .dkm-pile-sheet-name {
-  font: 600 9px/1.1 "Work Sans", var(--sans);
+  font: 700 10px/1.1 var(--body);
   text-align: center;
   color: var(--dkm-ink-dim);
 }
@@ -3642,16 +3636,16 @@
   background: color-mix(in srgb, var(--dkm-ink) 60%, transparent);
 }
 .dk-mobile .dkm-meter-incoming {
-  background: #e5533d;
+  background: #b3331f;
 }
 .dk-mobile .dkm-meter-label {
   display: flex;
   justify-content: space-between;
-  font: 700 9px/1 "Work Sans", var(--sans);
-  color: #e5533d;
+  font: 700 10px/1 var(--body);
+  color: #b3331f;
 }
 .dk-mobile .dkm-meter-label b {
-  background: #e5533d;
+  background: #b3331f;
   color: #fff;
   padding: 1px 3px;
   border-radius: 3px;
@@ -3725,7 +3719,7 @@
 }
 .dk-mobile .dkm-pay-status {
   margin: 0 0 10px;
-  font: 500 12px/1.4 "Work Sans", var(--sans);
+  font: 400 13px/1.4 var(--body);
   color: var(--dkm-ink-2);
 }
 .dk-mobile .dkm-pay-warn {
@@ -4293,9 +4287,9 @@
 /* Compact purchase details in the mobile inspection panel. */
 .dk-mobile .dkm-purchase-ability {
   grid-column: 1 / -1;
-  font: 400 11px/1.35 "Work Sans", var(--sans);
+  font: 400 12px/1.35 var(--body);
   color: var(--dkm-ink);
-  max-height: 3em;
+  max-height: 4.2em;
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -4305,7 +4299,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
   gap: 6px;
   align-items: center;
-  height: 38px;
+  height: 44px;
   min-width: 0;
 }
 .dk-mobile .dkm-purchase-count {
@@ -4313,17 +4307,17 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  height: 38px;
+  height: 44px;
   padding: 0 2px;
   border: 1px solid var(--dkm-line, #515b75);
-  border-radius: 8px;
+  border-radius: 3px;
   min-width: 0;
   white-space: nowrap;
 }
 .dk-mobile .dkm-purchase-count b { font-size: 13px; }
 .dk-mobile .dkm-purchase-count small { font-size: 9px; color: var(--dkm-ink-dim); }
-.dk-mobile .dkm-purchase-actions { display: flex; align-items: center; min-width: 0; height: 38px; }
-.dk-mobile .dkm-purchase-actions .dkm-inspect-action { width: 100%; height: 38px; min-height: 0; font-size: 11px; }
+.dk-mobile .dkm-purchase-actions { display: flex; align-items: center; min-width: 0; height: 44px; }
+.dk-mobile .dkm-purchase-actions .dkm-inspect-action { width: 100%; height: 44px; min-height: 0; font-size: 16px; }
 
 
 /* Character faces beside the purchase inspection title, without increasing row height. */
@@ -4876,14 +4870,12 @@
 .dk-packs .dk-pack-card-back {
   display: grid;
   place-items: center;
-  /* A gold paw in a thin gold frame, on the pack's own dusk purple. */
+  /* A paw in a ruled frame on red book cloth. */
   background:
-    radial-gradient(circle at 50% 50%, rgba(255, 214, 120, 0.28) 0 24%, transparent 25%),
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.045) 0 5px, transparent 5px 10px),
-    radial-gradient(circle at 50% 42%, #6b4bb0, #33235f 78%);
-  border: 3px solid #2c2150;
-  box-shadow: var(--shadow), inset 0 0 0 4px rgba(20, 12, 44, 0.35), inset 0 0 0 5.5px rgba(255, 205, 105, 0.75);
-  color: #ffd070;
+    repeating-linear-gradient(45deg, rgba(255, 235, 200, 0.05) 0 2px, transparent 2px 5px),
+    #7a2a1e;
+  box-shadow: var(--shadow), inset 0 0 0 7px #7a2a1e, inset 0 0 0 8.5px #d9b26a, inset 0 0 0 11px #7a2a1e, inset 0 0 0 12px #d9b26a;
+  color: #d9b26a;
 }
 .dk-packs .dk-pack-card-front {
   transform: rotateY(180deg);
@@ -5772,9 +5764,7 @@
   background: rgba(20, 21, 28, 0.88);
   color: #fff;
   font: 400 20px/1.05 Anton, "Arial Narrow", sans-serif;
-  letter-spacing: 0.02em;
   text-align: center;
-  text-transform: uppercase;
 }
 .dk-mobile .dkm-locked-label small {
   font: 500 12px/1.3 "Work Sans", var(--sans, sans-serif);
@@ -5878,6 +5868,7 @@
   box-shadow: inset 0 0 0 3px #0003;
   overflow: hidden;
 }
+.dicekingdom .dk-flip-face img.dk-champ-art { border-radius: 0 !important; object-fit: contain !important; }
 .dicekingdom .dk-flip-face.is-back { transform: rotateY(180deg); }
 .dicekingdom .dk-flip-face img,
 .dicekingdom .dk-flip-face svg { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
@@ -5998,11 +5989,11 @@
   z-index: 210;
   pointer-events: none;
   padding: 3px 10px 2px;
-  border-radius: 999px;
-  font: 400 26px/1 Anton, "Arial Narrow", sans-serif;
-  color: #2a1206;
-  background: linear-gradient(160deg, #ffb066, #dd5a2a);
-  box-shadow: 0 0 14px rgba(255, 90, 46, 0.7), 0 3px 0 rgba(0, 0, 0, 0.3);
+  border-radius: 3px;
+  font: 400 26px/1 var(--display);
+  color: var(--dkm-on-accent);
+  background: var(--claw);
+  box-shadow: 0 4px 8px rgba(20, 8, 0, 0.6);
   white-space: nowrap;
   will-change: transform, opacity;
 }
@@ -6012,19 +6003,18 @@
   z-index: 211;
   pointer-events: none;
   padding: 8px 18px 6px;
-  border-radius: 999px;
-  font: 400 28px/1 Anton, "Arial Narrow", sans-serif;
-  letter-spacing: .02em;
+  border-radius: 3px;
+  font: 400 28px/1 var(--display);
   white-space: nowrap;
   box-shadow: 0 6px 20px -6px rgba(0, 0, 0, 0.7), 0 3px 0 rgba(0, 0, 0, 0.3);
 }
 .dk-dmg-callout.loss {
-  color: #2a1206;
-  background: linear-gradient(160deg, #ffb066, #dd5a2a);
+  color: var(--dkm-on-accent);
+  background: var(--claw);
 }
 .dk-dmg-callout.gain {
-  color: #fff;
-  background: linear-gradient(160deg, #45c592, #18805b);
+  color: var(--dkm-on-accent);
+  background: var(--shell);
 }
 @media (prefers-reduced-motion: reduce) {
   .dk-dmg-fly, .dk-dmg-callout { display: none; }
@@ -6038,9 +6028,8 @@
   gap: 6px;
   margin-top: 10px;
   padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+  border: 1px solid var(--dkm-border);
 }
 .dk-mobile .dkm-choice-detail .dkm-name-card-faces {
   justify-content: flex-start;
@@ -6055,28 +6044,23 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
-  margin: 0 0 12px;
-  padding: 10px 14px 11px;
-  border-radius: 16px;
-  background: linear-gradient(160deg, rgba(60, 198, 192, 0.22), rgba(19, 127, 134, 0.18));
-  border: 1px solid rgba(60, 198, 192, 0.55);
+  gap: 5px;
+  margin: 0;
+  padding: 11px 14px 12px;
+  background: var(--paper);
+  box-shadow: 0 2px 5px rgba(20, 8, 0, 0.5);
 }
 .dk-mobile .dkm-puzzle-eyebrow {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #6fe0da;
+  font: 400 13px/1.2 var(--typed);
+  color: var(--claw);
 }
 .dk-mobile .dkm-puzzle-banner b {
-  font-size: 14px;
-  line-height: 1.35;
+  font: 400 20px/1.25 var(--display);
+  color: var(--dkm-ink);
 }
 .dk-mobile .dkm-puzzle-hint {
-  font-size: 13px;
-  line-height: 1.35;
-  opacity: 0.9;
+  font-size: 14px;
+  line-height: 1.4;
 }
 
 /* A solved Daily Puzzle's fact (GameOverOverlay, 2026-12-24). */
@@ -6116,10 +6100,8 @@
 }
 .dk-mobile .dkm-puzzle-intro h2 {
   margin: 0;
-  font: 400 30px/1 var(--display);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: #6fe0da;
+  font: 400 34px/1 var(--display);
+  color: var(--claw);
 }
 .dk-mobile .dkm-puzzle-intro p {
   margin: 0;

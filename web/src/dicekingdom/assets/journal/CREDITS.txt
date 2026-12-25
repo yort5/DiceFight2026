@@ -1,0 +1,10 @@
+The field journal's pictures (2026-12-25). Stand-ins for the Champions until
+there are drawings of them; the Wolf is ours, drawn by family.
+
+wolf: drawn by family (assets/wolf-champion.jpg), its white cut away
+armadillo: "Dasypus peba - 1753-1834 - Print - Iconographia Zoologica - Special Collections University of Amsterdam - UBA01 IZA1000210.tif" - Isaac van Haastert, between 1753 and 1834 (Public domain) https://commons.wikimedia.org/wiki/File:Dasypus_peba_-_1753-1834_-_Print_-_Iconographia_Zoologica_-_Special_Collections_University_of_Amsterdam_-_UBA01_IZA1000210.tif
+eagle: "Aigle royal Wolf.jpg" - Joseph Wolf, 1862 (Public domain) https://commons.wikimedia.org/wiki/File:Aigle_royal_Wolf.jpg
+owl: "Bubo virginianus nacurutu 1838.jpg" - Nicolas Huet / Jean Gabriel Prêtre, 1838 (Public domain) https://commons.wikimedia.org/wiki/File:Bubo_virginianus_nacurutu_1838.jpg
+octopus: Adolf Giltsch after Ernst Haeckel, 1904 (Public domain) - as public/dice-kingdom/art/CREDITS.txt
+paper, walnut: generated
+digits.woff2: Old Standard TT Bold, digits and + - / × only (SIL Open Font License), from Google Fonts

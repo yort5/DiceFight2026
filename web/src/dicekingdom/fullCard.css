@@ -127,10 +127,8 @@
   overflow: hidden;
   border-radius: 4px;
   outline: 1.5px solid var(--m3);
-  /* No painting: the animal in cream on a burst of its energy. */
-  background:
-    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--e) 55%, #fff) 0, transparent 58%),
-    repeating-conic-gradient(from 5deg at 50% 50%, color-mix(in srgb, var(--e) 80%, #fff) 0 10deg, color-mix(in srgb, var(--e) 84%, #000) 10deg 20deg);
+  /* No painting: the animal printed in its energy's ink. */
+  background: color-mix(in srgb, var(--e) 13%, #f0e7d2);
 }
 .dk-packs .dk-fullcard-art::after {
   content: "";
@@ -152,8 +150,7 @@
   width: 62%;
   max-height: 86%;
   height: auto;
-  color: #fffaf0;
-  filter: drop-shadow(0 0.8cqw 0 rgba(20, 8, 24, 0.5));
+  color: color-mix(in srgb, var(--e) 85%, #1a0d08);
 }
 
 /* ---- Rarity ---- */
@@ -173,9 +170,7 @@
   gap: 2.6cqw;
   min-width: 0;
   color: color-mix(in srgb, var(--gem) 65%, #fff);
-  font: 400 clamp(7.5px, 7.4cqw, 11px) / 1 var(--display);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font: 400 clamp(9px, 8.4cqw, 13px) / 1 var(--display);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
   white-space: nowrap;
 }
@@ -315,7 +310,7 @@
 }
 .dk-packs .dk-fullcard.large .dk-fullcard-rarity {
   gap: 7px;
-  font-size: 12px;
+  font-size: 15px;
 }
 .dk-packs .dk-fullcard .dk-closeup-count {
   color: rgba(255, 248, 236, 0.9);
@@ -387,7 +382,7 @@
     display: none;
   }
 }
-@container (max-width: 88px) {
+@container (max-width: 108px) {
   .dk-packs .dk-fullcard-rarity > span {
     display: none;
   }

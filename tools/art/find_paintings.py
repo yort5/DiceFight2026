@@ -18,6 +18,7 @@ import json
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -25,23 +26,35 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 API = "https://commons.wikimedia.org/w/api.php"
-UA = "DiceFight2026-art/1.0 (https://github.com/yort5/DiceFight2026)"
+UA = "vintage-art-finder/1.0"
 STYLE = "(lithograph OR chromolithograph OR plate OR illustration OR watercolour OR watercolor OR painting OR engraving OR drawing OR print)"
 FREE = re.compile(r"public domain|^pd|cc0", re.I)
 NOT_ART = re.compile(r"\b(photo|photograph|dsc|img_|jpg_|stamp|coin|logo|map)\b", re.I)
 
 
+def patient(url, timeout=40, tries=5):
+    """One request, waiting as long as the server asks when it's had enough of us."""
+    for attempt in range(tries):
+        request = urllib.request.Request(url, headers={"User-Agent": UA})
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                return response.read()
+        except urllib.error.HTTPError as error:
+            if error.code not in (429, 503) or attempt == tries - 1:
+                raise
+            asked = error.headers.get("Retry-After", "")
+            time.sleep(min(180, max(int(asked) if asked.isdigit() else 0, 15 * (attempt + 1))))
+
+
 def get(params):
-    url = API + "?" + urllib.parse.urlencode({**params, "format": "json"})
-    request = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return json.load(response)
+    data = json.loads(patient(API + "?" + urllib.parse.urlencode({**params, "format": "json"})))
+    if "error" in data:  # "Search is currently too busy" - not the same as finding nothing
+        raise RuntimeError(data["error"].get("info", data["error"].get("code")))
+    return data
 
 
 def fetch(url):
-    request = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return response.read()
+    return patient(url)
 
 
 ARTISTS = "(Audubon OR Gould OR Keulemans OR Lear OR Haeckel OR Brehm OR Kuhnert OR Lydekker OR Buffon OR Wolf OR Bloch OR Sowerby OR Selby)"
@@ -53,14 +66,19 @@ PHOTO_ID = re.compile(r"\(\d{9,}\)|\bzoo\b|\bdsc|\bimg|\bp\d{6,}|\d{8}_\d{6}", r
 
 
 def search_one(query, limit=30):
-    data = get({
-        "action": "query", "generator": "search", "gsrnamespace": 6, "gsrlimit": limit,
-        "gsrsearch": f"{query} filetype:bitmap",
-        "prop": "imageinfo", "iiprop": "url|size|extmetadata", "iiurlwidth": 360,
-    })
+    return free_art({"generator": "search", "gsrnamespace": 6, "gsrlimit": limit, "gsrsearch": f"{query} filetype:bitmap"})
+
+
+def free_art(generator):
+    """The public-domain, plate-like files among those `generator` lists."""
+    data = get({"action": "query", **generator, "prop": "imageinfo", "iiprop": "url|size|extmetadata", "iiurlwidth": 330})
     found = []
     for page in sorted(data.get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 0)):
+        if "imageinfo" not in page:
+            continue
         info = page["imageinfo"][0]
+        if "thumburl" not in info:
+            continue
         meta = {k: re.sub("<[^>]+>", "", str(v.get("value", ""))) for k, v in info.get("extmetadata", {}).items()}
         licence = meta.get("LicenseShortName", "")
         title = page["title"]
@@ -110,7 +128,7 @@ def sheet(candidates, path, cell=240):
         except Exception as error:  # a dead thumbnail shouldn't sink the sheet
             draw.text((x + 8, y + 40), str(error)[:30], fill="red")
         draw.text((x + 6, y + cell - 2), f"{i}  {c['title'][5:40]}", fill="black")
-        time.sleep(0.2)
+        time.sleep(0.8)
     out.save(path, quality=85)
 
 

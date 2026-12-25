@@ -73,6 +73,11 @@
   justify-content: flex-end;
   margin-bottom: 8px;
 }
+.dk-mobile .screen-menu-panel {
+  --accent-bg: rgba(142, 42, 30, 0.12);
+  border-radius: 0 !important;
+  font: 400 17px/1.4 var(--body) !important;
+}
 .dk-mobile .screen-menu {
   --bg: var(--dkm-card);
   --text-h: var(--dkm-ink);

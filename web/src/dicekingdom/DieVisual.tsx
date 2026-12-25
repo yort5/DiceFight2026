@@ -1,6 +1,6 @@
 import { DieCube, type CubeSpin } from "./DieCube";
 import { Die2DTile } from "./Die2DTile";
-import { displayModeFor, SIDE_TILE_ZONES, type DieDisplayMode } from "./dieDisplay";
+import { dieEnergyType, displayModeFor, SIDE_TILE_ZONES, type DieDisplayMode } from "./dieDisplay";
 import { facesFor } from "./dieFaces";
 import { tileCues } from "./statusCues";
 import { SpinFlash, useSpinFlash } from "./SpinFlash";
@@ -22,7 +22,8 @@ export function DieVisual({ die, cardsById, size, mine = true, zone = die.zone,
   const inPlay = zone === "FieldZone" || zone === "AttackZone" || zone === "Intimidated";
   const spinFlash = useSpinFlash(die);
   return (
-    <span className="dk-die-visual" data-display-mode={mode} style={{ width: size, height: size }}>
+    <span className="dk-die-visual" data-display-mode={mode}
+      style={{ width: size, height: size, ["--die-ink" as string]: `var(--${dieEnergyType(die, cardsById).toLowerCase()}, var(--wild))` }}>
       {mode === "2d" ? <Die2DTile die={die} cardsById={cardsById} size={size} count={count}
         showEnergyBadge={SIDE_TILE_ZONES.has(zone)} /> : <>
         <DieCube {...facesFor(die, cardsById)} size={size} mine={mine} spin={spin} turnOffset={turnOffset}

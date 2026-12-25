@@ -87,6 +87,7 @@ const renderImports = { 'react': React, 'react/jsx-runtime': require('react/jsx-
   './bot': bot, './dieDisplay': display,
   './assets/wolf-champion.jpg': 'wolf.jpg', './assets/tardigrade-sketch.jpg': 'tardigrade.jpg',
   './assets/barn-swallow-duck.jpg': 'swallow.jpg' };
+renderImports['./tracedOutlines'] = loadTs('tracedOutlines.ts');
 for (const name of ['icons', 'dieFaces', 'statusCues', 'DieCube', 'SpinFlash', 'Die2DTile', 'DieVisual']) {
   renderImports[`./${name}`] = loadTs(`${name}.${['dieFaces', 'statusCues'].includes(name) ? 'ts' : 'tsx'}`, renderImports);
 }

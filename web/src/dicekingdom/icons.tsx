@@ -1,5 +1,6 @@
 import { useId, type ReactElement, type ReactNode } from "react";
 import wolfChampionArt from "./assets/wolf-champion.jpg";
+import { TRACED_OUTLINES } from "./tracedOutlines";
 import tardigradeSketch from "./assets/tardigrade-sketch.jpg";
 
 // Hand-drawn icon set for Dice Kingdom - the same SVG concepts already
@@ -285,71 +286,6 @@ export function TardigradePhotoIcon({ size = 24 }: IconProps) {
 
 const CREAM = "#FFF8EC";
 
-function HoneyBadgerIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <g fill="currentColor">
-        <polygon points="24,17 32,21.5 32,30.5 24,35 16,30.5 16,21.5" />
-        <polygon points="40,17 48,21.5 48,30.5 40,35 32,30.5 32,21.5" />
-        <polygon points="32,32 40,36.5 40,45.5 32,50 24,45.5 24,36.5" />
-      </g>
-    </Svg>
-  );
-}
-
-function WolverineIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <polygon points="12,50 32,14 52,50" fill="currentColor" />
-      <polygon points="26,26 32,14 38,26 34,23 32,25 30,23" fill={CREAM} />
-    </Svg>
-  );
-}
-
-function HippopotamusIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path d="M10,26 C10,20 54,20 54,26 C54,40 10,40 10,26 Z" fill="currentColor" />
-      <polygon points="16,26 21,26 18,34" fill={CREAM} />
-      <polygon points="48,26 43,26 46,34" fill={CREAM} />
-    </Svg>
-  );
-}
-
-function MuskOxIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <circle cx={32} cy={32} r={7} fill="none" stroke="currentColor" strokeWidth={2.4} />
-      <g stroke="currentColor" strokeWidth={3} strokeLinecap="round">
-        <path d="M32,18 L32,10" />
-        <path d="M32,46 L32,54" />
-        <path d="M18,32 L10,32" />
-        <path d="M46,32 L54,32" />
-        <path d="M22,22 L16,16" />
-        <path d="M42,22 L48,16" />
-        <path d="M22,42 L16,48" />
-        <path d="M42,42 L48,48" />
-      </g>
-    </Svg>
-  );
-}
-
-function OspreyIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path d="M18,30 C22,24 32,22 40,26 C34,28 26,30 18,30 Z" fill="currentColor" />
-      <path d="M18,30 L12,26 L13,33 Z" fill="currentColor" />
-      <path
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={3.4}
-        strokeLinecap="round"
-        d="M22,30 C22,38 26,42 22,48 M30,29 C31,37 35,41 32,48"
-      />
-    </Svg>
-  );
-}
-
 // A real drawing, not the original nest-glyph - direct feedback
 // (2026-09-08): the user's own example of what a house-drawn animal
 // picture could replace ("if I upload a duck, you could swap out the
@@ -359,19 +295,6 @@ function BarnOwlIcon(props: IconProps) {
   return (
     <Svg {...props}>
       <path d="M32,48 C14,34 14,18 32,20 C50,18 50,34 32,48 Z" fill="currentColor" />
-    </Svg>
-  );
-}
-
-function HyenaIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <polygon points="14,32 40,26 40,38" fill="currentColor" />
-      <g fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
-        <path d="M44,26 C48,24 50,20 50,16" />
-        <path d="M46,32 C50,31 53,28 54,24" />
-        <path d="M44,38 C48,39 51,42 52,46" />
-      </g>
     </Svg>
   );
 }
@@ -386,40 +309,12 @@ function HyenaIcon(props: IconProps) {
 // since Snapping Turtle already claimed the sheet's one turtle concept
 // (a snapped twig, for its aggressive bite).
 
-function GrizzlyBearIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path d="M12,26 C16,18 28,15 38,20 C30,23 20,26 12,26 Z" fill="currentColor" />
-      <path d="M12,26 L5,20 L7,28 Z" fill="currentColor" />
-      <path
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={4}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M12,42 L19,35 L26,42 L33,35 L40,42 L47,35 L54,42"
-      />
-    </Svg>
-  );
-}
-
 function OrcaIcon(props: IconProps) {
   return (
     <Svg {...props}>
       <path
         fill="currentColor"
         d="M18,20 C30,16 46,22 48,34 C42,40 30,42 22,36 C26,34 28,28 24,24 C22,26 20,24 18,20 Z"
-      />
-    </Svg>
-  );
-}
-
-function PeregrineFalconIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path
-        fill="currentColor"
-        d="M14,50 C22,34 34,20 50,12 C44,22 38,32 34,40 C30,46 22,50 14,50 Z"
       />
     </Svg>
   );
@@ -476,52 +371,6 @@ function PangolinIcon(props: IconProps) {
   );
 }
 
-function HermitCrabIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={3}
-        d="M20,44 C14,34 18,18 34,16 C48,15 52,28 46,38 C40,47 26,48 20,44 Z"
-      />
-      <path d="M16,46 L8,42 M16,48 L8,52" stroke="currentColor" strokeWidth={3} strokeLinecap="round" />
-    </Svg>
-  );
-}
-
-function OpossumIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <ellipse cx={32} cy={34} rx={18} ry={9} fill="currentColor" />
-      <g stroke="currentColor" strokeWidth={3} strokeLinecap="round">
-        <path d="M18,27 L14,16" />
-        <path d="M26,25 L24,14" />
-        <path d="M38,25 L40,14" />
-        <path d="M46,27 L50,16" />
-      </g>
-      <g stroke="currentColor" strokeWidth={2} strokeLinecap="round">
-        <path d="M27,32 L31,36 M31,32 L27,36" />
-        <path d="M33,32 L37,36 M37,32 L33,36" />
-      </g>
-    </Svg>
-  );
-}
-
-function SnappingTurtleIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={4.5}
-        strokeLinecap="round"
-        d="M12,44 L26,30 L22,24 L38,20 L52,10"
-      />
-    </Svg>
-  );
-}
-
 // Not on the source avatar sheet - Snapping Turtle already claimed its
 // one turtle concept (a snapped twig). A domed, hinge-lined shell
 // stands in for Box Turtle's own defining trait instead: a hinged
@@ -539,86 +388,6 @@ function BoxTurtleIcon(props: IconProps) {
   );
 }
 
-function HummingbirdIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path fill="currentColor" d="M32,50 C24,36 24,22 32,12 C40,22 40,36 32,50 Z" />
-      <g fill="currentColor">
-        <polygon points="32,12 26,4 32,7 38,4" />
-        <polygon points="20,18 12,14 18,20 12,24" />
-        <polygon points="44,18 52,14 46,20 52,24" />
-      </g>
-    </Svg>
-  );
-}
-
-function MountainGoatIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path fill="currentColor" d="M10,50 L10,38 L22,38 L22,28 L34,28 L34,18 L46,18 L46,10 L54,10 L54,50 Z" />
-    </Svg>
-  );
-}
-
-function MonarchButterflyIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path fill="currentColor" d="M32,10 C42,14 46,26 40,40 C36,50 28,50 24,40 C18,26 22,14 32,10 Z" />
-      <line x1={32} y1={14} x2={32} y2={46} stroke={CREAM} strokeWidth={1.6} />
-    </Svg>
-  );
-}
-
-function HomingPigeonIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <ellipse cx={32} cy={32} rx={16} ry={8} fill="none" stroke="currentColor" strokeWidth={4} />
-      <rect x={27} y={40} width={10} height={8} rx={1.5} fill="currentColor" />
-    </Svg>
-  );
-}
-
-function GreyhoundIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <line x1={16} y1={12} x2={16} y2={52} stroke="currentColor" strokeWidth={3} />
-      <path fill="currentColor" d="M16,16 L44,16 L36,26 L44,36 L16,36 Z" />
-      <g fill={CREAM}>
-        <rect x={19} y={18} width={6} height={6} />
-        <rect x={31} y={18} width={6} height={6} />
-        <rect x={25} y={24} width={6} height={6} />
-        <rect x={19} y={30} width={6} height={4} />
-      </g>
-    </Svg>
-  );
-}
-
-function AlbatrossIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path fill="currentColor" d="M22,26 C26,22 38,22 42,26 C38,24 26,24 22,26 Z" />
-      <g fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round">
-        <path d="M10,40 C18,36 26,44 34,40" />
-        <path d="M28,46 C36,42 44,50 52,46" />
-      </g>
-    </Svg>
-  );
-}
-
-function AnglerfishIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" d="M18,46 C18,30 24,20 30,14" />
-      <circle cx={30} cy={12} r={5} fill="currentColor" />
-      <g stroke="currentColor" strokeWidth={1.6} strokeLinecap="round">
-        <path d="M30,4 L30,1" />
-        <path d="M22,8 L19,6" />
-        <path d="M38,8 L41,6" />
-      </g>
-    </Svg>
-  );
-}
-
 function CowbirdIcon(props: IconProps) {
   return (
     <Svg {...props}>
@@ -632,48 +401,6 @@ function CowbirdIcon(props: IconProps) {
         <ellipse cx={44} cy={30} rx={6} ry={9} transform="rotate(10 44 30)" />
         <ellipse cx={52} cy={32} rx={6} ry={9} transform="rotate(10 52 32)" />
       </g>
-    </Svg>
-  );
-}
-
-function MagpieIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path fill="currentColor" d="M32,10 C40,20 42,36 34,54 C30,36 30,20 32,10 Z" />
-      <line x1={32} y1={14} x2={32} y2={50} stroke={CREAM} strokeWidth={1.4} />
-      <g stroke={CREAM} strokeWidth={1.2}>
-        <path d="M32,22 L26,26" />
-        <path d="M32,22 L38,26" />
-        <path d="M32,32 L25,36" />
-        <path d="M32,32 L39,36" />
-      </g>
-    </Svg>
-  );
-}
-
-function RavenIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <polygon points="32,16 42,32 32,48 22,32" fill="currentColor" />
-      <g stroke="currentColor" strokeWidth={2} strokeLinecap="round">
-        <path d="M46,14 L50,10" />
-        <path d="M50,14 L46,10" />
-      </g>
-    </Svg>
-  );
-}
-
-function ElephantIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={5}
-        strokeLinecap="round"
-        d="M24,14 C40,14 44,24 38,32 C32,40 40,42 34,48"
-      />
-      <circle cx={34} cy={54} r={3} fill="currentColor" />
     </Svg>
   );
 }
@@ -878,22 +605,6 @@ function LeechIcon(props: IconProps) {
   );
 }
 
-// Upright on sentry duty.
-function MeerkatIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <ellipse cx={32} cy={14} rx={7} ry={8} fill="currentColor" />
-      <path fill="currentColor" d="M24,22 C22,34 22,46 24,56 L40,56 C42,46 42,34 40,22 Z" />
-      <g stroke="currentColor" strokeWidth={3} strokeLinecap="round">
-        <path d="M25,30 L21,36" />
-        <path d="M39,30 L43,36" />
-      </g>
-      <circle cx={29} cy={13} r={1.5} fill={CREAM} />
-      <circle cx={35} cy={13} r={1.5} fill={CREAM} />
-    </Svg>
-  );
-}
-
 // Three-part body, mandibles open.
 function ArmyAntIcon(props: IconProps) {
   return (
@@ -1085,19 +796,12 @@ const PrairieDogIcon = silhouette("M22 25Q17 19 20 13Q24 9 29 13Q40 9 45 19L54 2
 const SpittingCobraIcon = silhouette("M26 31Q13 26 15 14Q17 4 27 8L32 14L37 8Q47 4 49 14Q51 26 38 31V42Q48 45 48 52Q46 61 31 59L31 54Q43 55 42 51Q39 48 31 48Q26 48 26 41ZM22 16L26 19L26 24L20 21ZM42 16L38 19L38 24L44 21ZM32 8L30 1H34Z");
 const PufferfishIcon = silhouette("M32 7L36 14L43 10L45 19L54 18L51 27L60 32L51 37L54 46L45 45L43 54L36 50L32 57L28 50L21 54L19 45L10 46L13 37L4 32L13 27L10 18L19 19L21 10L28 14ZM38 26a4 4 0 1 0 8 0a4 4 0 1 0-8 0M21 26Q17 33 23 38Q28 31 21 26Z");
 const SeasonalRenewalIcon = silhouette("M30 8V33Q19 13 7 18Q8 34 27 39V56H33V42Q55 40 57 19Q41 13 34 32V8ZM13 49L8 39L2 49ZM49 52L55 42L61 52Z");
-const DeathstalkerScorpionIcon = silhouette("M24 33Q19 24 24 19L21 12L11 10L6 17L12 27L18 23L21 28L13 33L7 29L4 33L14 40L22 35L24 41L16 48L19 52L29 44Q36 49 42 41L48 44L52 39L47 35Q59 28 56 13Q53 3 44 6L42 15L48 12Q56 26 42 30L38 22L41 17L37 13L30 19L32 28Z");
 const GeladaIcon = silhouette("M18 24L16 11L25 16L32 9L39 16L48 11L46 24L52 35L45 49L32 57L19 49L12 35ZM20 28L28 30L26 35L19 33ZM44 28L36 30L38 35L45 33ZM27 43L32 38L37 43L34 49H30Z");
-const LionfishIcon = silhouette("M12 32L3 22L7 12L17 23L20 7L25 19L32 3L37 19L45 7L45 23L56 14L53 28L62 33L51 39L54 53L43 44L40 58L34 45L25 58L24 43L10 49L15 38ZM37 29a3 3 0 1 0 6 0a3 3 0 1 0-6 0");
 const GiantTortoiseIcon = silhouette("M12 40Q10 16 31 12Q53 16 52 40L59 40L60 47L50 48L48 57H41L40 49H24L23 57H16L15 48L5 47L4 40ZM19 35Q19 21 30 18V36ZM35 18Q45 21 45 35H35Z");
-const MandrillIcon = silhouette("M14 19L20 9L27 13L32 8L37 13L44 9L50 19L47 40L37 56H27L17 40ZM22 21V39H26V21ZM38 21V39H42V21ZM29 23H35V43L39 47L32 52L25 47L29 43Z");
-const NutcrackerIcon = silhouette("M18 25L10 14L24 16Q29 7 38 11L48 16L59 20L45 24L39 39L48 52L29 48L17 54L20 39L9 38ZM30 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0M31 32L24 40L33 38Z");
 const AfricanWildDogIcon = silhouette("M17 20L9 7L20 5L26 16H38L44 5L55 7L47 20L49 37L39 53H25L15 37ZM20 26L28 29L24 33L19 30ZM44 26L36 29L40 33L45 30ZM28 40L32 36L36 40L32 45Z");
 const HorseshoeCrabIcon = silhouette("M8 33Q6 9 32 6Q58 9 56 33L47 44L35 42L34 61H30L29 42L17 44ZM15 29Q17 15 32 13Q47 15 49 29L43 35L21 35Z");
-const KangarooRatIcon = silhouette("M20 26L18 8Q25 7 29 19L34 13Q44 11 48 22L56 29L46 34L41 42L51 54H38L30 40L22 46L15 43L23 33ZM35 23a2 2 0 1 0 4 0a2 2 0 1 0-4 0M23 44Q10 48 5 35L2 39Q8 57 24 50Z");
-const OrbWeaverIcon = silhouette("M31 4L33 4L34 14L45 8L48 11L38 21L55 22L57 27L42 30L58 41L56 45L41 38L45 56L41 59L35 43L33 61H29L27 43L21 59L17 56L21 38L6 45L4 41L20 30L5 27L7 22L24 21L14 11L17 8L28 14ZM25 26Q31 18 37 26Q42 40 31 45Q20 40 25 26Z");
 const GrowthSpurtIcon = silhouette("M28 58V29L10 19L10 10L28 17V5H34V25L53 12L56 21L34 35V58ZM7 39L17 42L14 32ZM45 41L50 31L55 40Z");
 const VampireSquidIcon = silhouette("M25 11Q32 5 39 11L45 27L58 45L47 52L39 46L36 58L32 48L28 58L25 46L17 52L6 45L19 27ZM26 22a3 3 0 1 0 6 0a3 3 0 1 0-6 0M34 22a3 3 0 1 0 6 0a3 3 0 1 0-6 0");
-const GibbonIcon = silhouette("M22 18Q13 11 7 6L3 12L17 29L21 43L15 57H24L30 42L34 42L40 57H49L43 43L47 29L61 12L57 6L42 18Q32 9 22 18ZM23 22Q32 17 41 22L38 32H26Z");
 // Painted swaps (2026-10-27): the two imports with no icon yet.
 const PeacockIcon = silhouette("M6 40A26 26 0 0 1 58 40Z M24 41Q24 30 29 24Q28 17 32 16Q37 17 35 24Q40 30 40 41Z M26 40Q26 31 30.5 25Q30 19 32 18.5Q34.5 19 33.5 25Q38 31 38 40Z M29 41L27 52H30L31 41Z M33 41L34 52H37L35 41Z M10.0 33.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M14.6 25.7a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M21.8 20.7a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M38.2 20.7a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M45.4 25.7a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M50.0 33.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M19.2 35.9a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0 M41.8 35.9a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0");
 const BeaverIcon = silhouette("M58 38Q60 34 56 31L50 29L49 24L46 25Q38 22 30 24Q16 26 15 38L4 43Q0 49 5 51L17 46Q20 48 24 48L23 54H28L29 48H40L41 54H46L46 47Q50 44 51 41L56 40Q58 39 58 38Z M51 31a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0 M54 40H57V43H54Z M6 47L14 44L15 45L7 48Z");
@@ -1107,19 +811,15 @@ const MimicOctopusIcon = silhouette("M22 10Q32 5 42 10L45 28L39 38Q46 47 56 37L6
 const RedSquirrelIcon = silhouette("M26 40Q3 48 6 22Q8 5 21 8Q32 11 22 26L17 22Q22 13 17 14Q11 13 12 24Q12 37 27 33L30 21L28 9L34 15Q43 10 48 21L54 25L45 30L43 42L50 54H24L21 48ZM37 22a2 2 0 1 0 4 0a2 2 0 1 0-4 0");
 const WombatIcon = silhouette("M9 34Q9 19 24 20L28 12L35 16L38 10L44 15L47 23L57 28L56 36L44 41L42 52H35L34 43H22L21 52H14L13 42ZM40 25a2 2 0 1 0 4 0a2 2 0 1 0-4 0");
 const AssassinBugIcon = silhouette("M28 15L21 5L24 3L32 12L40 3L43 5L36 15L39 25L55 16L57 20L42 32L58 40L56 44L40 36L38 47L47 55L43 58L32 50L21 58L17 55L26 47L24 36L8 44L6 40L22 32L7 20L9 16L25 25ZM30 21V43H34V21Z");
-const FrigatebirdIcon = silhouette("M29 26L13 6L3 9L16 31L25 34L15 53L30 44L32 56L35 43L49 54L41 34L53 25L61 6L51 7L37 25L37 17L44 14L37 11L31 13Z");
 const CoyoteIcon = silhouette("M17 20L17 4L27 15L39 14L48 6L47 23L54 31L49 41L35 55L21 44L12 31ZM19 28L28 29L25 34L19 32ZM43 26L37 29L40 33L46 31ZM30 39L35 36L40 39L35 45Z");
 const TasmanianDevilIcon = silhouette("M16 23L8 13L13 7L24 17H40L51 7L56 13L48 23L52 36L41 52H23L12 36ZM18 29L28 30L24 35L18 33ZM46 29L36 30L40 35L46 33ZM22 40L32 44L42 40L36 49H28Z");
 const AyeAyeIcon = silhouette("M18 24Q6 23 7 12Q9 4 18 8L25 18H39L46 8Q55 4 57 12Q58 23 46 24L46 38L37 47H27L18 38ZM23 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0M35 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0M28 46L22 54H9V58H27L34 48L46 52L59 37L56 34L43 46L38 43Z");
-const CaracalIcon = silhouette("M15 24L12 7L18 2L22 19L28 15H38L44 18L49 2L54 7L50 27L47 43L35 55H29L17 43ZM19 28L28 30L25 34L20 32ZM45 28L36 30L39 34L44 32ZM27 40L32 37L37 40L32 45Z");
 const WoodpeckerIcon = silhouette("M27 18L21 5L33 9L38 17L57 23L40 26L35 39L44 53L29 50L18 59L19 43L8 40L22 29ZM30 19a2 2 0 1 0 4 0a2 2 0 1 0-4 0M22 33L15 37L22 39Z");
 const AntlionIcon = silhouette("M29 22L15 8L8 13L23 28L18 37L8 32L5 37L17 45L10 54L14 58L25 49L32 57L39 49L50 58L54 54L47 45L59 37L56 32L46 37L41 28L56 13L49 8L35 22ZM26 31Q32 25 38 31L35 43H29Z");
-const SecretaryBirdIcon = silhouette("M24 17L19 4L25 8L28 3L31 12L37 10L44 17L54 20L42 24L39 34L29 41L27 53L33 56V59H20L24 38L17 29ZM33 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0M37 36L44 46L52 46V50H40L31 39Z");
 const MockingbirdIcon = silhouette("M12 33L7 19L20 25L24 17Q27 7 37 13L40 17L54 20L40 24L36 37L51 43L44 47L31 42L21 54L14 53L19 39ZM29 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0M23 29L27 36L32 31Z");
 const PorcupineIcon = silhouette("M7 38L3 30L11 31L8 18L16 23L17 8L25 20L33 5L36 20L47 8L45 26L56 17L52 34L61 40L50 44L48 53H41L40 45H22L21 53H14L14 44ZM42 35a2 2 0 1 0 4 0a2 2 0 1 0-4 0");
 const LeafTailedGeckoIcon = silhouette("M27 26L18 20L13 11L17 6L21 17L30 19L34 8L39 9L38 22L49 25L57 21L61 26L51 32L40 30L39 40L49 43L55 51L52 56L46 47L35 46L23 56L10 49L9 40L18 35L27 39ZM28 28L27 36L34 38L36 29Z");
 const SableAntelopeIcon = silhouette("M23 25Q5 10 15 3L19 7Q13 13 27 20H37Q51 13 45 7L49 3Q59 10 41 25L45 39L36 55H28L19 39ZM23 29L28 30L27 35L22 33ZM41 29L36 30L37 35L42 33ZM27 42L32 38L37 42L32 48Z");
-const WildBoarIcon = silhouette("M10 32L16 22L18 11L26 20Q42 15 49 29L58 32L56 43L46 45L42 54H35L33 46H22L20 54H13L14 42ZM46 33L44 43L39 45L42 50L51 43L52 33ZM30 25a2 2 0 1 0 4 0a2 2 0 1 0-4 0");
 const BonoboIcon = silhouette("M17 22L20 12L27 17L32 11L37 17L44 12L47 22L48 38L39 55H25L16 38ZM20 24Q26 17 32 25Q38 17 44 24L40 34H24ZM26 42L32 37L38 42L34 49H30Z");
 const KingCobraIcon = silhouette("M26 29Q9 27 12 14Q15 4 25 10L32 3L39 10Q49 4 52 14Q55 27 38 29V41Q51 42 53 51Q53 60 34 60V55Q47 55 47 50Q46 47 31 47Q26 46 26 39ZM20 15L26 18L23 23ZM44 15L38 18L41 23Z");
 const SeaCucumberIcon = silhouette("M10 34Q12 20 27 19L43 22L50 28L58 25L55 32L62 36L54 39L58 47L49 43Q34 51 18 46L11 43L5 39ZM18 30a2 2 0 1 0 4 0a2 2 0 1 0-4 0M29 32a2 2 0 1 0 4 0a2 2 0 1 0-4 0M38 39a2 2 0 1 0 4 0a2 2 0 1 0-4 0");
@@ -1128,7 +828,6 @@ const CuckooIcon = silhouette("M19 23L11 8L22 14L27 20L29 13Q34 7 40 14L43 17L57
 const GiantCentipedeIcon = silhouette("M13 4L18 8L26 5L32 10L39 7L45 12L51 7L54 12L47 21L55 24L54 28L46 26L43 32L54 36L52 40L42 37L38 43L49 48L46 52L36 47L29 55L18 59L17 54L25 50L27 43L14 47L12 43L29 38L30 32L15 34L14 30L29 26L28 21L17 24L14 20L22 16L13 12ZM30 14L32 18L37 16L36 12Z");
 const HarpyEagleIcon = silhouette("M17 19L15 5L25 13L32 7L39 13L49 5L47 19L52 30L45 42L37 45L34 55H30L27 45L19 42L12 30ZM20 24L29 27L26 32L20 29ZM44 24L35 27L38 32L44 29ZM29 35L32 31L36 35L32 43Z");
 const PorbeagleIcon = silhouette("M9 33L21 24L29 7L37 24L45 29L59 19L54 34L61 46L44 39L36 42L29 53L27 41L18 40ZM19 29a2 2 0 1 0 4 0a2 2 0 1 0-4 0M10 34L18 36L16 38Z");
-const BisonIcon = silhouette("M7 23L10 10L20 20L26 11L33 20L48 21L57 31L52 43L48 52H40L39 44H27L25 54H17L15 40L8 35ZM16 26a2 2 0 1 0 4 0a2 2 0 1 0-4 0M9 33L15 33L13 37Z");
 const MosquitoIcon = silhouette("M29 24L24 6L29 5L33 20L38 5L42 7L36 25L42 28L56 16L59 20L45 33L60 44L57 48L40 37L36 53L32 60L28 53L24 37L7 48L4 44L19 33L5 20L8 16L22 28ZM29 28L31 47H33L35 28Z");
 const StarfishIcon = silhouette("M32 4L39 23L59 23L44 36L49 57L32 45L15 57L20 36L5 23H25ZM30 24L30 39L34 39V24Z");
 const AdaptationIcon = silhouette("M12 19L24 8L32 14L39 7L54 18L46 25L52 37L43 47L48 55L34 58L27 48L15 53L9 42L20 36L14 29ZM26 23Q20 32 28 40L38 37L40 26L33 20Z");
@@ -1136,13 +835,10 @@ const PackInstinctIcon = silhouette("M6 26L10 10L24 19L32 15L40 19L54 10L58 26L4
 const ProtectiveBarkIcon = silhouette("M10 10Q32 3 54 10V31Q54 48 32 60Q10 48 10 31ZM20 16V34L26 36V48H31V26L39 19L36 15L31 20V13H26V29L24 29V16Z");
 const StampedeIcon = silhouette("M8 44L17 30L27 34L30 22L45 26L57 14L61 19L48 33L44 44L34 41L30 55H23L26 40L20 39L15 50H8ZM4 26H17V31H4ZM3 36H12V41H3Z");
 const CleanerWrasseIcon = silhouette("M5 31L13 26Q33 11 47 25L59 16L57 30L61 43L47 36Q30 49 13 36ZM19 25L16 30Q30 32 44 28L41 23Q30 28 19 25ZM11 31a2 2 0 1 0 4 0a2 2 0 1 0-4 0");
-const DungBeetleIcon = silhouette("M25 27L19 19L13 18L10 23L17 28L16 39L8 44L10 48L19 45L22 51L18 58H24L30 52H35L41 58H47L42 50L45 45L54 49L57 44L48 39L47 29L53 25L54 18L48 17L42 24L38 26ZM30 29V47H34V29ZM29 5Q40 0 44 11Q48 23 35 23Q24 24 24 14Q24 8 29 5Z");
 const PeacockMantisShrimpIcon = silhouette("M15 18L6 8L10 4L22 13L26 7L31 14L37 8L41 16L52 13L56 17L44 23L44 30L56 33L55 39L43 36L40 43L50 48L47 53L38 48L32 57L24 53L19 42L10 47L7 43L17 36L15 29L5 32L3 28L13 23ZM23 21L29 23L27 27L21 25ZM34 20L39 22L38 27L32 25Z");
 const SaigaIcon = silhouette("M20 24L16 5L20 3L25 20H38L44 3L48 5L43 26L43 38L39 44L44 49L41 56H30L25 48L18 44L16 34ZM24 28L28 29L28 34L23 32ZM37 28L41 29L42 33L38 34ZM27 40L34 39L39 49L34 52L29 48Z");
 const ArcticTernIcon = silhouette("M29 27L11 10L2 12L21 35L27 34L21 53L32 45L43 53L37 34L43 35L62 12L53 10L35 27L34 19L43 17L35 13L29 16Z");
 const QueenBeeIcon = silhouette("M25 21L19 13L22 10L30 17L32 8L35 17L43 10L46 13L39 21L41 28Q55 15 59 26Q61 37 42 37L40 46L32 57L24 46L22 37Q3 37 5 26Q9 15 23 28ZM26 34H38V39H26ZM28 45H36L32 50Z");
-const WaspIcon = silhouette("M28 20L22 9L26 7L32 15L38 7L42 9L36 20L36 26Q54 15 58 23Q62 35 40 35L36 44L33 59L30 44L24 35Q2 35 6 23Q10 15 28 26ZM28 32H36V37H28Z");
-
 
 // Animal and nature silhouettes for the 2026-10-13 imports.
 const PlanarianIcon = silhouette("M32 59C25 51 23 45 25 35L26 24L15 16Q19 7 27 12L32 7L37 12Q45 7 49 16L38 24L39 35C41 45 39 51 32 59ZM23 15a2 2 0 1 0 4 0a2 2 0 1 0-4 0M37 15a2 2 0 1 0 4 0a2 2 0 1 0-4 0");
@@ -1152,18 +848,15 @@ const MarmosetIcon = silhouette("M32 18Q31 7 21 11L17 6L14 15L8 13L11 23L17 25Q1
 const FireAntIcon = silhouette("M28 15L20 7L22 4L32 11L42 4L44 7L36 15Q44 19 40 27L36 31L38 36L50 25L54 28L42 40L56 45L54 49L41 45L44 57L39 59L36 48Q32 52 28 48L25 59L20 57L23 45L10 49L8 45L22 40L10 28L14 25L26 36L28 31L24 27Q20 19 28 15ZM27 20a2 2 0 1 0 4 0a2 2 0 1 0-4 0M34 20a2 2 0 1 0 4 0a2 2 0 1 0-4 0");
 const ElectricRayIcon = silhouette("M32 9Q36 17 42 20L59 33L49 40L38 39L34 45V52Q34 57 39 56L42 51L46 53Q44 62 36 61Q28 61 28 52V45L25 39L15 40L5 33L22 20Q28 17 32 9ZM24 25a2 2 0 1 0 4 0a2 2 0 1 0-4 0M36 25a2 2 0 1 0 4 0a2 2 0 1 0-4 0");
 const VelvetWormIcon = silhouette("M47 13L45 5L49 4L52 13L57 8L60 11L55 18Q59 24 53 28L48 33L52 38L49 42L44 38L39 41L42 47L38 50L34 44L28 43L26 50L22 48L24 41L19 37L13 41L10 37L16 32Q10 26 14 19L8 15L11 11L17 15Q21 10 27 14L25 21Q20 20 21 26Q24 34 33 34Q42 33 44 24Q38 19 41 15ZM47 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0");
-const LeafInsectIcon = silhouette("M29 16L23 5L27 3L32 12L37 3L41 5L35 16L43 23L55 15L58 19L46 28L48 36L59 35L59 40L47 41L43 48L53 55L50 59L39 51L32 59L25 51L14 59L11 55L21 48L17 41L5 40L5 35L16 36L18 28L6 19L9 15L21 23ZM30 23V48H34V23ZM22 29L27 33L27 38L21 34ZM42 29L37 33L37 38L43 34Z");
 const OrchidMantisIcon = silhouette("M24 8L32 14L40 8L43 13L35 21L35 29L45 21L44 12L48 11L54 27L41 34L52 43L48 49L38 39L37 50L44 57L40 61L32 54L24 61L20 57L27 50L26 39L16 49L12 43L23 34L10 27L16 11L20 12L19 21L29 29L29 21L21 13ZM26 14a2 2 0 1 0 4 0a2 2 0 1 0-4 0M34 14a2 2 0 1 0 4 0a2 2 0 1 0-4 0");
 const FireSalamanderIcon = silhouette("M28 19L18 14L10 18L8 14L17 8L28 12L29 5L34 3L39 10L37 21L44 28L53 23L58 28L56 32L50 29L43 35L38 42L43 48L50 49L49 54L40 54L32 47L23 49L17 46L13 38L17 36L22 43L27 42L30 31L23 27Q17 31 17 36L12 35Q12 28 22 22ZM30 14a2 2 0 1 0 4 0a2 2 0 1 0-4 0M31 25a2 2 0 1 0 4 0a2 2 0 1 0-4 0M9 40Q6 56 22 57L25 52Q11 51 13 41Z");
 const MimicFilefishIcon = silhouette("M7 34L17 25L18 9L22 7L25 22Q37 17 46 28L59 22L57 34L60 46L46 39Q35 49 23 43L18 52L15 49L18 41L8 38ZM17 30a2 2 0 1 0 4 0a2 2 0 1 0-4 0M29 27L35 24L38 29L31 32ZM34 35L40 32L43 37L37 41Z");
-const HarrisHawkIcon = silhouette("M30 20L19 6L10 4L19 22L4 14L3 20L22 35L11 34L8 39L25 42L24 54L32 49L40 54L39 42L56 39L53 34L42 35L61 20L60 14L45 22L54 4L45 6L34 20L33 12L39 14L43 19L38 23L37 31L31 36L27 30ZM32 17a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0");
 const SpringEmergenceIcon = silhouette("M29 44V32Q14 35 9 16Q27 14 32 26Q37 14 55 16Q50 35 35 32V44Q45 42 49 50Q48 59 32 60Q16 59 15 50Q19 42 29 44ZM18 21L27 28L24 30L16 24ZM46 21L37 28L40 30L48 24ZM23 48Q18 52 24 55L26 51Z");
 const ThornShotIcon = silhouette("M10 54L47 17L49 4L56 8L60 15L47 20L10 57ZM20 43L18 27L28 35L35 29L35 15L44 21L40 32L53 31L44 42L35 39L27 46L28 59L18 55ZM43 14L49 14L51 10L47 8Z");
 const ForagingIcon = silhouette("M30 34L26 20Q12 24 8 9Q22 5 29 14L32 23Q35 12 49 10Q55 24 38 29L36 36L42 37Q49 30 55 37Q63 46 52 52Q45 55 40 49Q37 61 27 57Q20 54 22 46Q11 48 7 39Q4 30 14 27Q22 25 26 34ZM14 32a2 2 0 1 0 4 0a2 2 0 1 0-4 0M46 39a2 2 0 1 0 4 0a2 2 0 1 0-4 0M28 47a2 2 0 1 0 4 0a2 2 0 1 0-4 0");
 
 // KingdomImports.cs (2026-10-20).
 const SnowLeopardIcon = silhouette("M45 23L47 16L51 21Q57 20 59 26Q60 32 54 34L51 35L49 43L51 52H46L44 42H29L26 52H21L21 41Q14 38 12 31Q11 25 7 27Q3 30 7 36Q10 41 7 45Q1 42 1 35Q1 21 13 22Q17 24 18 29Q25 26 37 27ZM53 25a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M24 32a2 2 0 1 0 4 0a2 2 0 1 0-4 0M32 34a2 2 0 1 0 4 0a2 2 0 1 0-4 0M38 30a2 2 0 1 0 4 0a2 2 0 1 0-4 0M30 30a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0");
-const RedPandaIcon = silhouette("M22 12L20 4L27 8Q32 6 37 8L44 4L42 12Q46 18 42 23L50 13L55 16L45 32L44 44L48 58H38L34 48H30L26 58H16L20 44L19 32L9 16L14 13L22 23Q18 18 22 12ZM24 15Q27 13 29 17Q26 19 24 15M35 17Q37 13 40 15Q38 19 35 17M30 20L34 20L32 22ZM45 42Q62 38 62 50Q62 62 50 60Q58 54 54 50Q50 46 44 50ZM52 42L54 48L57 46L55 41ZM58 50L62 52L61 55L57 53Z");
 const KoalaIcon = silhouette("M15 10Q4 12 5 23Q6 32 15 31Q14 44 22 52Q32 58 42 52Q50 44 49 31Q58 32 59 23Q60 12 49 10Q41 9 39 17Q32 14 25 17Q23 9 15 10ZM22 30a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M37 30a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M28 35Q32 32 36 35L37 43Q32 47 27 43ZM11 17Q14 14 18 17Q15 22 11 21ZM46 17Q50 14 53 17Q53 21 49 22Z");
 const ManateeIcon = silhouette("M4 33Q4 24 14 22Q28 18 42 24Q48 27 50 31Q56 26 61 30Q64 37 58 41Q53 44 49 39Q44 44 34 45Q30 52 24 52Q26 48 26 45Q14 44 8 40Q4 37 4 33ZM11 29a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M4 33Q7 36 11 35");
 const PlatypusIcon = silhouette("M2 32Q2 26 8 26L16 28Q20 20 30 20Q40 20 44 26L58 26Q63 26 63 32Q63 38 58 38L44 38Q40 44 30 44Q20 44 16 36L8 38Q2 38 2 32ZM18 27a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M18 37a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M22 22L16 14L22 13L26 20ZM22 42L16 50L22 51L26 44ZM38 21L42 13L47 16L42 23ZM38 43L42 51L47 48L42 41Z");
@@ -1172,7 +865,6 @@ const BoxJellyfishIcon = silhouette("M14 30Q14 10 32 10Q50 10 50 30L50 32H14ZM16
 const RaccoonIcon = silhouette("M8 8Q16 8 20 16Q26 14 32 14Q38 14 44 16Q48 8 56 8Q58 18 54 24Q62 32 56 42Q48 54 32 56Q16 54 8 42Q2 32 10 24Q6 18 8 8ZM11 30Q20 22 28 30Q30 35 26 37Q18 38 11 34ZM53 30Q44 22 36 30Q34 35 38 37Q46 38 53 34ZM18 31a2 2 0 1 0 4 0a2 2 0 1 0-4 0M42 31a2 2 0 1 0 4 0a2 2 0 1 0-4 0M28 44Q32 41 36 44L32 48Z");
 const PrayingMantisIcon = silhouette("M4 47Q12 36 33 37L36 44Q16 51 4 47ZM32 39L42 13L46 14L37 42ZM39 7L55 7L46 16ZM42 19L55 22L53 35L49 34L50 26L41 24ZM29 42L23 57L20 56L25 42ZM34 43L39 58L36 59L31 44ZM18 44L10 56L7 55L15 44Z", "M44 9a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0");
 const PolarBearIcon = silhouette("M50 24L52 20L56 22Q62 25 62 30L58 32L52 32L46 36L46 50H40L38 40L26 42L26 52H20L18 42Q10 40 8 32Q8 22 22 20Q36 18 46 22ZM55 25a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0");
-const CassowaryIcon = silhouette("M27 13Q25 2 31 1Q35 1 36 6L38 12L46 15L38 17L38 26Q52 28 54 40Q54 50 44 54L40 54L42 62H37L35 54H29L28 62H23L25 54Q12 50 12 40Q14 28 28 26L28 16Z", "M32 12a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0M27 10L35 9L35 10L27 11Z");
 const SkunkIcon = silhouette("M8 44Q6 34 16 32Q24 30 30 36Q34 20 44 12Q56 6 60 18Q62 30 52 38Q46 44 40 46L40 52H35L34 47L20 48L20 54H15L14 47Q9 47 8 44ZM12 36a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M33 36Q38 24 48 18Q55 16 56 22Q50 22 44 26Q39 32 37 38Z");
 const EmperorPenguinIcon = silhouette("M28 6Q36 4 39 12L40 18L44 20L40 22Q48 30 48 44Q48 54 42 58H22Q16 54 16 44Q16 28 24 20Q22 10 28 6ZM33 11a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M28 24Q22 34 23 46Q24 54 30 55Q38 54 39 46Q40 34 34 24ZM16 38L8 50L16 46ZM22 58L18 62H28L26 58ZM38 58L36 62H46L42 58Z");
 const RavenSilhouetteIcon = silhouette("M14 18Q20 10 28 12L36 16Q46 20 50 30L60 44L54 46L58 52L48 50L42 46L36 48L34 56L30 56L31 47L26 48L25 56L21 56L23 46Q18 40 20 30L14 26L4 26L12 21ZM20 18a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0");
@@ -1189,20 +881,15 @@ const QuokkaIcon = silhouette("M22 10Q22 4 27 5Q29 7 29 10Q33 11 35 14Q46 18 50 
 const DragonflyIcon = silhouette("M61 14L35 20L39 14L35 19L37 10L35 16L31 14L29 17L27 11L29 20L3 20L13 24L29 24L5 31L27 33L30 30L32 54L33 32L44 33L60 28L35 24L49 21Z");
 // Hangs upside down from a branch; its parts overlap, so the eyes are holes.
 const SlothIcon = silhouette("M2 5H62V9H2ZM11 30Q11 19 30 19Q49 19 51 29Q49 41 30 41Q11 41 11 30ZM13 27L11 8H16L19 24ZM21 22L21 8H26L27 21ZM37 21L39 8H44L43 22ZM46 24L50 8H55L51 28ZM43 36a9 9 0 1 0 18 0a9 9 0 1 0-18 0", "M47.5 36a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M53.5 36a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0");
-// Boss cards (2026-11-01, BossCards.cs). Overlapping parts, so drawn
-// with the holes form (parts merge; the holes cut).
-const MooseIcon = silhouette("M8 22Q6 18 10 16L18 15Q20 12 24 13L26 18Q34 16 44 18Q54 20 56 28L56 36L54 37L54 58H50L49 40L44 41L43 58H39L38 41Q32 42 26 41L25 58H21L20 40Q17 36 18 31L14 30L10 28Q7 27 8 22ZM18 13L11 5L14 3L17 8L17 1H21L21 8L24 2L27 4L23 12ZM14 29L14 36L19 33Z", "M11 19a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0");
 const OrangutanIcon = silhouette("M32 6Q42 6 44 14Q50 14 50 20Q50 26 44 26Q42 30 38 31Q48 34 52 44L56 60H50L46 46L44 48L44 60H36L35 52H29L28 60H20L20 48L18 46L14 60H8L12 44Q16 34 26 31Q22 30 20 26Q14 26 14 20Q14 14 20 14Q22 6 32 6Z", "M26.5 17a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M34.5 17a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0");
 const SlugIcon = silhouette("M4 46Q4 40 12 38L14 28L16 28L16 37L20 36L22 27L24 27L23 36Q40 34 52 40Q60 44 60 50Q50 52 30 52Q8 52 4 46ZM13 26a2 2 0 1 0 4 0a2 2 0 1 0-4 0M21 25a2 2 0 1 0 4 0a2 2 0 1 0-4 0", "M0 0Z");
 const StingingNettleIcon = silhouette("M31 6H33V60H31ZM31 16Q20 10 13 17Q20 25 31 20ZM33 16Q44 10 51 17Q44 25 33 20ZM31 30Q17 23 8 32Q17 41 31 35ZM33 30Q47 23 56 32Q47 41 33 35ZM31 44Q19 39 11 46Q19 53 31 49ZM33 44Q45 39 53 46Q45 53 33 49Z", "M0 0Z");
 const TheDenIcon = silhouette("M4 54Q8 22 32 18Q56 22 60 54ZM22 54Q22 38 32 38Q42 38 42 54Z");
 // Not Fox's, Silverback's or Archnemesis's icons, which a player's own dice show.
 const ArcticFoxIcon = silhouette("M16 6L19 16Q12 18 10 24L3 26L9 30Q14 32 20 31L21 50Q15 52 13 58H40Q54 61 58 49Q61 38 51 36Q46 46 41 49L38 33Q35 22 27 17L26 6L22 13Z");
-const StripedTigerIcon = silhouette("M6 30Q6 22 14 22L20 18L24 22Q36 20 48 24Q56 26 58 34L62 30L63 34L58 40L56 56H52L50 42L44 44L44 56H40L38 44Q30 46 24 44L22 56H18L17 42Q12 40 10 36L6 36ZM30 22L28 31L31 31L33 22ZM38 22L36 33L39 33L41 23ZM46 24L44 35L47 35L49 25Z");
 const FlytrapIcon = silhouette("M31 38H33V60H31ZM32 38Q15 37 9 22L13 21L15 25L18 19L21 25L24 19L27 26L30 20L32 27L34 20L37 26L40 19L43 25L46 19L49 25L51 21L55 22Q49 37 32 38ZM24 50Q16 44 12 50Q18 56 31 53ZM40 50Q48 44 52 50Q46 56 33 53Z");
 const WateringHoleIcon = silhouette("M4 46Q4 36 32 36Q60 36 60 46Q60 56 32 56Q4 56 4 46ZM18 46Q32 41 46 46Q32 51 18 46ZM48 36L50 12H52L52 36ZM53 36L58 18H60L56 36ZM8 37L6 20H8L11 37Z");
 const CrocodileIcon = silhouette("M2 33L14 30L20 31L24 27L28 30L32 26L36 30L40 26L44 30L48 28L56 32L62 36L56 37L48 38L46 44L40 44L40 39L30 39L28 45L22 45L22 39L14 38L2 36ZM12 31a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0M3 34L13 34L13 35L3 35Z");
-const BullSharkIcon = silhouette("M4 34Q10 26 24 26L30 16L36 26Q46 27 52 31L60 22L62 24L58 34L62 44L60 46L52 37Q46 42 34 42L30 48L26 42Q12 42 4 34ZM12 31a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M12 37Q16 38 20 36");
 const FireflySquidIcon = silhouette("M32 2Q42 10 40 26L40 34L46 52L42 52L38 40L36 58L33 58L33 40L31 40L31 58L28 58L26 40L22 52L18 52L24 34L24 26Q22 10 32 2ZM29 14a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M33 20a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M28 24a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M33 29a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M27 31a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0");
 
 // KingdomImports.cs Basic Actions (2026-10-20) - plants, like the other Basic Actions.
@@ -1228,12 +915,10 @@ export const CHARACTER_ICONS: Record<string, (p: IconProps) => ReactElement> = {
   "XMF028": FireAntIcon,
   "IG058": ElectricRayIcon,
   "AVX066": VelvetWormIcon,
-  "AVX019": LeafInsectIcon,
   "XFO004": OrchidMantisIcon,
   "XFO016": DragonflyIcon,
   "XFC017": FireSalamanderIcon,
   "XFC110": MimicFilefishIcon,
-  "SW018": HarrisHawkIcon,
   "IG003": SpringEmergenceIcon,
   "JUS069": ThornShotIcon,
   "JUS068": ForagingIcon,
@@ -1247,19 +932,12 @@ export const CHARACTER_ICONS: Record<string, (p: IconProps) => ReactElement> = {
   "SKC090": SpittingCobraIcon,
   "CW014": PufferfishIcon,
   "GOTG008": SeasonalRenewalIcon,
-  "DPS029": DeathstalkerScorpionIcon,
   "DPS081": GeladaIcon,
-  "DPS086": LionfishIcon,
   "DPS063": GiantTortoiseIcon,
-  "DPS114": MandrillIcon,
-  "DPS047": NutcrackerIcon,
   "DPS062": AfricanWildDogIcon,
   "DPS019": HorseshoeCrabIcon,
-  "DPS059": KangarooRatIcon,
-  "DPS071": OrbWeaverIcon,
   "DPS004": GrowthSpurtIcon,
   "DPS115": VampireSquidIcon,
-  "DPS057": GibbonIcon,
   "DPS102": LionessIcon,
   "CW056": PeacockIcon,
   "AOU136": BeaverIcon,
@@ -1268,19 +946,15 @@ export const CHARACTER_ICONS: Record<string, (p: IconProps) => ReactElement> = {
   "DPS119": RedSquirrelIcon,
   "DPS142": WombatIcon,
   "DPS043": AssassinBugIcon,
-  "DPS033": FrigatebirdIcon,
   "DPS045": CoyoteIcon,
   "DPS027": TasmanianDevilIcon,
   "DPS028": AyeAyeIcon,
-  "DPS056": CaracalIcon,
   "DPS031": WoodpeckerIcon,
   "DPS053": AntlionIcon,
-  "DPS038": SecretaryBirdIcon,
   "DPS044": MockingbirdIcon,
   "DPS078": PorcupineIcon,
   "DPS077": LeafTailedGeckoIcon,
   "DPS073": SableAntelopeIcon,
-  "DPS061": WildBoarIcon,
   "DPS064": BonoboIcon,
   "DPS095": KingCobraIcon,
   "DPS066": SeaCucumberIcon,
@@ -1289,7 +963,6 @@ export const CHARACTER_ICONS: Record<string, (p: IconProps) => ReactElement> = {
   "DPS093": GiantCentipedeIcon,
   "DPS069": HarpyEagleIcon,
   "DPS107": PorbeagleIcon,
-  "DPS148": BisonIcon,
   "DPS145": MosquitoIcon,
   "DPS152": StarfishIcon,
   "DPS005": AdaptationIcon,
@@ -1297,23 +970,17 @@ export const CHARACTER_ICONS: Record<string, (p: IconProps) => ReactElement> = {
   "DPS010": ProtectiveBarkIcon,
   "DPS015": StampedeIcon,
   "DPS097": CleanerWrasseIcon,
-  "DPS099": DungBeetleIcon,
   "DPS100": PeacockMantisShrimpIcon,
   "DPS116": FireflySquidIcon,
   "DPS113": SaigaIcon,
   "DPS118": ArcticTernIcon,
   "DPS147": QueenBeeIcon,
-  "DPS139": WaspIcon,
   "DK-ACT-01": ThistleIcon,
   "DK-ACT-02": FlowerIcon,
   "DK-ACT-03": SeedlingIcon,
   "DK-ACT-04": MushroomIcon,
   "DK-ACT-05": VenusFlytrapIcon,
-  "DK-CLAW-01": HoneyBadgerIcon,
-  "DK-CLAW-02": WolverineIcon,
-  "DK-CLAW-03": GrizzlyBearIcon,
   "DK-CLAW-04": OrcaIcon,
-  "DK-CLAW-05": PeregrineFalconIcon,
   "DK-CLAW-06": TigerIcon,
   "DK-CLAW-07": StoatIcon,
   "DK-CLAW-08": CapeBuffaloIcon,
@@ -1321,43 +988,24 @@ export const CHARACTER_ICONS: Record<string, (p: IconProps) => ReactElement> = {
   "DK-CLAW-10": ElectricEelIcon,
   "DK-CLAW-11": ArmyAntIcon,
   "DK-CLAW-12": KomodoDragonIcon,
-  "DK-SHELL-01": HippopotamusIcon,
-  "DK-SHELL-02": MuskOxIcon,
   "DK-SHELL-03": PangolinIcon,
-  "DK-SHELL-04": HermitCrabIcon,
-  "DK-SHELL-05": OpossumIcon,
   "DK-SHELL-06": AlpacaIcon,
-  "DK-SHELL-07": SnappingTurtleIcon,
   "DK-SHELL-08": BoxTurtleIcon,
   "DK-SHELL-09": LeechIcon,
-  "DK-SHELL-10": MeerkatIcon,
   "DK-SHELL-11": BombardierBeetleIcon,
-  "DK-WING-01": OspreyIcon,
   "DK-WING-02": SlothIcon,
-  "DK-WING-03": HummingbirdIcon,
-  "DK-WING-04": MountainGoatIcon,
-  "DK-WING-05": MonarchButterflyIcon,
-  "DK-WING-06": HomingPigeonIcon,
-  "DK-WING-07": GreyhoundIcon,
-  "DK-WING-08": AlbatrossIcon,
   "DK-WING-09": SwiftIcon,
   "DK-WING-10": FlyingSquirrelIcon,
   "DK-WING-11": FireflyIcon,
   "DK-WING-12": ArcherfishIcon,
   "DK-EYE-01": BarnOwlIcon,
-  "DK-EYE-02": HyenaIcon,
-  "DK-EYE-03": AnglerfishIcon,
   "DK-EYE-04": CowbirdIcon,
-  "DK-EYE-05": MagpieIcon,
-  "DK-EYE-06": RavenIcon,
-  "DK-EYE-07": ElephantIcon,
   "DK-EYE-08": FoxIcon,
   "DK-EYE-09": CuttlefishIcon,
   "DK-EYE-10": FrilledLizardIcon,
   "DK-EYE-11": ChameleonIcon,
   "XFC003": KangarooIcon,
   "BFF033": SnowLeopardIcon,
-  "CW054": RedPandaIcon,
   "AI013": KoalaIcon,
   "HQ019": ManateeIcon,
   "DOOM017": PlatypusIcon,
@@ -1366,7 +1014,6 @@ export const CHARACTER_ICONS: Record<string, (p: IconProps) => ReactElement> = {
   "GOTG032": RaccoonIcon,
   "WWE037": PrayingMantisIcon,
   "WOL071": PolarBearIcon,
-  "DOOM013": CassowaryIcon,
   "SKC113": SkunkIcon,
   "WWE033": EmperorPenguinIcon,
   "AI031": RavenSilhouetteIcon,
@@ -1376,10 +1023,7 @@ export const CHARACTER_ICONS: Record<string, (p: IconProps) => ReactElement> = {
   "FUS004": ConeSnailIcon,
   "TOA086": CrocodileIcon, // Alligator
   // Boss cards (BossCards.cs), several reusing an earlier design
-  "THOR036": MooseIcon,
-  "WF129": StripedTigerIcon,
   "TOA011": StingingNettleIcon,
-  "XMF020": MockingbirdIcon, // Lyrebird - the other great mimic
   "DXM009": MimicOctopusIcon, // Octopus
   "UXM049": OrangutanIcon,
   "UXM062": FruitBatIcon, // Echolocation
@@ -1389,7 +1033,6 @@ export const CHARACTER_ICONS: Record<string, (p: IconProps) => ReactElement> = {
   "IG135": MosquitoIcon, // Tsetse Fly - another biting fly
   "AIW024": WateringHoleIcon,
   "HQ023": FlytrapIcon,
-  "THOR021": BullSharkIcon,
   "CW042": QuokkaIcon,
   "IG014": BurdockIcon,
   "JUS067": CactusIcon,
@@ -1404,4 +1047,5 @@ export const CHARACTER_ICONS: Record<string, (p: IconProps) => ReactElement> = {
   "WF029": SunflowerIcon,
   "MSW012": DaisyIcon,
   "FUS025": LeafIcon,
+  ...Object.fromEntries(Object.entries(TRACED_OUTLINES).map(([id, path]) => [id, silhouette(path)])),
 };

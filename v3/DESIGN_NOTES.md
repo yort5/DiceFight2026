@@ -6433,3 +6433,49 @@ wide; the per-page small-type overrides are gone):
 - no painting: the animal in cream on a burst of its energy, not black.
 It's used by the pack reveal, the final six, the collection and its
 close-up. Checks: pack-faces.js, collection-cards-shot.js, pack-flow-check.js.
+
+## 2026-12-25: the field journal - a new look for the mobile game
+
+The user's son: the app "looks like AI slop". Fair: dusk gradients, sun
+rays, gold bubble letters, a differently coloured jewel for every tile, and
+a match screen of thin outlines on dark grey. A mock-up of a naturalist's
+journal got "big thumbs up from two boys, so let's go with it".
+
+**The idea.** What only this game has is the family's drawing and photos and
+the 200-year-old plates; everything else is made to suit them. Paper, ink,
+walnut, felt, bone. A match is played in a specimen drawer: sheets of paper
+on a table, dice in felt-lined compartments, notes in red pencil.
+
+**Rules for anything new on these screens**
+- No gradients as decoration, no gloss, no rays, no glow (a Rare's light on
+  the table is the one exception), no round corners on paper (dice: yes).
+- Colour is ink: Claw red, Shell green, Wing blue, Eye purple, on paper.
+  Red is also "press this". One filled button to a screen where possible.
+- Faces: `--display` (IM Fell Double Pica, a real 17th-century type) for
+  names and buttons, `--body` (Libre Caslon Text) for sentences, `--typed`
+  (Special Elite) for labels. Sentence case, no letter-spacing.
+- Digits come from Old Standard TT Bold ("Journal Digits", a cut-down file
+  in assets/journal): the old type's 1 reads as an I.
+- Both themes are paper: the dark one is the same page by lamplight.
+
+**Where it lives.** Tokens for `.dk-mobile` and `.dkp` in dicekingdom.css;
+mobilePlay.css (the match), mobileHome.css (home, setup), kingdomPages.css
+(packs, bosses, rules, account), fullCard.css. Textures and Champions in
+assets/journal (CREDITS.txt). `DieCube` takes its material from `--die-*`
+and the 3D dice from `--bone`, so the desktop's dice are unchanged - as is
+the desktop start page and match, and the Team Builder.
+
+**Stand-ins until there's family art** (`championArt.tsx`): the Armadillo,
+Eagle and Owl are cut from old plates. Drop a cut-out .webp over the old
+file to replace one. Also wanted: a hand-lettered name, energy symbols.
+
+**Dice symbols.** 44 of the hand-made glyphs (the Grizzly was an M, the
+Rhinoceros a bent line) are now outlines traced from the card paintings
+(`tracedOutlines.ts`); the ones that already read as their animal stay.
+
+The home lost the fan of cards and the two dice to roll; the Champion you
+last played stands on the Quick Match block instead.
+
+Checks in ~/.devtools/playwright: match-tour.js (every match state),
+home-shot.js, side-tour.js, pack-faces.js, throw3d-shot.js, desk-shot.js
+(THEME=dark, W=320).

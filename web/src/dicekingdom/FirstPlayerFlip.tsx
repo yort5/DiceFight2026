@@ -5,6 +5,7 @@
 // Dice Kingdom pages. Shown once per game, before the first turn's draw,
 // and dismissed by a tap or on its own a moment after it lands.
 import { useEffect, useState } from "react";
+import { ChampionArt, hasChampionArt } from "./championArt";
 import { CHAMPION_ICONS, ENERGY_ICONS } from "./icons";
 import { tone } from "./kingdomArt";
 import type { GameState, PlayerState } from "./types";
@@ -39,7 +40,7 @@ function Face({ player, back }: { player: PlayerState; back?: boolean }) {
   const Icon = (player.champion && CHAMPION_ICONS[player.champion.id]) || ENERGY_ICONS[energy] || ENERGY_ICONS.Wild;
   return (
     <div className={`dk-flip-face${back ? " is-back" : ""}`} style={tone(energy)}>
-      <Icon size={64} />
+      {player.champion && hasChampionArt(player.champion.id) ? <ChampionArt id={player.champion.id} /> : <Icon size={64} />}
       <span className="dk-flip-name">{player.name}</span>
     </div>
   );

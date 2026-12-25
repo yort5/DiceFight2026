@@ -52,6 +52,8 @@ export interface RollTarget {
    *  rolled one (facesFor), its live energy, and whose it is. */
   faces?: CubeFace[];
   energy?: { type: string; amount: number };
+  /** The die's own energy type (dieEnergyType). */
+  type?: string;
   mine?: boolean;
 }
 
@@ -157,7 +159,7 @@ export function useDiceRoll() {
       });
     };
     three
-      .roll3d(targets.map((t) => ({ id: t.dieId, faces: t.faces!, energy: t.energy, mine: t.mine ?? true })), home)
+      .roll3d(targets.map((t) => ({ id: t.dieId, faces: t.faces!, energy: t.energy, mine: t.mine ?? true, type: t.type })), home)
       .catch((error) => {
         // No WebGL after all, or a lost context: the tumble instead.
         console.warn("3D dice unavailable, using the 2D roll:", error);

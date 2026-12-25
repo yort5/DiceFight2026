@@ -59,9 +59,9 @@ function iconImage(icon: Icon, color: string): Promise<CanvasImageSource | null>
   return image;
 }
 
-function cssVar(name: string): string {
+function cssVar(name: string, fallback = "#888"): string {
   const el = document.querySelector(".dicekingdom") ?? document.documentElement;
-  return getComputedStyle(el).getPropertyValue(name).trim() || "#888";
+  return getComputedStyle(el).getPropertyValue(name).trim() || fallback;
 }
 
 export interface FaceSpec {
@@ -69,39 +69,51 @@ export interface FaceSpec {
   /** The energy this side shows (the landed side's comes from the live die). */
   energy?: { type: string; amount: number };
   mine: boolean;
+  /** The die's own energy type: its ink, on a page whose dice are bone. */
+  type?: string;
 }
 
 /** One side of a die, drawn. Resolves once its icons have loaded. */
-export async function drawFace({ face, energy, mine }: FaceSpec): Promise<HTMLCanvasElement> {
+export async function drawFace({ face, energy, mine, type }: FaceSpec): Promise<HTMLCanvasElement> {
   const S = FACE_PX;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = S;
   const ctx = canvas.getContext("2d")!;
   const hue = mine ? 62 : 250;
+  // The mobile match's dice are bone with inked faces (--bone, dicekingdom.css);
+  // the desktop's are dark with pale ones.
+  const bone = cssVar("--bone", "");
+  const ink = bone ? cssVar(`--${(type ?? "wild").toLowerCase()}`) : INK;
 
   const avatarSize = S * (face.kind === "action" ? 0.66 : 0.48);
   const energyIcon = energy ? ENERGY_ICONS[energy.type] : undefined;
   const [avatar, energyImage] = await Promise.all([
-    face.avatar ? iconImage(face.avatar, INK) : Promise.resolve(null),
+    face.avatar ? iconImage(face.avatar, ink) : Promise.resolve(null),
     energyIcon ? iconImage(energyIcon, "#ffffff") : Promise.resolve(null),
   ]);
 
-  const bg = ctx.createLinearGradient(0, 0, S * 0.4, S);
-  bg.addColorStop(0, `oklch(0.38 0.03 ${hue})`);
-  bg.addColorStop(0.58, `oklch(0.28 0.03 ${hue})`);
-  bg.addColorStop(1, `oklch(0.22 0.02 ${hue})`);
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, S, S);
-  // A thin rim, like the 2D face's border.
-  ctx.strokeStyle = `oklch(0.5 0.05 ${hue} / 0.7)`;
+  if (bone) {
+    ctx.fillStyle = bone;
+    ctx.fillRect(0, 0, S, S);
+    ctx.strokeStyle = cssVar("--bone-edge");
+  } else {
+    const bg = ctx.createLinearGradient(0, 0, S * 0.4, S);
+    bg.addColorStop(0, `oklch(0.38 0.03 ${hue})`);
+    bg.addColorStop(0.58, `oklch(0.28 0.03 ${hue})`);
+    bg.addColorStop(1, `oklch(0.22 0.02 ${hue})`);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, S, S);
+    // A thin rim, like the 2D face's border.
+    ctx.strokeStyle = `oklch(0.5 0.05 ${hue} / 0.7)`;
+  }
   ctx.lineWidth = S * 0.02;
   ctx.strokeRect(S * 0.03, S * 0.03, S * 0.94, S * 0.94);
 
   if (avatar) ctx.drawImage(avatar, (S - avatarSize) / 2, (S - avatarSize) / 2, avatarSize, avatarSize);
 
-  const font = getComputedStyle(document.body).fontFamily || "sans-serif";
+  const font = bone ? cssVar("--display", "serif") : getComputedStyle(document.body).fontFamily || "sans-serif";
   const em = S * 0.3;
-  ctx.fillStyle = INK;
+  ctx.fillStyle = ink;
   if (face.kind === "character") {
     ctx.textBaseline = "top";
     ctx.globalAlpha = 0.8;
@@ -131,7 +143,7 @@ export async function drawFace({ face, energy, mine }: FaceSpec): Promise<HTMLCa
       const cy = S * 0.96 - d / 2;
       ctx.beginPath();
       ctx.arc(cx, cy, d / 2 + S * 0.012, 0, Math.PI * 2);
-      ctx.fillStyle = `oklch(0.22 0.02 ${hue})`;
+      ctx.fillStyle = bone || `oklch(0.22 0.02 ${hue})`;
       ctx.fill();
       ctx.beginPath();
       ctx.arc(cx, cy, d / 2, 0, Math.PI * 2);

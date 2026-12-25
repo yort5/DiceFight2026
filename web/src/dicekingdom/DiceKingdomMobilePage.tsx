@@ -12,7 +12,6 @@ import {
   CHARACTER_ICONS,
   ChevronDownIcon,
   EnergyBadge,
-  PhaseIcon,
   TardigradeIcon,
   type PhaseKey,
 } from "./icons";
@@ -24,6 +23,7 @@ import { FirstPlayerFlip, firstFlipShowing } from "./FirstPlayerFlip";
 import { OPPONENT_PICKS, PickYourChampion, WaitingForOpponent, resolveInvite } from "./lobby";
 import { MobileBrand, MobileHome, MobileSetup, clearPlayMode, openSetup, usePlayMode } from "./MobileHome";
 import { DieCube, type CubeSpin } from "./DieCube";
+import { ChampionArt, hasChampionArt } from "./championArt";
 import { DieVisual } from "./DieVisual";
 import { dieEnergyType, dieIdentityKey } from "./dieDisplay";
 import { facesFor, printedFacesFor } from "./dieFaces";
@@ -288,12 +288,12 @@ function phaseForStep(stepId: string): PhaseKey {
   }
 }
 
-const PHASES: { key: PhaseKey; label: string }[] = [
-  { key: "clear", label: "Clear & Draw" },
-  { key: "roll", label: "Roll & Reroll" },
-  { key: "main", label: "Main" },
-  { key: "attack", label: "Attack" },
-  { key: "cleanup", label: "Clean Up" },
+const PHASES: { key: PhaseKey; label: string; word: string }[] = [
+  { key: "clear", label: "Clear & Draw", word: "Draw" },
+  { key: "roll", label: "Roll & Reroll", word: "Roll" },
+  { key: "main", label: "Main", word: "Main" },
+  { key: "attack", label: "Attack", word: "Attack" },
+  { key: "cleanup", label: "Clean Up", word: "End" },
 ];
 
 // The step chain is derived fresh every render from real board state,
@@ -632,8 +632,13 @@ function PhaseRail({ current, onTap }: { current: PhaseKey; onTap: (p: PhaseKey)
           <button key={p.key} type="button" className={`dkm-phase-pill ${state}`}
             aria-label={p.label} aria-current={state === "active" ? "step" : undefined}
             onClick={() => onTap(p.key)}>
-            <PhaseIcon phase={p.key} size={17} />
-            {state === "active" && <span className="dkm-phase-label">{p.label}</span>}
+            {p.word}
+            {state === "active" && (
+              <svg className="dkm-phase-ring" viewBox="0 0 88 40" preserveAspectRatio="none" aria-hidden="true">
+                <path pathLength={100} d="M58 4C30 1 5 8 4 20C3 33 30 38 52 36C74 34 85 27 84 18C83 8 62 3 36 5"
+                  fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              </svg>
+            )}
           </button>
         );
       })}
@@ -668,7 +673,7 @@ function StepLine({
       while (size > 15 && el.scrollWidth > el.clientWidth) el.style.fontSize = `${--size}px`;
     };
     fit();
-    // The flag changing width resizes the title; Anton arriving changes its text width.
+    // The flag changing width resizes the title; the web font arriving changes its text width.
     const observer = new ResizeObserver(fit);
     observer.observe(el);
     void document.fonts?.ready.then(fit);
@@ -874,7 +879,7 @@ function MatCard({
       {/* A nameplate (2026-11-12 glow-up): Champion tile, who, life on the
           first row; Power, energy and the piles on the second. */}
       <div className="dkm-mat-head">
-        <span className="dkm-plate-icon">{ChampIcon ? <ChampIcon size={22} /> : <PawIcon size={18} />}</span>
+        <span className="dkm-plate-icon">{player.champion && hasChampionArt(player.champion.id) ? <ChampionArt id={player.champion.id} /> : ChampIcon ? <ChampIcon size={30} /> : <PawIcon size={28} />}</span>
         <span className="dkm-plate-who">
           <span className="dkm-mat-label">{mine ? "You" : "Opponent"}{isActivePlayer && " · playing"}</span>
           {player.champion && (
@@ -1047,9 +1052,11 @@ function MatCard({
   }
   return (
     <div className={`dkm-mat${mine ? " mine" : ""}${turnClass}${bigHit}${joined ? " dkm-mat-joined" : ""}`} style={style}>
-      {nameplate}
-      {passiveText}
-      {pilesBlock}
+      <div className="dkm-mat-paper">
+        {nameplate}
+        {passiveText}
+        {pilesBlock}
+      </div>
 
       {/* The opponent's rolled Reserve dice, so a creature they field visibly
           comes OUT of somewhere (it used to appear from nowhere - only their
@@ -2351,6 +2358,7 @@ export function DiceKingdomMobilePage() {
         dieId: id, faceIndex: index, held, faces,
         energy: die.energySymbolId && die.energyAmount > 0 ? { type: die.energySymbolId, amount: die.energyAmount } : undefined,
         mine: die.controllerId === (next.yourPlayerId ?? next.playerOne.id),
+        type: dieEnergyType(die, cardsById),
       });
     }
     launchRoll(rolledTargets);
@@ -2736,7 +2744,6 @@ export function DiceKingdomMobilePage() {
           />
         ) : (
           <MobileHome
-            cardsById={cardsById}
             error={error}
             onResume={(r) => {
               setError(null);
@@ -3426,7 +3433,7 @@ export function DiceKingdomMobilePage() {
   return (
     <div
       ref={rootRef}
-      className={`dicekingdom dk-mobile dkm-root${targeting ? " dkm-targeting" : ""}`}
+      className={`dicekingdom dk-mobile dkm-root dkm-table${targeting ? " dkm-targeting" : ""}`}
       onClickCapture={(event) => {
         if (!selectedId) return;
         const target = event.target;

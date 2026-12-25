@@ -187,9 +187,10 @@ export function DieCube(props: {
                 fontSize: size * 0.3,
                 ...(isFront
                   ? {
-                      background: `linear-gradient(158deg, oklch(0.38 0.03 ${hue}), oklch(0.28 0.03 ${hue}) 58%, oklch(0.22 0.02 ${hue}))`,
-                      borderColor: `oklch(0.5 0.05 ${hue} / 0.7)`,
-                      boxShadow: `inset 0 1.5px 0 rgba(255,255,255,.18), inset 0 -3px 5px rgba(0,0,0,.45)`,
+                      // The mobile match gives its own material (mobilePlay.css).
+                      background: `var(--die-face, linear-gradient(158deg, oklch(0.38 0.03 ${hue}), oklch(0.28 0.03 ${hue}) 58%, oklch(0.22 0.02 ${hue})))`,
+                      borderColor: `var(--die-rim, oklch(0.5 0.05 ${hue} / 0.7))`,
+                      boxShadow: `var(--die-shade, inset 0 1.5px 0 rgba(255,255,255,.18), inset 0 -3px 5px rgba(0,0,0,.45))`,
                       // Status cues: the frame replaces the normal border,
                       // and the face clips its own corner cue.
                       ...frameStyle,
@@ -201,9 +202,9 @@ export function DieCube(props: {
                       // hue-shifted by `mine`; barely-seen filler doesn't
                       // carry the mine/opponent cue the way the front
                       // face's tint does).
-                      background: "linear-gradient(150deg,#3a4258,#232936)",
-                      borderColor: "rgba(92,100,132,.8)",
-                      boxShadow: "inset 0 0 16px rgba(10,12,20,.78)",
+                      background: "var(--die-side, linear-gradient(150deg,#3a4258,#232936))",
+                      borderColor: "var(--die-rim, rgba(92,100,132,.8))",
+                      boxShadow: "var(--die-shade, inset 0 0 16px rgba(10,12,20,.78))",
                       opacity: 0.72,
                     }),
               }}
