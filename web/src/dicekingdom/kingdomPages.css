@@ -1233,53 +1233,438 @@
     letter-spacing: -0.01em;
   }
 }
+/* The sealed pack: it hangs there breathing until you tear it. */
+.dkp .dkk-packstage,
+.dkp .dkk-reveal {
+  --glow: #ffcf8a;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 100%;
+  height: 100%;
+}
+.dkp .dkk-packstage.is-Rare,
+.dkp .dkk-reveal.is-Rare {
+  --glow: #6fb6ff;
+}
+.dkp .dkk-packstage.is-SuperRare,
+.dkp .dkk-reveal.is-SuperRare {
+  --glow: #ffd45f;
+}
+.dkp .dkk-reveal.is-Uncommon {
+  --glow: #7fe0a4;
+}
+/* The rays and the beam run off every edge; the screen mustn't slide after them. */
+.dkp .dkk-opening:has(.dkk-packstage, .dkk-reveal) {
+  overflow: hidden;
+}
+/* The whole stage takes the tap; the words sit at the bottom of it. */
+.dicekingdom.dkp .dkk-opening button.dkk-tap {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff8ec;
+  opacity: 1;
+  cursor: pointer;
+  transform: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.dicekingdom.dkp .dkk-opening button.dkk-tap:focus-visible {
+  outline: 2px solid rgba(255, 248, 236, 0.5);
+  outline-offset: -2px;
+  border-radius: 18px;
+}
+.dkp .dkk-tap span {
+  font: 600 14px/1.2 var(--sans);
+  letter-spacing: 0.02em;
+  opacity: 0;
+  transition: opacity 0.25s ease 0.35s;
+}
+.dkp .dkk-tap span.is-on {
+  opacity: 0.8;
+}
 .dkp .dkk-bigpack {
   position: relative;
   display: grid;
-  place-items: center;
-  width: 168px;
-  height: 224px;
-  border-radius: 12px;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  width: min(56vw, 214px);
+  aspect-ratio: 3 / 4.1;
+  margin-bottom: 34px;
+  border-radius: 6px 6px 12px 12px;
   background:
-    linear-gradient(112deg, transparent 30%, rgba(255, 255, 255, 0.36) 44%, transparent 58%),
+    linear-gradient(112deg, transparent 32%, rgba(255, 255, 255, 0.42) 45%, transparent 57%) 0 0 / 260% 100%,
     linear-gradient(160deg, #d0559c 0%, #8a2f96 52%, #4a1d78 100%);
   box-shadow:
-    inset 0 0 0 2.5px rgba(255, 255, 255, 0.35),
-    0 0 60px 6px rgba(255, 190, 110, 0.35),
-    0 22px 30px -12px rgba(0, 0, 0, 0.8);
+    inset 0 0 0 2.5px rgba(255, 255, 255, 0.3),
+    0 0 70px 8px rgba(255, 190, 110, 0.35),
+    0 26px 34px -14px rgba(0, 0, 0, 0.85);
   color: #fff8ec;
-  animation: dkk-shake 0.36s ease-in-out infinite;
+  animation:
+    dkk-arrive 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) backwards,
+    dkk-hang 2.6s ease-in-out 0.5s infinite,
+    dkk-glint 2.6s ease-in-out infinite;
 }
-/* The crimped ends of the foil. */
-.dkp .dkk-bigpack::before,
-.dkp .dkk-bigpack::after {
-  content: "";
+.dkp .dkk-bigpack b {
+  font: 400 24px/1 var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+@keyframes dkk-arrive {
+  from {
+    transform: translateY(70vh) rotate(-14deg) scale(0.7);
+  }
+}
+@keyframes dkk-hang {
+  0%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-9px) rotate(1.5deg);
+  }
+}
+@keyframes dkk-glint {
+  0% {
+    background-position: 130% 0, 0 0;
+  }
+  55%,
+  100% {
+    background-position: -40% 0, 0 0;
+  }
+}
+/* The crimped ends of the foil; the top one is what tears off. */
+.dkp .dkk-bigpack::after,
+.dkp .dkk-strip {
   position: absolute;
   left: 0;
   right: 0;
-  height: 16px;
-  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.3) 0 3px, transparent 3px 7px);
-}
-.dkp .dkk-bigpack::before {
-  top: 0;
-  border-radius: 12px 12px 0 0;
+  height: 22px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0 3px, transparent 3px 7px),
+    linear-gradient(90deg, #d0559c, #a53e98);
 }
 .dkp .dkk-bigpack::after {
+  content: "";
   bottom: 0;
   border-radius: 0 0 12px 12px;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0 3px, transparent 3px 7px);
 }
-.dkp .dkk-bigpack.is-burst {
-  animation: dkk-burst 0.45s ease-in forwards;
+.dkp .dkk-strip {
+  top: -1px;
+  border-radius: 6px 6px 0 0;
+  transform-origin: 100% 100%;
 }
-@keyframes dkk-burst {
-  30% {
-    transform: scale(0.9);
-    filter: brightness(1);
+/* Asked, and waiting on the server. */
+.dkp .dkk-packstage.is-asked:not(.is-tearing) .dkk-bigpack {
+  animation: dkk-shake 0.3s ease-in-out infinite;
+}
+.dkp .is-tearing .dkk-strip {
+  animation: dkk-strip 0.62s cubic-bezier(0.5, 0, 0.7, 0.4) forwards;
+}
+@keyframes dkk-strip {
+  45% {
+    transform: rotate(9deg);
+    opacity: 1;
   }
   100% {
-    transform: scale(1.9);
-    filter: brightness(3);
+    transform: translate(130px, -170px) rotate(75deg);
     opacity: 0;
+  }
+}
+.dkp .is-tearing .dkk-bigpack {
+  animation: dkk-empty 0.78s ease-in forwards;
+}
+@keyframes dkk-empty {
+  12% {
+    transform: rotate(-3deg) scale(0.97);
+  }
+  38% {
+    transform: rotate(2deg) scale(1.06);
+    filter: brightness(1.25);
+  }
+  50% {
+    transform: scale(1.02);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(45vh) scale(0.85);
+    opacity: 0;
+  }
+}
+/* Light out of the torn top - the colour of the best card inside. */
+.dkp .dkk-beam {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: min(120vw, 560px);
+  height: 62vh;
+  background: radial-gradient(closest-side at 50% 100%, #fff 0%, var(--glow) 28%, transparent 100%);
+  clip-path: polygon(38% 100%, 62% 100%, 100% 0, 0 0);
+  opacity: 0;
+  transform: translateX(-50%) scaleY(0.1);
+  transform-origin: 50% 100%;
+}
+.dkp .is-tearing .dkk-beam {
+  animation: dkk-beam 0.78s ease-out 0.12s forwards;
+}
+@keyframes dkk-beam {
+  45% {
+    opacity: 0.9;
+    transform: translateX(-50%) scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scale(1.5, 1.2);
+  }
+}
+.dkp .dkk-sparks {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 4;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.dkp .dkk-spark {
+  position: absolute;
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+/* One card at a time, as big as the screen allows. */
+.dkp .dkk-reveal {
+  align-content: space-between;
+  gap: 10px;
+}
+.dkp .dkk-reveal-card {
+  --h: clamp(270px, 100dvh - 312px, 500px);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--h) * 0.68);
+  max-width: 82vw;
+  height: var(--h);
+  margin: auto 0;
+}
+.dk-packs.dkp .dk-pack-card.is-reveal {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  perspective: 1100px;
+  animation: dkk-dealt 0.26s cubic-bezier(0.2, 1, 0.4, 1);
+}
+.dkp .dkk-opening .dk-pack-card.is-reveal.up {
+  animation: dkk-lift 0.42s ease;
+}
+@keyframes dkk-dealt {
+  from {
+    transform: translateY(26px) scale(0.92);
+  }
+}
+@keyframes dkk-lift {
+  45% {
+    transform: translateY(-14px) scale(1.06);
+  }
+}
+.dk-packs .is-reveal .dk-pack-card-inner {
+  transition: transform 0.42s cubic-bezier(0.35, 0.1, 0.25, 1);
+}
+.dk-packs .is-reveal .dk-pack-card-back,
+.dk-packs .is-reveal .dk-pack-card-front {
+  border-radius: 16px;
+}
+/* The art gives way to the words, not the other way round. */
+.dkp .dkk-reveal .dk-fullcard.large {
+  height: 100%;
+  text-align: left;
+}
+.dkp .dkk-reveal .dk-fullcard.large .dk-fullcard-art {
+  flex: 1 1 0;
+  aspect-ratio: auto;
+}
+.dkp .dkk-reveal .dk-fullcard-text {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.dkp .dkk-under {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 3px solid #2c2150;
+  border-radius: 16px;
+  background: #4a3480;
+  box-shadow: 0 6px 12px -6px rgba(0, 0, 0, 0.7);
+  transform: translate(calc(var(--n) * 5px), calc(var(--n) * 5px)) rotate(calc(var(--n) * 0.8deg));
+  z-index: calc(2 - var(--n));
+}
+/* Holding its breath. */
+.dkp .dkk-reveal.is-hold .is-reveal {
+  animation: dkk-hold 0.95s ease-in forwards;
+}
+.dkp .dkk-reveal.is-hold .dk-pack-card-back {
+  animation: dkk-charge 0.95s ease-in forwards;
+}
+@keyframes dkk-hold {
+  0% { transform: none; }
+  30% { transform: scale(1.02) rotate(-0.6deg); }
+  45% { transform: scale(1.03) rotate(0.8deg); }
+  60% { transform: scale(1.05) rotate(-1.2deg); }
+  72% { transform: scale(1.06) rotate(1.6deg); }
+  84% { transform: scale(1.08) rotate(-2deg); }
+  94% { transform: scale(1.09) rotate(2.2deg); }
+  100% { transform: scale(1.1); }
+}
+@keyframes dkk-charge {
+  to {
+    box-shadow: 0 0 70px 18px rgba(255, 248, 236, 0.75);
+    filter: brightness(1.7);
+  }
+}
+.dkp .dkk-rays {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 190vmax;
+  height: 190vmax;
+  margin: -95vmax 0 0 -95vmax;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--glow) 42%, transparent) 0 9deg, transparent 9deg 22.5deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0, rgba(0, 0, 0, 0.5) 16%, transparent 36%);
+  mask-image: radial-gradient(circle, #000 0, rgba(0, 0, 0, 0.5) 16%, transparent 36%);
+  opacity: 0;
+  pointer-events: none;
+}
+.dkp .dkk-reveal.is-big .dkk-rays {
+  opacity: 1;
+  animation:
+    dkk-fade 0.5s ease 0.15s backwards,
+    dkk-turn 40s linear infinite;
+}
+@keyframes dkk-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.dkp .dkk-reveal.is-big .dk-fullcard {
+  box-shadow: 0 0 46px 6px var(--glow);
+}
+.dkp .dkk-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  background: radial-gradient(circle at 50% 45%, #fff 0%, var(--glow) 45%, transparent 100%);
+  opacity: 0;
+  pointer-events: none;
+  animation: dkk-flash 0.6s ease-out 0.16s;
+}
+@keyframes dkk-flash {
+  20% {
+    opacity: 0.85;
+  }
+}
+/* A Super Rare shakes the room. */
+.dkp .dkk-reveal.is-SuperRare.is-up .dkk-reveal-card {
+  animation: dkk-quake 0.55s ease-out 0.2s;
+}
+@keyframes dkk-quake {
+  15% { transform: translate(-8px, 5px); }
+  30% { transform: translate(8px, -6px); }
+  45% { transform: translate(-6px, -3px); }
+  60% { transform: translate(5px, 3px); }
+  80% { transform: translate(-2px, 1px); }
+}
+.dkp .dkk-caption {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  min-height: 44px;
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.dkp .dkk-caption b {
+  color: color-mix(in srgb, var(--rarity) 62%, #fff);
+  font: 400 23px/1 var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  animation: dkk-stamp 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) 0.18s backwards;
+}
+/* Neither the words nor the tray's picture beats the card's own face round. */
+.dkp .dkk-caption > span {
+  animation: dkk-fade 0.25s ease 0.32s backwards;
+}
+.dkp .dkk-tray li.is-seen.is-now > * {
+  animation: dkk-fade 0.25s ease 0.32s backwards;
+}
+.dkp .dkk-caption .is-new {
+  color: #9be0b4;
+}
+@keyframes dkk-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+/* The pack so far. */
+.dkp .dkk-tray {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  margin: 0 0 26px;
+  padding: 0;
+  list-style: none;
+}
+.dkp .dkk-tray li {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 248, 236, 0.2);
+  border-radius: 9px;
+  color: rgba(255, 248, 236, 0.35);
+  transition: transform 0.2s ease;
+}
+.dkp .dkk-tray li.is-now {
+  transform: translateY(-3px);
+  border-color: rgba(255, 248, 236, 0.7);
+}
+.dkp .dkk-tray li.is-seen {
+  border-color: color-mix(in srgb, var(--rarity) 75%, #fff);
+  color: #fff8ec;
+}
+.dkp .dkk-tray img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dkp .dkk-opening *,
+  .dkp .dkk-opening *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+  .dkp .dkk-flash {
+    display: none;
   }
 }
 .dkp .dkk-opening-foot {
@@ -1288,8 +1673,10 @@
   justify-items: center;
   width: 100%;
   max-width: 420px;
-  min-height: 112px;
   align-content: start;
+}
+.dkp .dkk-opening:has(.dkk-opening-go) .dkk-opening-foot {
+  min-height: 112px;
 }
 .dkp .dkk-opening-go {
   display: flex;

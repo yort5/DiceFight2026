@@ -7,13 +7,17 @@
 // source can overlap itself with no lag. Nothing loads until the first
 // sound is wanted, and browsers won't start audio before a tap anyway.
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { RECIPES, mixer, type Recipe } from "./synth";
 import type { GameState } from "./types";
 
 export type SoundName =
-  | "roll" | "reroll" | "buy" | "spend" | "field" | "attack" | "block" | "ko" | "hit"
-  | "yourTurn" | "packOpen" | "cardFlip" | "rare" | "superRare" | "win" | "lose";
+  | "roll" | "reroll" | "buy" | "spend" | "field" | "attack" | "block" | "ko" | "hit" | "bigHit"
+  | "yourTurn" | "packShow" | "packTear" | "cardFlip" | "cardSlide" | "uncommon" | "riser" | "rare" | "superRare"
+  | "win" | "lose";
 
-// Variants are picked at random so repeats don't sound mechanical.
+// Variants are picked at random so repeats don't sound mechanical. synth.ts's
+// recipe of the same name, if there is one, plays along with the clip - or
+// alone, where there are no files.
 const SOUNDS: Record<SoundName, { files: string[]; volume: number }> = {
   roll: { files: ["roll-1", "roll-2", "roll-3"], volume: 0.8 },
   reroll: { files: ["reroll-1", "reroll-2", "reroll-3"], volume: 0.7 },
@@ -24,13 +28,18 @@ const SOUNDS: Record<SoundName, { files: string[]; volume: number }> = {
   block: { files: ["block-1", "block-2"], volume: 0.7 },
   ko: { files: ["ko-1", "ko-2", "ko-3"], volume: 0.8 },
   hit: { files: ["hit-1", "hit-2"], volume: 0.7 },
+  bigHit: { files: ["hit-1", "hit-2"], volume: 0.78 },
   yourTurn: { files: ["your-turn"], volume: 0.45 },
-  packOpen: { files: ["pack-open-1", "pack-open-2"], volume: 0.8 },
-  cardFlip: { files: ["card-flip-1", "card-flip-2", "card-flip-3"], volume: 0.5 },
-  rare: { files: ["rare"], volume: 0.6 },
-  superRare: { files: ["super-rare"], volume: 0.7 },
-  win: { files: ["win"], volume: 0.7 },
-  lose: { files: ["lose"], volume: 0.6 },
+  packShow: { files: [], volume: 0.8 },
+  packTear: { files: ["pack-open-1", "pack-open-2"], volume: 0.8 },
+  cardFlip: { files: ["card-flip-1", "card-flip-2", "card-flip-3"], volume: 0.6 },
+  cardSlide: { files: [], volume: 0.7 },
+  uncommon: { files: [], volume: 0.8 },
+  riser: { files: [], volume: 0.8 },
+  rare: { files: [], volume: 0.9 },
+  superRare: { files: [], volume: 1 },
+  win: { files: [], volume: 0.9 },
+  lose: { files: [], volume: 0.8 },
 };
 
 const KEY = "dk-sound";
@@ -66,6 +75,7 @@ export function useSoundMuted(): boolean {
 }
 
 let context: AudioContext | null = null;
+let mix: AudioNode | null = null;
 const buffers = new Map<string, Promise<AudioBuffer | null>>();
 const lastPlayed = new Map<SoundName, number>();
 
@@ -74,7 +84,29 @@ function audio(): AudioContext | null {
   const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Ctor) return null;
   context = new Ctor();
+  mix = mixer(context, context.destination);
   return context;
+}
+
+// iOS parks the context as "interrupted" after a call or a trip to another
+// app, not "suspended" - anything but running needs waking.
+function wake(ctx: AudioContext) {
+  if (ctx.state !== "running") void ctx.resume().catch(() => {});
+}
+
+// The first tap wakes the audio (it has to be a tap) and fetches the clips,
+// so the first roll of a visit isn't late or silent. Later taps only wake it.
+if (typeof window !== "undefined") {
+  let loaded = false;
+  window.addEventListener("pointerdown", () => {
+    if (muted || !window.location.pathname.startsWith("/dice-kingdom")) return;
+    const ctx = audio();
+    if (!ctx) return;
+    wake(ctx);
+    if (loaded) return;
+    loaded = true;
+    for (const { files } of Object.values(SOUNDS)) for (const file of files) void load(ctx, file);
+  }, { capture: true, passive: true });
 }
 
 function load(ctx: AudioContext, file: string): Promise<AudioBuffer | null> {
@@ -98,17 +130,24 @@ export function playSound(name: SoundName, delayMs = 0) {
   const now = performance.now() + delayMs;
   if (now - (lastPlayed.get(name) ?? -Infinity) < 60) return;
   lastPlayed.set(name, now);
-  if (ctx.state === "suspended") void ctx.resume().catch(() => {});
+  wake(ctx);
   const { files, volume } = SOUNDS[name];
+  const gain = ctx.createGain();
+  gain.gain.value = volume;
+  gain.connect(mix!);
+  // `asked` keeps the beat: a clip still loading starts late, not later still.
+  const asked = ctx.currentTime + delayMs / 1000;
+  const recipe = (RECIPES as Partial<Record<SoundName, Recipe>>)[name];
+  recipe?.(ctx, gain, asked + 0.01);
+  if (!files.length) return;
   const file = files[Math.floor(Math.random() * files.length)];
   void load(ctx, file).then((buffer) => {
     if (!buffer || muted) return;
     const source = ctx.createBufferSource();
     source.buffer = buffer;
-    const gain = ctx.createGain();
-    gain.gain.value = volume;
-    source.connect(gain).connect(ctx.destination);
-    source.start(ctx.currentTime + delayMs / 1000);
+    source.playbackRate.value = 0.94 + Math.random() * 0.12;
+    source.connect(gain);
+    source.start(Math.max(ctx.currentTime, asked));
   });
 }
 
@@ -127,11 +166,12 @@ export function gameSounds(prev: GameState, next: GameState): SoundName[] {
     else if (was === "ReservePool" && die.zone === "UsedPile") out.push("spend");
   }
   if ((next.blocks?.length ?? 0) > (prev.blocks?.length ?? 0)) out.push("block");
-  if (next.playerOne.life < prev.playerOne.life || next.playerTwo.life < prev.playerTwo.life) out.push("hit");
+  const lost = Math.max(prev.playerOne.life - next.playerOne.life, prev.playerTwo.life - next.playerTwo.life);
+  if (lost > 0) out.push(lost >= 5 ? "bigHit" : "hit");
   if (next.gameOver && !prev.gameOver) {
     // Hotseat (no seat of your own) or a tie: the cheerful one.
-    const lost = next.yourPlayerId && next.winnerId && next.winnerId !== next.yourPlayerId;
-    out.push(lost ? "lose" : "win");
+    const beaten = next.yourPlayerId && next.winnerId && next.winnerId !== next.yourPlayerId;
+    out.push(beaten ? "lose" : "win");
   } else if (
     next.yourPlayerId &&
     next.activePlayerId === next.yourPlayerId &&

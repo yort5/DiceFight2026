@@ -6371,3 +6371,34 @@ max-age=31536000, immutable` for Vite's content-hashed /assets/ files.
 A phone already holding the old page may need one manual refresh (close
 the app fully, or clear the site's data) to pick up the first copy with
 the new header; every update after that arrives on its own.
+
+## 2026-12-25 - Packs you open yourself, fuller sound, a way home from Team Builder
+
+User: no obvious way home from Team Builder; the pack reveal "still feels a
+little lackluster and the sound effects rather simplistic".
+- **Pack opening** (`PackOpening.tsx`, out of PacksPage). It used to play
+  itself: six thumbnails on a fixed beat, a Super Rare no differently from a
+  Common. Now: tap to tear the foil (the light that spills out is the colour
+  of the best card inside), then one big readable card at a time, a tap
+  apiece; the lucky one is last and holds its breath (the same 0.95 s
+  whatever it is). Rares and Super Rares get rays, sparks and a flash, a
+  Super Rare a shake; then all six as before. Taps during a big reveal are
+  ignored for 1.1 s so it can't be skipped by accident. Skip and Quick open
+  stay. New card backs (gold paw on dusk purple). The card frame's right and
+  bottom edges are no longer cut off.
+- **Sound** (`synth.ts`, `sound.ts`): everything goes through a small room
+  (reverb) and a limiter; clips vary slightly in pitch; recipes made in the
+  browser add weight and air under them, and are the whole of the fanfares
+  (rare, super rare, win, lose - all D major), whose old clips are gone.
+  New: big hit (5+ life at once), tear, riser, slide, uncommon. The first
+  tap of a visit wakes audio and preloads the clips; iOS's "interrupted"
+  state is woken too. Tuned by measurement, not by ear.
+- **Home**: Team Builder has a Home button in a bar that stays in view, back
+  to whichever home screen you came from (`router.lastHome`); the menu's
+  "Start a Game" reads "Home" in Dice Kingdom.
+- Checks in ~/.devtools/playwright: pack-film.js (contact sheet),
+  pack-flow-check.js (every way through), sound-render.js (loudness table),
+  nav-home-check.js (every side page has a way back in view).
+- Noticed, not done: six cards print the burst symbols as raw "*/**"
+  (Thorn Shot, Pounce, Frenzy, Circle Up, Stare Down, The Den); Basic
+  Actions have plain silhouettes for art; Daily Puzzle isn't on desktop.

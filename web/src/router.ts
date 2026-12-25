@@ -49,8 +49,29 @@ export function useRoute(): Route {
   return useSyncExternalStore(subscribe, () => normalize(window.location.pathname));
 }
 
+// The Dice Kingdom home screen last left (phone or desktop), for pages that
+// don't carry ?from= - Team Builder's address holds the team instead.
+const HOME_KEY = "dk-home";
+export function lastHome(): "/dice-kingdom" | "/dice-kingdom/mobile" | null {
+  try {
+    const home = sessionStorage.getItem(HOME_KEY);
+    return home === "/dice-kingdom" || home === "/dice-kingdom/mobile" ? home : null;
+  } catch {
+    return null;
+  }
+}
+
 export function navigate(path: Route, search = "") {
   if (window.location.pathname === path && !search) return;
+  const here = window.location.pathname;
+  const home = new URLSearchParams(window.location.search).get("from") === "mobile" ? "/dice-kingdom/mobile" : here;
+  if (home === "/dice-kingdom" || home === "/dice-kingdom/mobile") {
+    try {
+      sessionStorage.setItem(HOME_KEY, home);
+    } catch {
+      // storage blocked - lastHome falls back to a guess
+    }
+  }
   window.history.pushState(null, "", path + search);
   // pushState doesn't fire popstate itself - useRoute's useSyncExternalStore
   // subscription needs this nudge to notice the URL changed.

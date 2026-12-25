@@ -53,7 +53,7 @@ export function ScreenMenu({ screen, startRoute, onStartGame }: {
       </button>
       {open && <nav id={id} className="screen-menu-panel" aria-label="Screen navigation">
         <a href={startRoute} aria-current={screen === "start" ? "page" : undefined}
-          onClick={(e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); setOpen(false); onStartGame?.(); navigate(startRoute); } }}>Start a Game</a>
+          onClick={(e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); setOpen(false); onStartGame?.(); navigate(startRoute); } }}>{startRoute === "/game" ? "Start a Game" : "Home"}</a>
         <a href="/teambuilder" aria-current={screen === "builder" ? "page" : undefined}
           onClick={(e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); setOpen(false); navigate("/teambuilder"); } }}>Team Builder</a>
         {/* Mid-game it opens in a new tab, so the game stays where it is. */}

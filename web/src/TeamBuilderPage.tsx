@@ -11,8 +11,9 @@ import type { Champion } from "./dicekingdom/types";
 import { api } from "./api";
 import { loadTeamBuilderCards, USE_DICE_KINGDOM_CATALOG } from "./teamBuilderCatalog";
 import { stashPendingGame } from "./gameHandoff";
-import { navigate } from "./router";
+import { lastHome, navigate } from "./router";
 import { ScreenMenu } from "./ScreenMenu";
+import { BackIcon } from "./dicekingdom/kingdomArt";
 import { TeamStartDialog } from "./TeamStartDialog";
 import { useTeamBuilderLayout } from "./teamBuilderLayout";
 import "./TeamBuilderLayout.css";
@@ -1011,15 +1012,23 @@ export function TeamBuilderPage() {
   }, [filtered, sort]);
 
   const visible = sorted.slice(0, MAX_ROWS);
+  const homeRoute = !USE_DICE_KINGDOM_CATALOG ? "/game"
+    : lastHome() ?? (layout === "mobile" ? "/dice-kingdom/mobile" : "/dice-kingdom");
 
   return (
     <div className="app team-builder-page" data-builder-layout={layout} data-mobile-panel={mobilePanel}>
       <header className="app-header team-builder-header">
-        <h1>DiceFight2026</h1>
+        {/* The way out, always in view (2026-12-25, user: from Team Builder
+            "there wasn't an obvious way to get back to the home screen") -
+            the installed app has no back button of its own. */}
+        <a className="builder-home" href={homeRoute} onClick={(e) => {
+          if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          navigate(homeRoute);
+        }}><BackIcon /><span>Home</span></a>
+        <h1>Team Builder</h1>
         <span className="builder-layout-note">{layout === "mobile" ? "Mobile" : "Desktop"} layout</span>
-        <ScreenMenu screen="builder" startRoute={USE_DICE_KINGDOM_CATALOG
-          ? layout === "mobile" ? "/dice-kingdom/mobile" : "/dice-kingdom"
-          : "/game"} />
+        <ScreenMenu screen="builder" startRoute={homeRoute} />
         {error && <div className="error">{error}</div>}
       </header>
 

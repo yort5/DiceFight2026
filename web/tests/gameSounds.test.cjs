@@ -11,6 +11,7 @@ function load() {
   const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
   const exports = {};
   vm.runInNewContext(js, { exports, localStorage: { getItem: () => null }, require: id => {
+    if (id === './synth') return { RECIPES: {}, mixer() {} };
     if (id === 'react') return { useEffect() {}, useRef() {}, useSyncExternalStore() {} };
     throw new Error(`Unexpected dependency: ${id}`);
   }});
@@ -53,4 +54,10 @@ test('game over: win, lose, or (hotseat) the cheerful one', () => {
 
 test('a new block plays block', () => {
   assert.deepEqual(gameSounds(state([]), state([], { blocks: [{}] })), ['block']);
+});
+
+test('five life or more at once is a big hit', () => {
+  const before = state([]);
+  assert.deepEqual(gameSounds(before, state([], { playerTwo: { id: 'p2', life: 15 } })), ['bigHit']);
+  assert.deepEqual(gameSounds(before, state([], { playerOne: { id: 'p1', life: 16 } })), ['hit']);
 });

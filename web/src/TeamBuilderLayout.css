@@ -2,6 +2,25 @@
 .team-builder-page .team-builder-header {
   flex-wrap: wrap;
 }
+.team-builder-header .builder-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 14px 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--code-bg);
+  color: var(--text-h);
+  font: 600 14px/1 var(--sans);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.team-builder-header .builder-home:active {
+  transform: scale(0.96);
+}
 .team-builder-header .builder-layout-note {
   margin-left: auto;
   font-size: 12px;
@@ -33,9 +52,16 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
+  /* Stays put while the cards scroll, clear of the phone's status bar. */
   .team-builder-page[data-builder-layout="mobile"] .team-builder-header {
     gap: 8px;
-    margin-bottom: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 95;
+    margin: -14px -14px 12px;
+    padding: max(8px, env(safe-area-inset-top, 0px)) 14px 8px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
   }
   .team-builder-page[data-builder-layout="mobile"] .app-header h1 {
     font-size: 19px;
