@@ -70,3 +70,14 @@ test('Elder is the keyword marker used by adapted cards and their popup explanat
   assert.deepEqual(parts.filter(part => part.keyword).map(part => part.keyword), ['Elder', 'Elder']);
   assert.equal(splitKeywordText('Founder').some(part => part.keyword), false);
 });
+
+test('burst marks read as words, and a lone * is left alone', () => {
+  const read = text => splitKeywordText(text).map(p => p.text).join('');
+  assert.equal(read('Deal 1 damage. */** Instead, deal 2 damage.'), 'Deal 1 damage. ✦ Burst: Instead, deal 2 damage.');
+  assert.equal(read('Get +1A. ** Two get more.'), 'Get +1A. ✦✦ Double burst: Two get more.');
+  assert.equal(read('Used pile. **Move 3 instead. */**Also Overcrush.'), 'Used pile. ✦✦ Double burst: Move 3 instead. ✦ Burst: Also Overcrush.');
+  assert.equal(read('* While active, draw a die.'), '* While active, draw a die.');
+  const parts = splitKeywordText('Target gains Overcrush. */** It also gets +1A.');
+  assert.deepEqual(parts.filter(p => p.keyword).map(p => p.keyword), ['Overcrush', 'Burst']);
+  assert.ok(parts.find(p => p.keyword === 'Burst').explanation.includes('✦✦'));
+});

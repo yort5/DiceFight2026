@@ -79,10 +79,32 @@ const canonical = new Map(Object.keys(KEYWORD_RULES).map(name => [name.toLowerCa
 const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const pattern = new RegExp(`\\b(${names.map(escapeRegex).join("|")})(?:[ \\t]+(\\d+(?:[-–]\\d+)?|X(?:[-–]Y)?))?\\b`, "gi");
 
+// The printed burst marks, */** and ** (2026-12-25: they showed raw, and
+// nothing said what they meant). Written the way a die shows them, a ✦ for
+// each. A lone * is left as it is: some source cards use it as a bullet.
+const BURSTS = [
+  { mark: "*/**", text: "✦ Burst", explanation: "Some faces of a die carry a ✦, and some ✦✦. If this die shows either when you use it, do this too." },
+  { mark: "**", text: "✦✦ Double burst", explanation: "One face of this die carries ✦✦. If the die shows it when you use it, do this too. A single ✦ isn't enough." },
+];
+const burstPattern = /(\*\/\*\*|(?<![*/])\*\*(?![*/]))\s*:?\s*/g;
+
 export interface KeywordPart { text: string; keyword?: string; explanation?: string }
 
 /** Preserve the original wording and punctuation, matching whole keywords only. */
 export function splitKeywordText(text: string): KeywordPart[] {
+  const parts: KeywordPart[] = [];
+  let last = 0;
+  for (const match of text.matchAll(burstPattern)) {
+    const burst = BURSTS.find((b) => b.mark === match[1])!;
+    if (match.index > last) parts.push(...splitKeywords(text.slice(last, match.index)));
+    parts.push({ text: burst.text, keyword: "Burst", explanation: burst.explanation }, { text: ": " });
+    last = match.index + match[0].length;
+  }
+  if (last < text.length) parts.push(...splitKeywords(text.slice(last)));
+  return parts;
+}
+
+function splitKeywords(text: string): KeywordPart[] {
   const parts: KeywordPart[] = [];
   let last = 0;
   for (const match of text.matchAll(pattern)) {

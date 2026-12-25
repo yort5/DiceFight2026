@@ -6399,6 +6399,12 @@ little lackluster and the sound effects rather simplistic".
 - Checks in ~/.devtools/playwright: pack-film.js (contact sheet),
   pack-flow-check.js (every way through), sound-render.js (loudness table),
   nav-home-check.js (every side page has a way back in view).
-- Noticed, not done: six cards print the burst symbols as raw "*/**"
-  (Thorn Shot, Pounce, Frenzy, Circle Up, Stare Down, The Den); Basic
+- **Burst marks** (same day): seven cards printed them raw (Thorn Shot,
+  Pounce, Frenzy, Circle Up, Stare Down, The Den, and Grooming's lone
+  "**"). `splitKeywordText` now shows "*/**" as "✦ Burst:" and "**" as
+  "✦✦ Double burst:", as the dice mark their faces, with a tap for what it
+  means - everywhere card text appears, the older game included. The data
+  is unchanged, and a lone "*" stays (some source cards use it as a
+  bullet). Check: burst-text-check.js.
+- Noticed, not done: Basic
   Actions have plain silhouettes for art; Daily Puzzle isn't on desktop.
