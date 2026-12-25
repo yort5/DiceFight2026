@@ -1189,50 +1189,6 @@
     transform: scale(1.07);
   }
 }
-/* Three across on a phone: the collection tiles' tighter type. */
-@media (max-width: 560px) {
-  .dkp .dkk-opening .dk-fullcard-head {
-    padding: 3px 4px 2px;
-  }
-  .dkp .dkk-opening .dk-fullcard-name,
-  .dkp .dkk-opening .dk-fullcard-cost {
-    font-size: 10.5px;
-  }
-  .dkp .dkk-opening .dk-fullcard-name.long {
-    font-size: 9px;
-    letter-spacing: -0.01em;
-  }
-  .dkp .dkk-opening .dk-fullcard-art {
-    margin: 0 3px;
-  }
-  .dkp .dkk-opening .dk-fullcard-foot {
-    gap: 2px;
-    padding: 2px 3px 3px 4px;
-  }
-  .dkp .dkk-opening .dk-fullcard-rarity {
-    min-width: 0;
-    overflow: hidden;
-    font-size: 7.5px;
-    letter-spacing: 0.02em;
-    text-overflow: ellipsis;
-  }
-  .dkp .dkk-opening .dk-pack-owned {
-    flex: none;
-  }
-  .dkp .dkk-opening .dk-pack-owned {
-    font-size: 9.5px;
-  }
-  .dkp .dkk-opening .dk-pack-owned.new {
-    padding: 1px 5px;
-  }
-}
-@media (max-width: 359px) {
-  .dkp .dkk-opening .dk-fullcard-name,
-  .dkp .dkk-opening .dk-fullcard-name.long {
-    font-size: 8.5px;
-    letter-spacing: -0.01em;
-  }
-}
 /* The sealed pack: it hangs there breathing until you tear it. */
 .dkp .dkk-packstage,
 .dkp .dkk-reveal {

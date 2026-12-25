@@ -5,7 +5,9 @@
 // pack reveal, collection grid and the tapped card's close-up. A card with no
 // painting yet shows its silhouette on its energy's plate in the same frame,
 // and so does one you don't own yet in the collection (2026-10-28: "may just
-// use the outline for cards you don't have yet").
+// use the outline for cards you don't have yet"). Its looks are in
+// fullCard.css: a metal rim by rarity round a body in the energy's colour.
+import "./fullCard.css";
 import type { CSSProperties, ReactNode } from "react";
 import { KeywordText } from "../KeywordPreview";
 import { CHARACTER_ICONS, EnergyBadge } from "./icons";
@@ -46,35 +48,37 @@ export function FullArtCard({ card, rarity, foil, large, outline, children }: {
   const painted = !outline && hasPainting(card?.id);
   return (
     <div className={`dk-fullcard dk-rarity-${rarity}${foil ? " foil" : ""}${large ? " large" : ""}`} style={energyPlate(energy)}>
-      <div className="dk-fullcard-head">
-        <span className={`dk-fullcard-name${longWord(card?.name) ? " long" : ""}`}>{card?.name ?? "?"}</span>
-        {card && (
-          <span className="dk-fullcard-cost">
-            {card.purchaseCost}
-            {energy && <EnergyBadge type={energy} size={large ? 18 : 13} />}
-          </span>
-        )}
-      </div>
-      <div className={`dk-fullcard-art${painted ? " painted" : ""}`}>
-        {painted ? <Painting cardId={card?.id} alt={card?.name ?? ""} /> : Avatar && <Avatar size={large ? 160 : 64} />}
-      </div>
-      {large && card && (
-        <div className="dk-fullcard-text">
-          <p><KeywordText text={card.rawText?.trim() || card.actionText?.trim() || "No ability text."} /></p>
-          {card.levels.length > 0 && (
-            <div className="dk-fullcard-levels">
-              {card.levels.map((l, i) => (
-                <span key={i}>
-                  L{i + 1} <b>{l.attack}</b>/<b>{l.defense}</b>
-                </span>
-              ))}
-            </div>
+      <div className="dk-fullcard-body">
+        <div className="dk-fullcard-head">
+          <span className={`dk-fullcard-name${longWord(card?.name) ? " long" : ""}`}>{card?.name ?? "?"}</span>
+          {card && (
+            <span className="dk-fullcard-cost">
+              <b>{card.purchaseCost}</b>
+              {energy && <EnergyBadge type={energy} size={large ? 20 : 11} />}
+            </span>
           )}
         </div>
-      )}
-      <div className="dk-fullcard-foot">
-        <span className="dk-fullcard-rarity">{rarityLabel(rarity)}</span>
-        {children}
+        <div className={`dk-fullcard-art${painted ? " painted" : ""}`}>
+          {painted ? <Painting cardId={card?.id} alt={card?.name ?? ""} /> : Avatar && <Avatar size={large ? 160 : 64} />}
+        </div>
+        {large && card && (
+          <div className="dk-fullcard-text">
+            <p><KeywordText text={card.rawText?.trim() || card.actionText?.trim() || "No ability text."} /></p>
+            {card.levels.length > 0 && (
+              <div className="dk-fullcard-levels">
+                {card.levels.map((l, i) => (
+                  <span key={i}>
+                    <small>L{i + 1}</small> <b>{l.attack}/{l.defense}</b>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        <div className="dk-fullcard-foot">
+          <span className="dk-fullcard-rarity"><i aria-hidden="true" /><span>{!large && rarity === "Basic" ? "Action" : rarityLabel(rarity)}</span></span>
+          {children}
+        </div>
       </div>
     </div>
   );

@@ -5448,8 +5448,7 @@
 /* Foil: a light sweep across Rares, a rainbow one across Super Rares. */
 .dk-packs .dk-rarity-Rare:not(.full) .dk-pack-card-front::after,
 .dk-packs .dk-rarity-SuperRare:not(.full) .dk-pack-card-front::after,
-.dk-packs .dk-coll-card.dk-rarity-SuperRare:not(.missing)::after,
-.dk-packs .dk-fullcard.foil::after {
+.dk-packs .dk-coll-card.dk-rarity-SuperRare:not(.missing)::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -5461,8 +5460,7 @@
   animation: dkFoil 2.6s ease-in-out infinite;
 }
 .dk-packs .dk-rarity-SuperRare:not(.full) .dk-pack-card-front::after,
-.dk-packs .dk-coll-card.dk-rarity-SuperRare:not(.missing)::after,
-.dk-packs .dk-fullcard.foil.dk-rarity-SuperRare::after {
+.dk-packs .dk-coll-card.dk-rarity-SuperRare:not(.missing)::after {
   background: linear-gradient(115deg,
     transparent 25%, rgba(255, 90, 90, 0.35) 35%, rgba(255, 220, 90, 0.45) 42%,
     rgba(120, 255, 160, 0.4) 49%, rgba(90, 170, 255, 0.4) 56%, rgba(200, 120, 255, 0.35) 63%, transparent 72%);
@@ -5487,8 +5485,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .dk-packs .dk-pack-card-front::after,
-  .dk-packs .dk-coll-card::after,
-  .dk-packs .dk-fullcard::after { animation: none; }
+  .dk-packs .dk-coll-card::after { animation: none; }
   .dk-packs .dk-pack-opened.sealed .dk-pack-card-back { animation: none; }
 }
 
@@ -5648,130 +5645,6 @@
   border-radius: 8px;
 }
 
-/* The full-art card (FullArtCard.tsx, 2026-10-28): pack reveal, collection
-   grid and the tapped card's close-up. The painting fills the art window;
-   a card without one shows its silhouette on the energy plate. */
-.dk-packs .dk-fullcard {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  aspect-ratio: 5 / 7;
-  overflow: hidden;
-  border: 3px solid var(--rarity);
-  border-radius: 10px;
-  background: var(--tile-bg);
-  box-shadow: var(--shadow);
-  color: var(--text-h);
-  text-align: left;
-}
-.dk-packs .dk-fullcard-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 4px;
-  padding: 4px 6px 3px;
-}
-.dk-packs .dk-fullcard-name {
-  min-width: 0;
-  font-weight: 700;
-  font-size: 12px;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-.dk-packs .dk-fullcard-cost {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  font-weight: 700;
-  font-size: 12px;
-  line-height: 1.15;
-}
-.dk-packs .dk-fullcard-art {
-  flex: 1;
-  min-height: 0;
-  margin: 0 4px;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border-radius: 5px;
-  background: radial-gradient(circle at 50% 45%,
-    color-mix(in oklab, var(--energy, var(--rarity)) 35%, var(--tile-bg)),
-    color-mix(in oklab, var(--energy, var(--rarity)) 70%, black) 120%);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--energy, var(--rarity)) 60%, transparent);
-}
-.dk-packs .dk-fullcard-art img.dk-painting {
-  width: 100%;
-  height: 100%;
-}
-.dk-packs .dk-fullcard-art svg {
-  width: 62%;
-  height: auto;
-  color: var(--on-fill, #fff);
-}
-.dk-packs .dk-fullcard-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  min-height: 20px;
-  padding: 2px 6px 3px;
-}
-.dk-packs .dk-fullcard-rarity {
-  font-size: 9px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--rarity);
-  white-space: nowrap;
-}
-/* The close-up: the whole painting, then the card's text and levels. */
-.dk-packs .dk-fullcard.large {
-  aspect-ratio: auto;
-  border-width: 4px;
-  border-radius: 14px;
-}
-.dk-packs .dk-fullcard.large .dk-fullcard-head {
-  padding: 8px 10px 6px;
-}
-.dk-packs .dk-fullcard.large .dk-fullcard-name {
-  font-family: var(--display);
-  font-weight: 400;
-  font-size: 22px;
-}
-.dk-packs .dk-fullcard.large .dk-fullcard-cost {
-  font-size: 18px;
-}
-.dk-packs .dk-fullcard.large .dk-fullcard-art {
-  flex: none;
-  aspect-ratio: 480 / 544;
-  margin: 0 8px;
-}
-.dk-packs .dk-fullcard-text {
-  padding: 8px 12px 2px;
-  font-size: 14px;
-  line-height: 1.4;
-}
-.dk-packs .dk-fullcard-text p {
-  margin: 0;
-}
-.dk-packs .dk-fullcard-levels {
-  display: flex;
-  gap: 14px;
-  margin-top: 6px;
-  font-size: 13px;
-  color: var(--text-dim);
-}
-.dk-packs .dk-fullcard-levels b {
-  color: var(--text-h);
-}
-.dk-packs .dk-fullcard.large .dk-fullcard-foot {
-  padding: 6px 12px 10px;
-}
-.dk-packs .dk-fullcard.large .dk-fullcard-rarity {
-  font-size: 11px;
-}
-
 /* In the pack: the card is the flip's front face. */
 .dk-packs .dk-pack-opened:has(.dk-pack-card.full) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -5808,32 +5681,6 @@
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
   gap: 8px;
 }
-/* Smaller cards (3 across on a phone): tighter type. */
-.dk-packs .dk-coll-tile .dk-fullcard-head {
-  padding: 3px 4px 2px;
-}
-.dk-packs .dk-coll-tile .dk-fullcard-name,
-.dk-packs .dk-coll-tile .dk-fullcard-cost {
-  font-size: 10.5px;
-}
-.dk-packs .dk-coll-tile .dk-fullcard-name.long {
-  font-size: 9px;
-  letter-spacing: -0.01em;
-}
-.dk-packs .dk-coll-tile .dk-fullcard-art {
-  margin: 0 3px;
-}
-.dk-packs .dk-coll-tile .dk-fullcard-foot {
-  min-height: 16px;
-  padding: 2px 4px 3px;
-}
-.dk-packs .dk-coll-tile .dk-fullcard-rarity {
-  font-size: 8px;
-}
-.dk-packs .dk-coll-tile .dk-coll-pips i {
-  width: 7px;
-  height: 7px;
-}
 .dk-packs .dk-coll-tile {
   appearance: none;
   display: block;
@@ -5846,13 +5693,10 @@
 }
 /* Not owned yet: the outline instead of the painting, greyed. */
 .dk-packs .dk-coll-tile.missing {
-  opacity: 0.7;
-}
-.dk-packs .dk-coll-tile.missing .dk-fullcard-art {
-  filter: grayscale(1);
+  opacity: 0.55;
 }
 .dk-packs .dk-coll-tile.missing .dk-fullcard {
-  border-style: dashed;
+  filter: grayscale(1);
 }
 .dk-packs .dk-coll-tile:focus-visible {
   outline: 2px solid var(--text-h);

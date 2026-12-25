@@ -1,0 +1,394 @@
+/* The full-art card (FullArtCard.tsx): pack reveal, collection grid and the
+   tapped card's close-up.
+
+   2026-12-25, user: "The cards themselves look kind of plain" - it was a
+   dark box with a thin coloured line, a Super Rare the same box as a
+   Common. Now: a bevelled metal rim by rarity, a body in the card's energy
+   colour, the cost on a die, the words on parchment, each level on a die
+   of its own - and a Super Rare's picture fills the whole card.
+
+   Its colours are its own in light and dark alike: it's a printed thing.
+   Sizes are in cqw (hundredths of the card's width), so the same card works
+   96px wide and 340px wide. */
+.dk-packs .dk-fullcard {
+  --m1: #f1f3f6;
+  --m2: #8d939d;
+  --m3: #cfd4da;
+  --m4: #5f656f;
+  --gem: #c3c9d2;
+  --e: var(--energy, #7d7565);
+  --rim: 4px;
+  container-type: inline-size;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  padding: var(--rim);
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--m1) 0%, var(--m2) 24%, var(--m3) 46%, var(--m4) 72%, var(--m1) 100%);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.55), 0 8px 18px -8px rgba(0, 0, 0, 0.65);
+  color: #fff8ec;
+  text-align: left;
+}
+.dk-packs .dk-fullcard.dk-rarity-Uncommon {
+  --m1: #c9f6da;
+  --m2: #2f9560;
+  --m3: #86dcaa;
+  --m4: #17613c;
+  --gem: #6fe0a0;
+}
+.dk-packs .dk-fullcard.dk-rarity-Rare {
+  --m1: #dcedff;
+  --m2: #2f78d0;
+  --m3: #9accff;
+  --m4: #15498f;
+  --gem: #7dbcff;
+}
+.dk-packs .dk-fullcard.dk-rarity-SuperRare {
+  --m1: #fff6c9;
+  --m2: #dc9c1c;
+  --m3: #ffe78f;
+  --m4: #9c6207;
+  --gem: #ffd75a;
+}
+.dk-packs .dk-fullcard.dk-rarity-Basic {
+  --m1: #f3dcb9;
+  --m2: #9a6d3c;
+  --m3: #d8b07f;
+  --m4: #664220;
+  --gem: #dcb27c;
+}
+.dk-packs .dk-fullcard-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 7px;
+  /* Fine engraved rings, as on a banknote, over the energy's colour. */
+  background:
+    repeating-radial-gradient(circle at 50% 118%, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 6px),
+    linear-gradient(165deg, color-mix(in srgb, var(--e) 72%, #1b1226), color-mix(in srgb, var(--e) 34%, #130c1e));
+  box-shadow: inset 0 0 0 1.5px rgba(10, 5, 18, 0.7);
+}
+
+/* ---- Name and cost ---- */
+.dk-packs .dk-fullcard-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 11cqw;
+  min-height: 23cqw;
+  padding: 3cqw 4cqw 2.5cqw 5cqw;
+}
+.dk-packs .dk-fullcard-name {
+  min-width: 0;
+  font: 400 clamp(10px, 11.5cqw, 17px) / 1.08 var(--display);
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+}
+.dk-packs .dk-fullcard-name.long {
+  font-size: clamp(9px, 9.8cqw, 15px);
+  letter-spacing: 0;
+}
+/* A die in the energy's colour, its symbol hanging off the corner. */
+.dk-packs .dk-fullcard-cost {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 17cqw;
+  height: 17cqw;
+  border-radius: 24%;
+  background: linear-gradient(150deg, #fffaf0, #e9d9b8);
+  box-shadow: inset 0 -1.2cqw 0 rgba(90, 60, 20, 0.24), 0 1px 3px rgba(0, 0, 0, 0.6);
+  color: #2a1c12;
+}
+.dk-packs .dk-fullcard-cost b {
+  font: 400 11.5cqw/1 var(--display);
+}
+.dk-packs .dk-fullcard-cost .energy-badge {
+  position: absolute;
+  left: -9.5cqw;
+  bottom: -2.5cqw;
+  box-shadow: 0 0 0 1.5px #fff8ec;
+}
+
+/* ---- The picture ---- */
+.dk-packs .dk-fullcard-art {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 3.5cqw;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 4px;
+  outline: 1.5px solid var(--m3);
+  /* No painting: the animal in cream on a burst of its energy. */
+  background:
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--e) 55%, #fff) 0, transparent 58%),
+    repeating-conic-gradient(from 5deg at 50% 50%, color-mix(in srgb, var(--e) 80%, #fff) 0 10deg, color-mix(in srgb, var(--e) 84%, #000) 10deg 20deg);
+}
+.dk-packs .dk-fullcard-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 7cqw rgba(30, 14, 6, 0.55);
+  pointer-events: none;
+}
+.dk-packs .dk-fullcard-art img.dk-painting {
+  /* Out of the flow, or its own shape would stretch the window. */
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dk-packs .dk-fullcard-art svg {
+  width: 62%;
+  max-height: 86%;
+  height: auto;
+  color: #fffaf0;
+  filter: drop-shadow(0 0.8cqw 0 rgba(20, 8, 24, 0.5));
+}
+
+/* ---- Rarity ---- */
+.dk-packs .dk-fullcard-foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  min-height: 17cqw;
+  padding: 1cqw 4cqw 1.5cqw 5cqw;
+}
+.dk-packs .dk-fullcard-rarity {
+  display: flex;
+  align-items: center;
+  gap: 2.6cqw;
+  min-width: 0;
+  color: color-mix(in srgb, var(--gem) 65%, #fff);
+  font: 400 clamp(7.5px, 7.4cqw, 11px) / 1 var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+}
+.dk-packs .dk-fullcard-rarity i {
+  flex: none;
+  width: 0.72em;
+  height: 0.72em;
+  background: linear-gradient(135deg, #fff 0 22%, var(--gem) 50%, var(--m4));
+  box-shadow: 0 0 4px var(--gem);
+  transform: rotate(45deg);
+}
+.dk-packs .dk-fullcard .dk-pack-owned {
+  flex: none;
+  color: rgba(255, 248, 236, 0.85);
+  font-size: clamp(9px, 8.6cqw, 11px);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.dk-packs .dk-fullcard .dk-pack-owned.new {
+  padding: 1px 4.5cqw;
+  background: #8fe8b4;
+  color: #0e3a22;
+  text-shadow: none;
+}
+.dk-packs .dk-fullcard .dk-coll-pips {
+  --rarity: var(--gem);
+}
+.dk-packs .dk-fullcard .dk-coll-pips small {
+  color: inherit;
+}
+/* The collection's headings name the rarity; its cards need the room for their dice. */
+.dk-packs .dk-coll-tile .dk-fullcard-rarity > span {
+  display: none;
+}
+.dk-packs .dk-coll-tile .dk-coll-pips i {
+  width: 7px;
+  height: 7px;
+}
+
+/* ---- Super Rare: the picture is the card ---- */
+.dk-packs .dk-rarity-SuperRare .dk-fullcard-art {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  outline: 0;
+}
+.dk-packs .dk-rarity-SuperRare .dk-fullcard-head {
+  padding-bottom: 7cqw;
+  background: linear-gradient(rgba(14, 6, 22, 0.82), rgba(14, 6, 22, 0.5) 55%, transparent);
+}
+.dk-packs .dk-rarity-SuperRare .dk-fullcard-foot {
+  margin-top: auto;
+  background: linear-gradient(transparent, rgba(14, 6, 22, 0.85) 60%);
+}
+
+/* ---- The close-up: with the card's words and levels ---- */
+.dk-packs .dk-fullcard.large {
+  --rim: 7px;
+  aspect-ratio: auto;
+  border-radius: 16px;
+}
+.dk-packs .dk-fullcard.large .dk-fullcard-body {
+  border-radius: 10px;
+}
+.dk-packs .dk-fullcard.large .dk-fullcard-head {
+  gap: 24px;
+  min-height: 0;
+  padding: 7px 9px 7px 12px;
+}
+.dk-packs .dk-fullcard.large .dk-fullcard-name {
+  font-size: 23px;
+}
+.dk-packs .dk-fullcard.large .dk-fullcard-cost {
+  width: 36px;
+  height: 36px;
+  box-shadow: inset 0 -3px 0 rgba(90, 60, 20, 0.24), 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+.dk-packs .dk-fullcard.large .dk-fullcard-cost b {
+  font-size: 23px;
+}
+.dk-packs .dk-fullcard.large .dk-fullcard-cost .energy-badge {
+  left: -13px;
+  bottom: -4px;
+}
+.dk-packs .dk-fullcard.large .dk-fullcard-art {
+  flex: none;
+  aspect-ratio: 480 / 544;
+  margin: 0 9px;
+  outline-width: 2px;
+}
+.dk-packs .dk-fullcard-text {
+  position: relative;
+  z-index: 2;
+  margin: 9px 9px 0;
+  padding: 8px 11px 9px;
+  border-radius: 5px;
+  background: radial-gradient(ellipse at 50% 40%, #fbf1da 30%, #ead7b0);
+  box-shadow: inset 0 0 0 1px rgba(110, 72, 26, 0.45), 0 2px 5px rgba(0, 0, 0, 0.4);
+  color: #2b1d12;
+  font-size: 14px;
+  line-height: 1.38;
+}
+.dk-packs .dk-fullcard-text p {
+  margin: 0;
+}
+.dk-packs .dk-fullcard-text .rules-keyword {
+  color: inherit;
+}
+/* Each level on a die face. */
+.dk-packs .dk-fullcard-levels {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.dk-packs .dk-fullcard-levels > span {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 4px 6px;
+  border-radius: 7px;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--e) 62%, #20132c), color-mix(in srgb, var(--e) 40%, #160d20));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -2.5px 0 rgba(0, 0, 0, 0.32);
+  color: #fff8ec;
+}
+.dk-packs .dk-fullcard-levels small {
+  font-size: 10.5px;
+  opacity: 0.8;
+}
+.dk-packs .dk-fullcard-levels b {
+  font: 400 16px/1 var(--display);
+  letter-spacing: 0.04em;
+}
+.dk-packs .dk-fullcard.large .dk-fullcard-foot {
+  min-height: 0;
+  padding: 7px 12px 8px;
+}
+.dk-packs .dk-fullcard.large .dk-fullcard-rarity {
+  gap: 7px;
+  font-size: 12px;
+}
+.dk-packs .dk-fullcard .dk-closeup-count {
+  color: rgba(255, 248, 236, 0.9);
+}
+/* A Super Rare's close-up: room for the picture above the words. */
+.dk-packs .dk-fullcard.large.dk-rarity-SuperRare .dk-fullcard-body {
+  min-height: min(500px, 74dvh);
+}
+.dk-packs .is-reveal .dk-fullcard.large.dk-rarity-SuperRare .dk-fullcard-body {
+  min-height: 0; /* the reveal has its own height */
+}
+.dk-packs .dk-fullcard.large.dk-rarity-SuperRare .dk-fullcard-art {
+  aspect-ratio: auto;
+  margin: 0;
+}
+.dk-packs .dk-fullcard.large.dk-rarity-SuperRare .dk-fullcard-head {
+  padding-bottom: 22px;
+}
+.dk-packs .dk-rarity-SuperRare .dk-fullcard-text {
+  margin-top: auto;
+}
+.dk-packs .dk-rarity-SuperRare .dk-fullcard-text + .dk-fullcard-foot {
+  margin-top: 0;
+}
+
+/* ---- Foil: a band of light crosses the card, then leaves it alone ---- */
+.dk-packs .dk-fullcard.foil .dk-fullcard-body::after {
+  content: "";
+  position: absolute;
+  inset: -10% 0;
+  z-index: 3;
+  width: 70%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.5) 50%, transparent);
+  mix-blend-mode: soft-light;
+  transform: translateX(-160%) skewX(-14deg);
+  animation: dkFoilPass 4.2s ease-in-out 0.5s infinite;
+  pointer-events: none;
+}
+.dk-packs .dk-fullcard.foil.dk-rarity-SuperRare .dk-fullcard-body::after {
+  width: 80%;
+  background: linear-gradient(100deg, transparent, rgba(255, 110, 150, 0.24) 24%, rgba(255, 226, 120, 0.3) 40%, rgba(150, 255, 200, 0.26) 56%, rgba(130, 180, 255, 0.26) 72%, transparent);
+  mix-blend-mode: screen;
+}
+@keyframes dkFoilPass {
+  45%, 100% {
+    transform: translateX(260%) skewX(-14deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dk-packs .dk-fullcard.foil .dk-fullcard-body::after {
+    display: none;
+  }
+}
+
+/* ---- Fitting ---- */
+/* The reveal says the rarity right under the card: the picture gets the room. */
+.dk-packs .is-reveal .dk-fullcard.large .dk-fullcard-foot {
+  display: none;
+}
+.dk-packs .is-reveal .dk-fullcard.large .dk-fullcard-text {
+  margin-bottom: 9px;
+}
+/* The smallest phones. */
+@container (max-width: 212px) {
+  .dk-packs .dk-fullcard-levels {
+    gap: 5px;
+  }
+  .dk-packs .dk-fullcard-levels small {
+    display: none;
+  }
+}
+@container (max-width: 88px) {
+  .dk-packs .dk-fullcard-rarity > span {
+    display: none;
+  }
+}

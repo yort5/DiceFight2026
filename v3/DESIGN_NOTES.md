@@ -6419,3 +6419,17 @@ UTC.
 background through them: the rounded faces leave a gap where three meet.
 `.dkh-die-core`, a square-cornered cube 1.5px inside the faces, fills it.
 Check: home-dice-check.js (in ~/.devtools/playwright).
+
+**2026-12-25: the cards themselves** (user: "The pack opening is improved,
+but I think we can do better. The cards themselves look kind of plain").
+`FullArtCard` was a dark box with a coloured line. Its styles are now their
+own file, `fullCard.css` (sized in cqw, so one design from 80px to 340px
+wide; the per-page small-type overrides are gone):
+- a bevelled metal rim by rarity (pewter, emerald, sapphire, gold; bronze
+  for Basic Actions) round a body in the card's energy colour;
+- the cost on a die, the ability on parchment, each level on a die face;
+- a Super Rare's picture fills the whole card;
+- foil is a band of light passing over, not a rainbow laid on the art;
+- no painting: the animal in cream on a burst of its energy, not black.
+It's used by the pack reveal, the final six, the collection and its
+close-up. Checks: pack-faces.js, collection-cards-shot.js, pack-flow-check.js.
