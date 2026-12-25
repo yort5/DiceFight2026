@@ -4,15 +4,15 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace DiceFight.Api.Controllers;
 
-// The Daily Puzzle (2026-12-24, DailyPuzzles): today's, by UTC date, the
-// same for everyone. Playing it starts a game from its board with the
+// The Daily Puzzle (2026-12-24, DailyPuzzles): today's, the same for
+// everyone, changing at 4 am US Central (DailyPuzzles.DayAt). Playing it starts a game from its board with the
 // server playing the opponent, as for a boss (BossTurns); solving it pays
 // PlayerAccounts.PuzzleCoins once a day (PlayerAccounts.Touch).
 [ApiController]
 [Route("api/v2/puzzles")]
 public sealed class PuzzlesController(V2GameStore store) : ControllerBase
 {
-    private DateOnly Today => store.PuzzleToday?.Invoke() ?? DateOnly.FromDateTime(DateTime.UtcNow);
+    private DateOnly Today => store.PuzzleToday?.Invoke() ?? DailyPuzzles.DayAt(DateTimeOffset.UtcNow);
 
     // What the home page shows: the puzzle (without its fact - that's the
     // reward) and whether this player has had today's coins for it.

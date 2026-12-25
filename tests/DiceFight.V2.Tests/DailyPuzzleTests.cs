@@ -51,4 +51,12 @@ public class DailyPuzzleTests
         Assert.Equal(DailyPuzzles.ForDate(start).Id, DailyPuzzles.ForDate(start.AddDays(DailyPuzzles.All.Count)).Id);
         Assert.Equal(DailyPuzzles.ForDate(start.AddDays(-1)).Id, DailyPuzzles.All[^1].Id);
     }
+
+    [Theory]
+    [InlineData("2026-12-26T09:59:59Z", "2026-12-25")] // 3:59 am CST
+    [InlineData("2026-12-26T10:00:00Z", "2026-12-26")] // 4 am CST
+    [InlineData("2027-07-04T08:59:59Z", "2027-07-03")] // 3:59 am CDT
+    [InlineData("2027-07-04T09:00:00Z", "2027-07-04")] // 4 am CDT
+    public void The_Day_Turns_Over_At_4_Am_Central(string now, string day) =>
+        Assert.Equal(DateOnly.Parse(day), DailyPuzzles.DayAt(DateTimeOffset.Parse(now)));
 }

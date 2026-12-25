@@ -23,8 +23,8 @@ public sealed class V2GameStore(Recording.GameRecorder? recorder = null, Account
     public Recording.GameRecorder? Recorder => recorder;
     public Accounts.PlayerAccounts? Accounts => accounts;
     public TimeSpan BossPace { get; set; } = BossTurns.Pace;
-    // Which day's Daily Puzzle is "today" (PuzzlesController) - UTC today
-    // unless a test fixes it.
+    // Which day's Daily Puzzle is "today" (PuzzlesController) -
+    // DailyPuzzles.DayAt now unless a test fixes it.
     public Func<DateOnly>? PuzzleToday { get; set; }
     // Who goes first in a new game (player one, player two -> its id); null
     // = a coin flip (V2GamesController.CoinFlip). For tests: the default is

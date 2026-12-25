@@ -40,7 +40,7 @@ public sealed class PlayerCollection
     // cap (DiceKingdomPacks.GameCoinsPerDay).
     public string? GameCoinsDate { get; set; }
     public int GameCoinsToday { get; set; }
-    // The UTC day a Daily Puzzle was last solved for its coins.
+    // The puzzle day (DailyPuzzles.DayAt) a Daily Puzzle was last solved for its coins.
     public string? PuzzleSolvedDate { get; set; }
     // Card id -> dice of it owned, past its DieLimit too (for trade-ins).
     public Dictionary<string, int> Dice { get; set; } = [];

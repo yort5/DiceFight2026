@@ -331,11 +331,11 @@ public sealed class PlayerAccounts(IGameRecordSink? store, ILogger<PlayerAccount
     }
 
     // Coins for solving a Daily Puzzle: PuzzleCoins, the first solve of
-    // each UTC day. Under _gate.
+    // each puzzle day (DailyPuzzles.DayAt). Under _gate.
     private int PayPuzzleCoins(PlayerAccount player)
     {
         var collection = Collection(player);
-        var today = Today();
+        var today = PuzzleDay();
         if (collection.PuzzleSolvedDate == today) return 0;
         collection.PuzzleSolvedDate = today;
         collection.Coins += PuzzleCoins;
@@ -344,12 +344,12 @@ public sealed class PlayerAccounts(IGameRecordSink? store, ILogger<PlayerAccount
 
     public const int PuzzleCoins = 10;
 
-    private string Today() => DateOnly.FromDateTime((clock ?? TimeProvider.System).GetUtcNow().UtcDateTime).ToString("yyyy-MM-dd");
+    private string PuzzleDay() => DiceFight.V2.Data.DailyPuzzles.DayAt((clock ?? TimeProvider.System).GetUtcNow()).ToString("yyyy-MM-dd");
 
     // Whether today's puzzle coins are already paid (the home page's tile).
     public bool SolvedPuzzleToday(PlayerAccount player)
     {
-        lock (_gate) return player.Collection?.PuzzleSolvedDate == Today();
+        lock (_gate) return player.Collection?.PuzzleSolvedDate == PuzzleDay();
     }
 
     // Counts a finished boss battle and pays its reward: FirstWin the first

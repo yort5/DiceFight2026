@@ -206,7 +206,20 @@ public static class DailyPuzzles
 
     public static PuzzleDef? Find(string? id) => All.FirstOrDefault(p => p.Id == id);
 
-    // One a day, the same for everyone, cycling through the list (UTC days).
+    // The puzzle's day turns over at 4 am US Central, summer and winter - the
+    // middle of the night for US players - so before then it's still
+    // yesterday's puzzle. Without time zone data, Central standard time.
+    public static DateOnly DayAt(DateTimeOffset now)
+    {
+        var central = Central is { } zone ? TimeZoneInfo.ConvertTime(now, zone) : now.ToOffset(TimeSpan.FromHours(-6));
+        return DateOnly.FromDateTime(central.DateTime.AddHours(-RolloverHour));
+    }
+
+    private const int RolloverHour = 4;
+    private static readonly TimeZoneInfo? Central =
+        TimeZoneInfo.TryFindSystemTimeZoneById("America/Chicago", out var zone) ? zone : null;
+
+    // One a day (DayAt), the same for everyone, cycling through the list.
     public static PuzzleDef ForDate(DateOnly date)
     {
         if (All.Count == 0) throw new InvalidOperationException("No puzzles.");

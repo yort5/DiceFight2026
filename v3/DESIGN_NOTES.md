@@ -6408,3 +6408,9 @@ little lackluster and the sound effects rather simplistic".
   bullet). Check: burst-text-check.js.
 - Noticed, not done: Basic
   Actions have plain silhouettes for art; Daily Puzzle isn't on desktop.
+
+**2026-12-25: the Daily Puzzle changes at 4 am US Central** (user: "middle
+of the night US time, like 4am central"). `DailyPuzzles.DayAt` gives the
+puzzle's day, following daylight saving; both the puzzle and its 10 coins
+use it. The daily coins and the per-day game coins still reset at midnight
+UTC.
