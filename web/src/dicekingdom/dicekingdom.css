@@ -2797,49 +2797,9 @@
   gap: 8px;
   flex-wrap: wrap;
 }
-.dk-mobile .dkm-global-caption {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
 .dk-mobile .dkm-global-title {
   font: 400 11px/1 var(--typed);
   color: var(--wild);
-}
-.dk-mobile .dkm-global-note {
-  font: 400 10.5px/1 var(--body);
-  color: var(--dkm-ink-dim);
-}
-.dk-mobile .dkm-global-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  flex: 1 1 auto;
-}
-.dk-mobile .dkm-global-item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 4px 3px 6px;
-  border: 1px solid rgba(143, 209, 138, 0.35);
-  border-radius: 8px;
-  background: rgba(143, 209, 138, 0.06);
-}
-.dk-mobile .dkm-global-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: none;
-  border: 0;
-  padding: 0;
-  color: var(--dkm-ink, inherit);
-  font: 700 12px/1.2 var(--body);
-  cursor: pointer;
-}
-.dk-mobile .dkm-global-icon {
-  display: inline-flex;
-  color: var(--shell);
 }
 .dk-mobile .dkm-global-cost {
   display: inline-flex;

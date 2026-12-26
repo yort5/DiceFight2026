@@ -1139,11 +1139,67 @@
   background: var(--paper);
   box-shadow: 0 2px 5px rgba(20, 8, 0, 0.5);
 }
-.dicekingdom.dk-mobile .dkm-global-item {
-  padding: 4px 4px 4px 7px;
-  border: 1px solid var(--dkm-border);
+.dicekingdom.dk-mobile.dkm-table .dkm-global-rail {
+  padding-block: 7px;
+}
+.dicekingdom.dk-mobile .dkm-globals {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.dicekingdom.dk-mobile .dkm-global-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 6px;
+}
+.dicekingdom.dk-mobile .dkm-global-title {
+  font: 400 13px/1 var(--typed);
+  color: var(--dkm-ink-dim);
+}
+.dicekingdom.dk-mobile .dkm-global-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 6px;
+  border: 1.5px solid var(--dkm-hairline);
   border-radius: 3px;
-  background: none;
+  font: 400 16px/1 var(--display);
+  color: var(--dkm-ink-dim);
+  white-space: nowrap;
+}
+/* A thumb's worth of target; the rows' gap is its share of it. */
+.dicekingdom.dk-mobile .dkm-global-tab::after {
+  content: "";
+  position: absolute;
+  inset: -4px -3px;
+}
+.dicekingdom.dk-mobile .dkm-global-tab:not(.is-ready) .dkm-global-cost {
+  opacity: 0.6;
+}
+/* Yours to use right now. */
+.dicekingdom.dk-mobile .dkm-global-tab.is-ready {
+  border-color: var(--dkm-ink);
+  background: var(--bone);
+  color: var(--dkm-ink);
+}
+.dicekingdom.dk-mobile .dkm-global-tab[aria-expanded="true"] {
+  border-color: var(--shell);
+  box-shadow: 0 0 0 1px var(--shell);
+}
+.dicekingdom.dk-mobile .dkm-global-open {
+  padding: 10px 0 3px;
+}
+.dicekingdom.dk-mobile .dkm-global-open p {
+  max-width: none;
+  margin: 0 0 8px;
+  font: 400 15px/1.4 var(--body);
+  color: var(--dkm-ink);
+}
+.dicekingdom.dk-mobile .dkm-global-open p.dkm-global-blocked {
+  font-size: 14px;
+  color: var(--dkm-ink-dim);
 }
 .dicekingdom.dk-mobile .dkm-popout,
 .dicekingdom.dk-mobile .dkm-sheet {
@@ -1290,4 +1346,68 @@
 }
 .dicekingdom.dk-mobile .dkm-purchase-count small {
   font: 400 11px/1 var(--body);
+}
+
+/* ---- A KO: stamped (2026-12-26) ----
+   The die takes the blow, chips of bone fly, ink spatters, and a rubber
+   stamp comes down on it. dieFlights.ts koBurst makes the pieces; the
+   desktop keeps the older flash (dicekingdom.css). */
+.dicekingdom.dk-mobile .dkm-ghost-inner.ko {
+  animation-name: dkjKoHit;
+}
+@keyframes dkjKoHit {
+  0%, 10% { transform: none; }
+  17% { transform: translateY(5px) scale(0.86); }
+  26% { transform: translate(-5px, 1px) scale(1.04) rotate(-5deg); }
+  38% { transform: translate(4px, 0) rotate(4deg); }
+  50% { transform: translate(-2px, 0) rotate(-3deg); }
+  62%, 100% { transform: translateY(2px) scale(0.95) rotate(-6deg); filter: saturate(0.35) brightness(0.86); }
+}
+/* Spatter: droplets thrown round the die. */
+.dicekingdom.dk-mobile .dkm-ko-ring {
+  border: 0;
+  border-radius: 0;
+  background: #a8321f;
+  box-shadow: none;
+  -webkit-mask: var(--spatter) 50% / contain no-repeat;
+  mask: var(--spatter) 50% / contain no-repeat;
+  --spatter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M18 27q-9-6-13-15 10 3 17 11zM50 13q-3-7 0-12 3 5 1 12zM77 24q5-10 15-14-3 10-12 17zM88 52q6-3 11 0-5 4-11 2zM79 77q8 3 11 12-9-2-14-9zM47 88q4 5 2 11-5-5-4-11zM21 75q-4 9-14 13 3-10 11-15zM11 49q-6 3-10 0 5-3 10-2z'/%3E%3Ccircle cx='32' cy='10' r='2.2'/%3E%3Ccircle cx='66' cy='7' r='1.6'/%3E%3Ccircle cx='95' cy='34' r='2'/%3E%3Ccircle cx='96' cy='70' r='1.5'/%3E%3Ccircle cx='65' cy='95' r='2.3'/%3E%3Ccircle cx='28' cy='94' r='1.6'/%3E%3Ccircle cx='4' cy='64' r='2.1'/%3E%3Ccircle cx='6' cy='34' r='1.5'/%3E%3C/svg%3E");
+  animation: dkjSpatter 900ms cubic-bezier(0.1, 0.8, 0.3, 1);
+}
+@keyframes dkjSpatter {
+  0%, 16% { transform: scale(0.7); opacity: 0; }
+  20% { opacity: 1; }
+  45%, 75% { transform: scale(1.75); opacity: 1; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+.dicekingdom.dk-mobile .dkm-ko-shard {
+  background: linear-gradient(135deg, var(--bone) 55%, var(--bone-edge) 56%);
+  filter: drop-shadow(0 1px 1px rgba(20, 8, 0, 0.6));
+  animation-name: dkjChip;
+}
+@keyframes dkjChip {
+  0%, 20% { transform: rotate(var(--a)) translateX(0) scale(1); opacity: 0; }
+  22% { opacity: 1; }
+  75% { opacity: 1; }
+  100% { transform: rotate(var(--a)) translateX(var(--d)) rotate(var(--r)) scale(0.7); opacity: 0; }
+}
+.dicekingdom.dk-mobile .dkm-ko-stamp {
+  padding: 0.1em 0.2em 0;
+  border: 0.09em solid currentColor;
+  border-radius: 0.1em;
+  outline: 0.035em solid currentColor;
+  outline-offset: 0.06em;
+  color: #a8321f;
+  font: 400 calc(var(--size) * 0.62) / 1 var(--typed);
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  background: color-mix(in srgb, var(--bone) 72%, transparent);
+  animation: dkjStamp 950ms linear;
+}
+@keyframes dkjStamp {
+  0% { transform: translate(-50%, -110%) scale(2.7) rotate(-20deg); opacity: 0; }
+  10% { opacity: 0.9; }
+  17% { transform: translate(-50%, -50%) scale(0.96) rotate(-12deg); opacity: 1; }
+  23%, 82% { transform: translate(-50%, -50%) scale(1) rotate(-12deg); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1) rotate(-12deg); opacity: 0; }
 }

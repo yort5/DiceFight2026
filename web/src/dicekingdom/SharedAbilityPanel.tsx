@@ -46,10 +46,11 @@ export function SharedAbilityPanel({ variant, abilities, onExecute, nameOf, acti
   // way to cancel a global if I accidentally clicked 'use'. I was trying
   // to buy Mutation but ended up using the global").
   const [confirming, setConfirming] = useState<string | null>(null);
-  const confirmRow = (key: string, label: string, command: AbilityCommand) => confirming === key && (
+  const closeAll = () => { setConfirming(null); setOpenText(null); };
+  const confirmRow = (key: string, label: string, command: AbilityCommand) => (confirming === key || openText === key) && (
     <div className="dkm-use-confirm">
-      <button type="button" className="dkm-use-cancel" onClick={() => setConfirming(null)}>Cancel</button>
-      <button type="button" className="dkm-inspect-action dkm-use-go" onClick={() => { setConfirming(null); onExecute(command); }}>{label}</button>
+      <button type="button" className="dkm-use-cancel" onClick={closeAll}>Cancel</button>
+      <button type="button" className="dkm-inspect-action dkm-use-go" onClick={() => { closeAll(); onExecute(command); }}>{label}</button>
     </div>
   );
   const use = (key: string, command: AbilityCommand | null) => {
@@ -57,40 +58,64 @@ export function SharedAbilityPanel({ variant, abilities, onExecute, nameOf, acti
     if (variant === "desktop") { onExecute(command); return; }
     setConfirming(confirming === key ? null : key);
   };
+  const costOf = (g: AbilityOptions["globals"][number], size: number) => (
+    <span className="dkm-global-cost">
+      {Array.from({ length: g.global.cost }, (_, i) =>
+        g.global.energyType ? <EnergyBadge key={i} type={g.global.energyType} size={size} /> : null)}
+    </span>
+  );
+  // Mobile: a name and its cost each, in a line that wraps, and one panel
+  // under them for whichever is tapped (user, 2026-12-26: "The globals now
+  // take up too much space.... especially once we might have more of them").
+  const shown = variant === "mobile" ? abilities.globals.find((g) => g.card.id === openText) : undefined;
+  const mobileGlobals = () => (
+    <div className="dkm-globals">
+      <div className="dkm-global-tabs">
+        <span className="dkm-global-title">Globals</span>
+        {abilities.globals.length === 0 && <span className="dkm-global-empty">none in play yet</span>}
+        {abilities.globals.map((g) => (
+          <button key={g.card.id} type="button" className={`dkm-global-tab${g.command ? " is-ready" : ""}`}
+            aria-expanded={shown === g} title={g.blocked ?? undefined}
+            onClick={() => setOpenText(shown === g ? null : g.card.id)}>
+            {g.card.name}
+            {costOf(g, 15)}
+          </button>
+        ))}
+      </div>
+      {shown && (
+        <div className="dkm-global-open">
+          <p className="dkm-global-text">{globalTextWithEnergyIcons(shown.global.text)}</p>
+          {!shown.command && shown.blocked && shown.blocked !== "…" && <p className="dkm-global-blocked">{shown.blocked}.</p>}
+          {shown.command && confirmRow(shown.card.id, shown.global.cost > 0 ? `Use for ${shown.global.cost}` : "Use it", shown.command)}
+        </div>
+      )}
+    </div>
+  );
   return (
     <div className={variant === "mobile" ? "dkm-global-rail" : "dk-desktop-ability-rail"}>
+      {variant === "mobile" ? mobileGlobals() : <>
       <div className="dkm-global-caption">
-        <span className="dkm-global-title">{variant === "mobile" ? "Global" : "Global Abilities"}</span>
+        <span className="dkm-global-title">Global Abilities</span>
         <span className="dkm-global-note">either player</span>
       </div>
-      {abilities.globals.length === 0 && <div className="dkm-global-empty">{variant === "mobile" ? "No Global abilities available yet." : "No Global abilities in this game."}</div>}
+      {abilities.globals.length === 0 && <div className="dkm-global-empty">No Global abilities in this game.</div>}
       <div className="dkm-global-list">
         {abilities.globals.map((g) => {
           const Icon = CHARACTER_ICONS[g.card.id];
-          const open = variant === "desktop" || openText === g.card.id || confirming === `g:${g.card.id}`;
-          const heading = <>
-            <span className="dkm-global-icon">{Icon && <Icon size={18} />}</span>
-            <span>{g.card.name}</span>
-            <span className="dkm-global-cost">
-              {Array.from({ length: g.global.cost }, (_, i) =>
-                g.global.energyType ? <EnergyBadge key={i} type={g.global.energyType} size={12} /> : null)}
-            </span>
-          </>;
           return <div key={g.card.id} className="dkm-global-item">
-            {variant === "desktop" ? (
-              <div className="dkm-global-name" style={{ cursor: "default" }}>{heading}</div>
-            ) : (
-              <button type="button" className="dkm-global-name" aria-expanded={open}
-                onClick={() => setOpenText(open ? null : g.card.id)}>{heading}</button>
-            )}
+            <div className="dkm-global-name" style={{ cursor: "default" }}>
+              <span className="dkm-global-icon">{Icon && <Icon size={18} />}</span>
+              <span>{g.card.name}</span>
+              {costOf(g, 12)}
+            </div>
             <button type="button" className="dkm-chip-btn dkm-global-use"
-              disabled={g.command === null} title={g.blocked ?? undefined} aria-expanded={confirming === `g:${g.card.id}` || undefined}
-              onClick={() => use(`g:${g.card.id}`, g.command)}>Use</button>
-            {open && <p className="dkm-global-text">{globalTextWithEnergyIcons(g.global.text)}</p>}
-            {g.command && confirmRow(`g:${g.card.id}`, g.global.cost > 0 ? `Use for ${g.global.cost}` : "Use it", g.command)}
+              disabled={g.command === null} title={g.blocked ?? undefined}
+              onClick={() => g.command && onExecute(g.command)}>Use</button>
+            <p className="dkm-global-text">{globalTextWithEnergyIcons(g.global.text)}</p>
           </div>;
         })}
       </div>
+      </>}
       {abilities.actionDice.length > 0 && <div className="dkm-ready-actions">
         <span className="dkm-field-label">Your actions</span>
         {abilities.actionDice.map((a) => <div key={a.die.id} className="dkm-ready-action">

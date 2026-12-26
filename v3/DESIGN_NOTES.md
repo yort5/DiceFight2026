@@ -6479,3 +6479,14 @@ last played stands on the Quick Match block instead.
 Checks in ~/.devtools/playwright: match-tour.js (every match state),
 home-shot.js, side-tour.js, pack-faces.js, throw3d-shot.js, desk-shot.js
 (THEME=dark, W=320).
+
+**2026-12-26, first notes on the journal look** (user, on their phone):
+- *Globals "take up too much space.... especially once we might have more of
+  them"*: on mobile each is now its name and cost in a line that wraps
+  (dark = usable now), and tapping one opens a single panel under them with
+  its text, why it can't be used, or Cancel / Use. About 145px became 50;
+  six fit in 94. The desktop rail is as it was. Check: globals-slip.js.
+- *"chipmunk icon looks like a monkey"*: redrawn from its painting.
+- *"Does the KO animation need a stylistic upgrade?"* It did (white flash,
+  neon glow, outlined Anton): now a red rubber stamp comes down on the die,
+  with ink spatter and chips of bone. Same timing. Check: ko-look.js.
