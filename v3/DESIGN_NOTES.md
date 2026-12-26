@@ -6490,3 +6490,25 @@ home-shot.js, side-tour.js, pack-faces.js, throw3d-shot.js, desk-shot.js
 - *"Does the KO animation need a stylistic upgrade?"* It did (white flash,
   neon glow, outlined Anton): now a red rubber stamp comes down on the die,
   with ink spatter and chips of bone. Same timing. Check: ko-look.js.
+- *"It seems like it might be going twice? I see it slanted and then also
+  horizontal"*: the stamp's animation didn't hold its last frame, so after
+  fading it showed again, untilted, until the burst was removed. Check:
+  ko-after.js.
+
+## 2026-12-26 - The computer traps an On Field win condition
+
+User (game 9d918104): they attacked with Phoenix (On Field damage, their
+win condition); "the bot would block to knock it out, which meant I could
+field it again next turn. It should want to block without KOing it,
+trapping it in the field". The 2026-12-06 change taught only targeted KOs
+about OnFieldRecycleCost; blocks still counted a KO at full value.
+- `TrapValue` in BlockScore: KO'ing an On Field attacker costs its whole
+  recycle cost; blocking it and leaving it alive earns 0.2 of it, if the
+  blocker lives. Staying alive still comes first.
+- A Rhinoceros won't join a lane if its damage would free what's trapped,
+  and Archnemesis's Global (SetDefenseGain) counts the recycle cost.
+- On that game's two blocks: Hyena 6/6 -> Cuttlefish 1/4 (turn 15) and
+  -> Magpie 3/6 (turn 17). In self-play it's even with the old bot (50%,
+  4,800 games at each of four strengths): bots don't build around Phoenix.
+- GameRecords: --all-seats also lists what today's bot would do differently
+  from the bot that played, and disagreements say who blocks whom.

@@ -12,6 +12,9 @@ using DiceFight.V2.Model;
 // --disagreements lists every human move the bot would have made differently.
 
 var showDisagreements = args.Contains("--disagreements");
+// --all-seats: ...and every bot move today's bot would make differently, to
+// see what a change to it does to a real game.
+var allSeats = args.Contains("--all-seats");
 // --bot-reasons: every move a bot seat made, with the bot's own reason and
 // what each side had on the Field (2026-11-22: "why did the computer's
 // Eagle never attack?").
@@ -74,8 +77,8 @@ foreach (var file in files)
         agreement[key] = (moves + 1, ok + (agreed ? 1 : 0));
         if (dump is not null && seatKind[action.PlayerId] == "human")
             dump.WriteLine(JsonSerializer.Serialize(DecisionDump.Describe(record, state, action, bot, decision, agreed)));
-        if (!agreed && seatKind[action.PlayerId] == "human")
-            disagreements.Add($"{record.GameId} turn {action.Turn} ({action.Step}): played {action.Action} {action.Request?.GetRawText()}; bot: {bot.Kind} - {bot.Reason}");
+        if (!agreed && (allSeats || seatKind[action.PlayerId] == "human"))
+            disagreements.Add($"{record.GameId} turn {action.Turn} ({action.Step}): played {action.Action} {action.Request?.GetRawText()}; bot: {bot.Kind} - {bot.Reason} [{string.Join(", ", bot.Blocks.Select(b => $"{b.Item2} blocks {b.Item1}"))}]");
     });
 
     string Seat(RecordedSeat s) => $"{s.ChampionId ?? "Custom Team"}{(s.Bot ? " (bot)" : "")}";

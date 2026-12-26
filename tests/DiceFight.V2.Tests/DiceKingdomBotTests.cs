@@ -484,4 +484,67 @@ public class DiceKingdomBotTests
         Assert.Equal(BotActionKind.ResolvePendingChoice, pick.Kind);
         Assert.Equal([osprey.Id], pick.DieIds);
     }
+
+    // User, 2026-12-26 (game 9d918104, turn 15): their Phoenix - On Field:
+    // damage for each energy in their Reserve, their win condition -
+    // attacked, and the computer's Hyena 6/6 blocked and KO'd it, so it was
+    // fielded again next turn. A Cuttlefish 1/4 blocks it all day and
+    // leaves it on the Field, where it can't be fielded again.
+    private static (GameState State, DieInstance Attacker, DieInstance Hyena, DieInstance Cuttlefish) AttackIntoHyenaAndCuttlefish(string attackerCard, int face, int life = 15)
+    {
+        Player Build(string id, string champion, params string[] cards)
+        {
+            var p = new Player { Id = id, Name = champion, ChampionId = champion };
+            p.TeamCardIds.AddRange(cards);
+            return p;
+        }
+        var state = GameSetup.NewGame(DiceKingdomConfig.Config, DiceKingdomConfig.Catalog,
+            Build("p1", "GoldenEagle", attackerCard),
+            Build("p2", "GreatHornedOwl", DiceKingdomConfig.Hyena.Id, DiceKingdomConfig.Cuttlefish.Id));
+        Priority.Sync(state);
+        DieInstance Put(string owner, string cardId, int f)
+        {
+            var d = state.Dice.First(x => x.OwnerId == owner && x.CardId == cardId && x.Zone != Zone.FieldZone);
+            d.Zone = Zone.FieldZone; d.CurrentFaceIndex = f;
+            return d;
+        }
+        var attacker = Put("p1", attackerCard, face);
+        var hyena = Put("p2", DiceKingdomConfig.Hyena.Id, 2);
+        var cuttlefish = Put("p2", DiceKingdomConfig.Cuttlefish.Id, 2); // L3 1/4
+        // Three Tardigrades at home, as in the game: Hyena gets +1 ATK for each.
+        foreach (var t in state.Dice.Where(d => d.OwnerId == "p1" && d.CardId is null).Take(3)) { t.Zone = Zone.FieldZone; t.CurrentFaceIndex = 3; }
+        state.GetPlayer("p2").Life = life;
+        state.MoveToStep(StepIds.SelectAttackers);
+        CombatEngine.DeclareAttackers(state, new AbilityQueue(), [attacker.Id]);
+        Assert.True(QueryEngine.GetAttack(state, hyena) >= QueryEngine.GetDefense(state, attacker), "setup: Hyena KOs it");
+        return (state, attacker, hyena, cuttlefish);
+    }
+
+    [Fact]
+    public void It_Traps_An_On_Field_Win_Condition_Instead_Of_KOing_It()
+    {
+        var (state, phoenix, hyena, cuttlefish) = AttackIntoHyenaAndCuttlefish(DiceKingdomConfig.Phoenix.Id, 0); // L1 3/4
+        Assert.True(QueryEngine.GetDefense(state, cuttlefish) > 3 && QueryEngine.GetAttack(state, cuttlefish) < 4);
+        var decision = DiceKingdomBot.Decide(state, "p2")!;
+        Assert.Equal([(phoenix.Id, cuttlefish.Id)], decision.Blocks);
+    }
+
+    [Fact]
+    public void It_Still_KOs_An_Attacker_With_Nothing_To_Field_Again()
+    {
+        // Osprey (On Attack, not On Field) at the same size: worth killing.
+        var (state, osprey, hyena, _) = AttackIntoHyenaAndCuttlefish(DiceKingdomConfig.Osprey.Id, 0); // L1 2/3
+        var decision = DiceKingdomBot.Decide(state, "p2")!;
+        Assert.Contains((osprey.Id, hyena.Id), decision.Blocks);
+    }
+
+    [Fact]
+    public void Staying_Alive_Comes_Before_The_Trap()
+    {
+        // Only Hyena left to block, at 3 life against 3 damage: KO or not, block.
+        var (state, phoenix, hyena, cuttlefish) = AttackIntoHyenaAndCuttlefish(DiceKingdomConfig.Phoenix.Id, 0, life: 3);
+        cuttlefish.Zone = Zone.Bag;
+        var decision = DiceKingdomBot.Decide(state, "p2")!;
+        Assert.Contains((phoenix.Id, hyena.Id), decision.Blocks);
+    }
 }

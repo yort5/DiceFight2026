@@ -814,12 +814,20 @@ public static class DiceKingdomBot
         // back, while the other blocker still does its job (user,
         // 2026-11-15: a lone Wolverine was walled by a Fox, and an 8-DEF
         // Rhinoceros stood by - "no reason not to block and reflect").
+        bool FreesATrapped(Lane lane, DieInstance joiner)
+        {
+            var already = blocks.Where(x => x.Item1 == lane.Attackers[0].Id).Sum(x => QueryEngine.GetAttack(state, FindDie(state, x.Item2)));
+            var before = KilledByBlocker(state, lane, already, false);
+            var after = KilledByBlocker(state, lane, already + QueryEngine.GetAttack(state, joiner), false);
+            return after.Except(before).Sum(k => DieValue(state, k) - PrepBonus(k) - 1.2 * OnFieldRecycleCost(state, k)) < 0;
+        }
         foreach (var rhino in available.Where(b => IsRetaliator(state, b)).ToList())
         {
             var rhinoDef = QueryEngine.GetDefense(state, rhino) - rhino.Damage;
             var lane = lanes
                 .Where(l => blocks.Any(x => x.Item1 == l.Attackers[0].Id) && !l.Deadly
-                    && !l.Attackers.Any(a => IsRetaliator(state, a)) && l.Attack > 0 && rhinoDef > l.Attack + pump)
+                    && !l.Attackers.Any(a => IsRetaliator(state, a)) && l.Attack > 0 && rhinoDef > l.Attack + pump
+                    && !FreesATrapped(l, rhino))
                 .OrderByDescending(l => l.Attack)
                 .FirstOrDefault();
             if (lane is null) continue;
@@ -959,6 +967,7 @@ public static class DiceKingdomBot
         if (IsRetaliator(state, b) && !shielded) score += Math.Min(lane.Attack, bDef) * reflectWeight; // shielded, it takes nothing to reflect
         if (lane.Attackers.Any(a => IsRetaliator(state, a))) score -= bAtk * damageWeight * 1.5;
         score += killed.Sum(k => DieValue(state, k) - PrepBonus(k));
+        score += TrapValue(state, lane.Attackers, killed, survives);
         if (!survives) score -= b.IsSidekick && chumpCost is { } cost ? cost : DieValue(state, b) - PrepBonus(b);
         if (survives && killed.Count == 0) score += 0.5; // a free wall
         // Blocking keeps the lane's surviving Tardigrade attackers on the
@@ -1144,7 +1153,8 @@ public static class DiceKingdomBot
         var survivesNow = !deadly && incoming < QueryEngine.GetDefense(state, die) - die.Damage;
         var survivesAfter = !deadly && incoming < QueryEngine.GetAttack(state, die) - die.Damage;
         var flips = die.ControllerId == botId ? !survivesNow && survivesAfter : survivesNow && !survivesAfter;
-        return flips ? DieValue(state, die) : 0;
+        // KO'ing theirs hands its On Field back (OnFieldRecycleCost).
+        return !flips ? 0 : die.ControllerId == botId ? DieValue(state, die) : Math.Max(0, DieValue(state, die) - OnFieldRecycleCost(state, die));
     }
 
     // The dice dealing `die` combat damage this turn: for an attacker, its
@@ -1441,6 +1451,20 @@ public static class DiceKingdomBot
             };
         return cost;
     }
+
+    // Blocking an attacker with an On Field ability, against letting it
+    // through (user, 2026-12-26: the computer blocked their Phoenix - whose
+    // On Field was the win condition - with something that KO'd it, so it
+    // was fielded again next turn; "it should want to block without KOing
+    // it, trapping it in the field"). Three ends, worst first for this
+    // player: KO'd, it's in the Prep Area and back next turn; unblocked, it
+    // goes to the Used Pile and is back once the Bag runs out; blocked and
+    // alive, it returns to the Field and can't be fielded again.
+    // The trap is worth picking the blocker for, not worth losing one over,
+    // so it counts only if the blocker lives. (In 4,800 self-play games
+    // each, a trap worth 0, 0.2 or 0.5 of the recycle cost came out even.)
+    private static double TrapValue(GameState state, IEnumerable<DieInstance> attackers, IReadOnlyCollection<DieInstance> killed, bool blockerSurvives) =>
+        attackers.Sum(a => OnFieldRecycleCost(state, a) * (killed.Contains(a) ? -1 : blockerSurvives ? 0.2 : 0));
 
     // What a die would be worth fielded at level 1 (Mutation's swap-in),
     // read off its card rather than the face it shows in the Used Pile.
