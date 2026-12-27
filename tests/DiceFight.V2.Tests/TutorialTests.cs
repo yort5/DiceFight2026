@@ -30,7 +30,7 @@ public class TutorialTests(Xunit.Abstractions.ITestOutputHelper output)
                 if (Tutorial.Next(state).First is { } seen && told?.Any(t => t.Id == seen.Id) == false)
                 {
                     told.Add(new(seen.Id, seen.Say));
-                    if (state.DiceIn(Them, Zone.DiceFromBag).Count() != 4 || state.DiceIn(Them, Zone.DiceFromPrep).Count() != 1) return "they roll 4 dice and the one back from Prep";
+                    if (seen.Id == "back" && (state.DiceIn(Them, Zone.DiceFromBag).Count() != 4 || state.DiceIn(Them, Zone.DiceFromPrep).Count() != 1)) return "they roll 4 dice and the one back from Prep";
                 }
                 if (DiceKingdomBot.Decide(state, Them) is not { } theirs) return "the computer had no move";
                 try { driver.Apply(Them, theirs); } catch (InvalidOperationException e) { return $"the computer was refused: {e.Message}"; }
@@ -106,8 +106,8 @@ public class TutorialTests(Xunit.Abstractions.ITestOutputHelper output)
         }
         output.WriteLine(string.Join("\n", told.Select(t => $"{t.Id}: {t.Say}")));
         // Every beat, once, in order.
-        Assert.Equal(["draw", "roll", "reroll", "field", "target", "ko", "buy", "to-attack", "attack", "damage", "end", "back", "block", "draw-again", "roll-again", "keep"],
-            told.Select(t => t.Id).Take(16));
+        Assert.Equal(["draw", "roll", "reroll", "field", "target", "ko", "buy", "to-attack", "on-attack", "attack", "clawed", "damage", "end", "back", "their-main", "their-attack", "block", "held", "draw-again", "roll-again", "keep"],
+            told.Select(t => t.Id).Take(21));
         Assert.All(told, t => Assert.True(t.Say.Length <= 170, $"'{t.Id}' says too much for one note: {t.Say}"));
     }
 }

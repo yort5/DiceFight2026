@@ -32,7 +32,8 @@ public sealed record TutorialStep(
     // Something that just happened, explained before going on.
     TutorialAside? First = null);
 
-// Look: what to ring - "pile:opp-prep", or "die:<id>".
+// Look: what to ring - "pile:opp-prep", "die:<id>", "life:opp",
+// "region:field-opp", or "" for nothing.
 public sealed record TutorialAside(string Id, string Say, string Look);
 
 public static class Tutorial
@@ -100,13 +101,13 @@ public static class Tutorial
 
         if (BotDriver.DecisionOwner(state) != You)
             return state.ActivePlayerId == You
-                ? new("they-block", "They choose who blocks.", null)
+                ? new("they-block", "Now they choose who blocks.", null, Clawed(state))
                 : new("their-turn", state.CurrentStepId switch
                 {
                     StepIds.StartOfTurn or StepIds.RollAndReroll => "Their turn. They draw and roll, just like you.",
                     StepIds.Main => "Now they bring out creatures and buy new dice.",
                     _ => "They might attack you.",
-                }, null, BackFromPrep(state));
+                }, null, TheirTurn(state));
 
         if (state.ActivePlayerId != You)
         {
@@ -119,7 +120,7 @@ public static class Tutorial
             case StepIds.StartOfTurn:
                 return first
                     ? new("draw", "Every turn starts the same way: randomly draw 4 dice from your bag.", new(BotActionKind.ClearAndDraw, ""))
-                    : new("draw-again", "Your bag is empty, so your Used pile goes back into it. Draw 4, and look who's in there.", new(BotActionKind.ClearAndDraw, ""));
+                    : new("draw-again", "Your bag is empty, so your Used pile goes back into it. Draw 4, and look who's in there.", new(BotActionKind.ClearAndDraw, ""), Held(state));
             case StepIds.RollAndReroll:
                 return Rolling(state, first);
             case StepIds.Main:
@@ -135,9 +136,33 @@ public static class Tutorial
         }
     }
 
+    // Wolverine's On Attack, as the player sees the life drop.
+    private static TutorialAside? Clawed(GameState state) =>
+        FirstTurn(state) && state.GetPlayer(Them).Life < TheirLife
+            ? new("clawed", $"There's Wolverine's On Attack: 1 damage, so they're down to {state.GetPlayer(Them).Life} life.", "life:opp")
+            : null;
+
+    // The stops on their turn: each waits to be read, so the player sets the pace.
+    private static TutorialAside? TheirTurn(GameState state) => state.CurrentStepId switch
+    {
+        StepIds.RollAndReroll => BackFromPrep(state),
+        StepIds.Main => new("their-main", "Now they spend their energy, just like you did: bringing out creatures and buying dice.", ""),
+        StepIds.SelectAttackers => new("their-attack", $"They have {state.DiceIn(Them, Zone.FieldZone).Count()} creatures in play. Next, they choose who attacks you.", "region:field-opp"),
+        _ => null,
+    };
+
+    // After their attack: what the block did.
+    private static TutorialAside? Held(GameState state)
+    {
+        var badger = state.DiceIn(You, Zone.FieldZone).FirstOrDefault(d => d.CardId == DiceKingdomConfig.HoneyBadger.Id);
+        var osprey = state.DiceIn(Them, Zone.FieldZone).FirstOrDefault(d => d.CardId == DiceKingdomConfig.Osprey.Id);
+        return badger is null || osprey is null ? null
+            : new("held", $"Your block held. Honey Badger took {QueryEngine.GetAttack(state, osprey)} damage, but it has {QueryEngine.GetDefense(state, badger)} defense. Damage heals when the turn ends.", $"die:{badger.Id}");
+    }
+
     // Their draw, with the die the badger knocked out in it.
     private static TutorialAside? BackFromPrep(GameState state) =>
-        state.ActivePlayerId == Them && state.DiceIn(Them, Zone.DiceFromPrep).FirstOrDefault() is { } back
+        state.DiceIn(Them, Zone.DiceFromPrep).FirstOrDefault() is { } back
             ? new("back", "They drew 4 dice too, but they roll 5. This one is the Tardigrade you knocked out, back from their Prep area.", $"die:{back.Id}")
             : null;
 
@@ -204,7 +229,10 @@ public static class Tutorial
         return new(first ? "attack" : "attack-again", first
                 ? "Attack with Wolverine and your Tardigrade, each in its own lane. Leave Honey Badger home to defend."
                 : "Send everyone in, a lane each. If this wins it, nobody has to stay home to defend.",
-            new(BotActionKind.DeclareAttackers, "") { AttackerLanes = attackers.Select((d, i) => (d.Id, i)).ToDictionary(x => x.Id, x => x.i) });
+            new(BotActionKind.DeclareAttackers, "") { AttackerLanes = attackers.Select((d, i) => (d.Id, i)).ToDictionary(x => x.Id, x => x.i) },
+            first && field.FirstOrDefault(d => d.CardId == DiceKingdomConfig.Wolverine.Id) is { } wolverine
+                ? new("on-attack", "This is your Wolverine. It has On Attack: as soon as it attacks, it does 1 damage to your opponent, even if it gets blocked.", $"die:{wolverine.Id}")
+                : null);
     }
 
     private static TutorialStep Block(GameState state)
@@ -239,11 +267,11 @@ public static class Tutorial
         var over = blocked.Where(a => a.CardId == DiceKingdomConfig.GrizzlyBear.Id).Sum(a => Math.Max(0,
             QueryEngine.GetAttack(state, a) - blocks!.BlockersOf(a.Id).Sum(b => state.Dice.First(d => d.Id == b) is var d ? Math.Max(0, QueryEngine.GetDefense(state, d) - d.Damage) : 0)));
         if (clear + over >= life)
-            return "They blocked your bear, but it has Overcrush: damage left over after beating a blocker hits them anyway. Finish it!";
+            return "They blocked your bear, but it has Overcrush: any damage its blocker can't soak up will hit them anyway. Finish it!";
         var parts = new List<string>();
-        if (FirstTurn(state) && state.GetPlayer(Them).Life < TheirLife) parts.Add("On Attack: Wolverine already clawed them for 1.");
-        if (through.Count > 0) parts.Add($"Nobody blocked your {string.Join(" or ", through.Select(a => NameOf(state, a)))}, so its attack hits them.");
-        if (blocked.Count > 0) parts.Add($"Your {string.Join(" and ", blocked.Select(a => NameOf(state, a)))} is stuck fighting a blocker.");
+        if (through.Count > 0) parts.Add($"Nobody blocked your {string.Join(" or ", through.Select(a => NameOf(state, a)))}, so it will hit them for {clear}.");
+        foreach (var a in blocked)
+            parts.Add($"{NameOf(state, state.Dice.First(d => d.Id == blocks!.BlockersOf(a.Id)[0]))} is blocking your {NameOf(state, a)}, so those two will fight.");
         return string.Join(" ", parts);
     }
 

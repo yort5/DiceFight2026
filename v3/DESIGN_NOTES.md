@@ -6611,3 +6611,13 @@ right away... a lot like the daily puzzle."
     roll. The opponent waits while that's up. Your own Tardigrade back from
     Prep is pointed out too.
   - The opponent's turn said "Reroll" before they had rolled. Fixed.
+- **The tutorial goes at the reader's pace** (user, same day: "moves a little
+  fast for someone trying to follow what's going on"): the note waits 1.1 s
+  after each change, 2.2 s after a roll, KO or damage. More "Got it" stops:
+  what Wolverine's On Attack does before it attacks (its damage popped up
+  unexplained), the damage when it lands, three on their turn, and what your
+  block did. About 40 s longer for the script that plays it.
+- What's about to happen is said in the future ("it will hit them for 2").
+- The page's own scroll could leave the attackers under the note on a real
+  phone; the guide checks again after scrolling.
+- Open: a more animal word for the Prep Area.

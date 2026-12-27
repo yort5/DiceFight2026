@@ -127,8 +127,23 @@ function ringPath(b: Box, pad: number): string {
 const ALWAYS = ".dkt-note, .dkt-intro, .screen-menu, .rules-keyword, .keyword-preview, .dk-gameover-backdrop";
 const NOTE_ROOM = 150;
 
-/** Let the knock-out's stamp land before explaining it. */
-const ASIDE_WAIT_MS = 1500;
+// How long the board is left alone after something happens before the note
+// speaks up (user, 2026-12-27: "moves a little fast for someone trying to
+// follow what's going on"). Longer after a knock-out, damage or a roll.
+const SETTLE_MS = 1100;
+const LONG_SETTLE_MS = 2200;
+const LONG_SETTLE = new Set(["ko", "clawed", "damage", "damage-again", "end", "held", "reroll", "keep", "field"]);
+
+function lookedAt(look: string): HTMLElement | null {
+  const [kind, id] = [look.slice(0, look.indexOf(":")), look.slice(look.indexOf(":") + 1)];
+  switch (kind) {
+    case "die": return q(`.dkm-tile[data-fly-id="die:${id}"]`);
+    case "pile": return q(`[data-pile="${id}"]`);
+    case "life": return q(`[data-life-side="${id}"]`);
+    case "region": return q(`[data-region="${id}"]`);
+    default: return null;
+  }
+}
 
 export function TutorialCoach({ game, busy, holdRef }: {
   game: GameState;
@@ -151,9 +166,19 @@ export function TutorialCoach({ game, busy, holdRef }: {
   // An explanation to read before the step itself.
   const [read, setRead] = useState<string[]>([]);
   const aside = step?.first && !read.includes(step.first.id) ? step.first : null;
-  const [asideReady, setAsideReady] = useState<string | null>(null);
-  const asideSince = useRef<{ id: string; at: number } | null>(null);
-  if (aside && asideSince.current?.id !== aside.id) asideSince.current = { id: aside.id, at: Date.now() };
+  // What's being said now, and when it may be. Going from an explanation to
+  // its own step, and the opponent's moves (nothing to do), don't wait.
+  const now = aside ? aside.id : (step?.id ?? "");
+  const [ready, setReady] = useState<string | null>(null);
+  const since = useRef<{ id: string; at: number; wait: number } | null>(null);
+  if (since.current?.id !== now || busy) {
+    const same = since.current?.id === now;
+    const wait = same ? since.current!.wait
+      : now === "draw" || (!aside && (!step?.action || read.includes(step.first?.id ?? ""))) ? 0
+      : LONG_SETTLE.has(now) ? LONG_SETTLE_MS : SETTLE_MS;
+    // The clock starts once the page is done moving things (busy).
+    if (!same || ready !== now) since.current = { id: now, at: Date.now(), wait };
+  }
   useLayoutEffect(() => {
     holdRef.current = !!aside && live;
     return () => {
@@ -166,15 +191,16 @@ export function TutorialCoach({ game, busy, holdRef }: {
   useEffect(() => {
     if (!live || !step) return;
     let scrolledFor: HTMLElement | null = null;
+    let scrolledAt = 0;
+    let scrolls = 0;
     const look = () => {
-      if (aside && Date.now() - (asideSince.current?.at ?? 0) < ASIDE_WAIT_MS) {
+      if (ready !== now && since.current && Date.now() - since.current.at < since.current.wait) {
         el.current = null;
         setAim(null);
         return;
       }
-      if (aside) setAsideReady(aside.id);
-      const [kind, id] = aside ? [aside.look.slice(0, aside.look.indexOf(":")), aside.look.slice(aside.look.indexOf(":") + 1)] : [];
-      const shown = aside ? q(kind === "pile" ? `[data-pile="${id}"]` : `.dkm-tile[data-fly-id="die:${id}"]`) : null;
+      setReady(now);
+      const shown = aside ? lookedAt(aside.look) : null;
       const next = aside ? (shown ? { el: shown, tap: aside.id } : null) : busy ? null : aimAt(step, game);
       // Just tapped: put the pencil away while it happens.
       if (next && tapped.current?.key === `${step.id}|${next.tap}` && tapped.current.el === next.el && Date.now() - tapped.current.at < (step.action === "Roll" || step.action === "Reroll" ? 6000 : 2500)) {
@@ -196,8 +222,12 @@ export function TutorialCoach({ game, busy, holdRef }: {
       if (scrolledFor !== next.el && next.el.closest(".dkm-bottom-bar")) {
         const subject = subjectOf(step)?.getBoundingClientRect();
         const h = noteRef.current?.offsetHeight ?? 0;
-        if (h > 0) scrolledFor = next.el;
-        if (h > 0 && subject) {
+        if (h > 0 && Date.now() - scrolledAt > 900) {
+          // Look again after a scroll: the page follows the action on its
+          // own too, and one can undo the other. Then leave it be.
+          scrolledAt = Date.now();
+          if (++scrolls > 3) scrolledFor = next.el;
+          if (!subject) return;
           const top = q(".dkm-header")?.getBoundingClientRect().bottom ?? 0;
           const bar = q(".dkm-bottom-bar")?.getBoundingClientRect().top ?? r.top;
           const off = Math.min(subject.bottom - (Math.min(r.top - 30, bar - 8) - h - 10), subject.top - top - 24);
@@ -221,7 +251,7 @@ export function TutorialCoach({ game, busy, holdRef }: {
       window.clearInterval(timer);
       window.removeEventListener("scroll", look);
     };
-  }, [live, step, game, busy, aside]);
+  }, [live, step, game, busy, aside, now, ready]);
 
   // Only the ringed thing can be tapped.
   useEffect(() => {
@@ -268,7 +298,7 @@ export function TutorialCoach({ game, busy, holdRef }: {
     const hidden = (at: number) => Math.max(0, Math.min(at + h, aim.box.top + aim.box.height) - Math.max(at, aim.box.top));
     const low = Math.max(top, bottom - h);
     setNoteTop(above >= top ? above : below + h <= bottom ? below : hidden(top) <= hidden(low) ? top : low);
-  }, [aim, step?.say, aside, live]);
+  }, [aim, step?.say, aside, live, ready]);
 
   if (!step || game.gameOver) return null;
   if (!begun) {
@@ -309,7 +339,7 @@ export function TutorialCoach({ game, busy, holdRef }: {
           })()}
         </svg>
       )}
-      <div ref={noteRef} className="dkt-note" style={noteTop === null || (quiet && !aim) || (aside && asideReady !== aside.id) ? { visibility: "hidden" } : { top: noteTop }}>
+      <div ref={noteRef} className="dkt-note" style={noteTop === null || (quiet && !aim) || ready !== now ? { visibility: "hidden" } : { top: noteTop }}>
         <div key={nudge} className={nudge ? "dkt-nudge" : undefined}>
           <p>{(aside ?? step).say}</p>
           {aside
