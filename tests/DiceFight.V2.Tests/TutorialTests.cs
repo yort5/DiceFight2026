@@ -44,7 +44,9 @@ public class TutorialTests(Xunit.Abstractions.ITestOutputHelper output)
             {
                 case "reroll":
                     if (Mine(DiceKingdomConfig.HoneyBadger.Id).CurrentFaceIndex != PuzzleBoard.L3) return "Honey Badger rolls its level 3";
-                    if (Energy() != 4) return "4 energy before the reroll";
+                    // The dud is a plain one-energy face, not one with stats on it too.
+                    if (state.GetCurrentFace(state.Dice.First(d => d.Id == step.Do.DieIds[0]))?.Character is not null) return "the dud is only energy";
+                    if (Energy() != 5) return "5 energy before the reroll";
                     break;
                 case "keep" when Tutorial.FirstTurn(state): return "turn one: a Tardigrade to reroll";
                 case "field" when Energy() != 6: return "6 energy after the reroll";

@@ -169,6 +169,7 @@ export function HowToPlayPage() {
       </Section>
 
       <Section id="turn" title="A turn">
+        <p>A turn has five phases.</p>
         <TurnStrip />
         <ol className="dk-howto-steps">
           <li>

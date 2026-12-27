@@ -471,7 +471,7 @@ public static class TurnEngine
     public static void UseGlobal(GameState state, AbilityQueue queue, string cardId, string playerId, int abilityIndex, IReadOnlyList<string> energyDieIdsToSpend)
     {
         if (state.CurrentStep is not (TurnStep.Main or TurnStep.Attack))
-            throw new InvalidOperationException("Global abilities are usable during the Main Step or the Attack Step's action window.");
+            throw new InvalidOperationException("Global abilities are usable during the Main phase or the Attack phase's action window.");
 
         // Catalog membership is the "is this card in this game" test,
         // matching v1, which checks the same thing and no more. The
@@ -547,7 +547,7 @@ public static class TurnEngine
     public static void UseAction(GameState state, AbilityQueue queue, string dieId)
     {
         if (state.CurrentStep is not (TurnStep.Main or TurnStep.Attack))
-            throw new InvalidOperationException("Action dice are usable during the Main Step or the Attack Step's action window.");
+            throw new InvalidOperationException("Action dice are usable during the Main phase or the Attack phase's action window.");
 
         var die = FindDie(state, dieId);
         if (die.ControllerId != state.ActivePlayerId || die.Zone != Zone.ReservePool)

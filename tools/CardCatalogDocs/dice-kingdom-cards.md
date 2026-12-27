@@ -1,6 +1,6 @@
 # Dice Kingdom — Card Reference
 
-_Generated 2026-11-22 from `src/DiceFight.V2/Data/DiceKingdomConfig.cs` by `tools/CardCatalogDocs` — every field is read straight from the live CardDef/ChampionDef records. Re-run the tool after any card change; don't hand-edit this file._
+_Generated 2026-12-27 from `src/DiceFight.V2/Data/DiceKingdomConfig.cs` by `tools/CardCatalogDocs` — every field is read straight from the live CardDef/ChampionDef records. Re-run the tool after any card change; don't hand-edit this file._
 
 Dice Masters source: the printing a card was imported from, or the card an original animal was first adapted from; Original means it was designed for Dice Kingdom (or reworked past recognition).
 
@@ -223,7 +223,7 @@ _Only the boss battles' teams play these - they aren't in packs or the Team Buil
 | Wolf | Anger Issues | 4 | 3 | Action ×3<br>2 Claw ×2<br>1 Claw | Target creature gets +3A and Overcrush this turn. Global: Pay 1 Claw. Target creature gets +1A this turn. | Anger Issues (Basic Action, IG001) |
 | Armadillo | Archnemesis | 4 | 3 | Action ×3<br>2 Shell ×2<br>1 Shell | Target character die you control and target opposing character die deal damage to each other equal to their A. Global: Pay 1 Shell. Target character die has D equal to its A this turn. | Archnemesis (Basic Action, DPS001) |
 | Golden Eagle | Resurrection | 4 | 3 | Action ×3<br>2 Wing ×2<br>1 Wing | Choose a die in your Used Pile. Roll it into your Reserve Pool. Global: Pay 1 Wing, once per turn. Draw a die from your bag into your Prep Area. | Resurrection (Basic Action, BFF137) |
-| Great Horned Owl | Mutation | 3 | 3 | Action ×3<br>2 Eye ×2<br>1 Eye | Swap one of your fielded creatures with a non-Tardigrade creature die in your Used Pile. It comes in at level 1 (no On Field). Global: Pay 1 Eye. Spin one of your creatures down a level to spin another creature up a level. | Mutation (Basic Action, DPS009) |
+| Great Horned Owl | Mutation | 3 | 3 | Action ×3<br>2 Eye ×2<br>1 Eye | Swap a fielded creature with a non-Tardigrade creature die in its owner's Used Pile. It comes in at level 1 (no On Field). Global: Pay 1 Eye. Spin one of your creatures down a level to spin another creature up a level. | Mutation (Basic Action, DPS009) |
 
 Either player may buy either Basic Action; each die's energy faces show its Champion's type.
 

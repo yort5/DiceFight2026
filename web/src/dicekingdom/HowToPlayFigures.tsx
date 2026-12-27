@@ -105,7 +105,7 @@ const PHASES: [PhaseKey, string][] = [
 
 export function TurnStrip() {
   return (
-    <ol className="dk-howto-turnstrip" aria-label="The steps of a turn">
+    <ol className="dk-howto-turnstrip" aria-label="The phases of a turn">
       {PHASES.map(([key, label], i) => (
         <li key={key}>
           {i > 0 && <span className="dk-howto-turnstrip-arrow" aria-hidden="true">→</span>}

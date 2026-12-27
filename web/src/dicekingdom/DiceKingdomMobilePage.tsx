@@ -340,7 +340,7 @@ function chainFor(
       // "Roll" vs "Reroll & place in Reserve" is genuinely all the
       // granularity there is to derive (see TurnEngine.Roll/FinishRoll -
       // there's no separate "committed to Reserve" step to point at).
-      return { steps: [{ label: "Roll" }, { label: "Reroll & place in Reserve" }], index: hasRolledThisStep ? 1 : 0 };
+      return { steps: [{ label: "Roll" }, { label: "Reroll" }], index: hasRolledThisStep ? 1 : 0 };
     case "main":
       return { steps: [{ label: "Buy & field" }], index: 0 };
     case "attack": {
@@ -623,16 +623,15 @@ function EnergyChips({ dice, size = 16, generic = 0 }: { dice: Die[]; size?: num
 
 // ---- Header: phase rail + step line ----
 
-function PhaseRail({ current, onTap }: { current: PhaseKey; onTap: (p: PhaseKey) => void }) {
+function PhaseRail({ current }: { current: PhaseKey }) {
   const currentIndex = PHASES.findIndex((p) => p.key === current);
   return (
-    <div className="dkm-phase-rail">
+    <div className="dkm-phase-rail" role="list" aria-label="Phases of the turn">
       {PHASES.map((p, i) => {
         const state = i === currentIndex ? "active" : i < currentIndex ? "done" : "upcoming";
         return (
-          <button key={p.key} type="button" className={`dkm-phase-pill ${state}`}
-            aria-label={p.label} aria-current={state === "active" ? "step" : undefined}
-            onClick={() => onTap(p.key)}>
+          <span key={p.key} role="listitem" className={`dkm-phase-pill ${state}`}
+            aria-label={p.label} aria-current={state === "active" ? "step" : undefined}>
             {p.word}
             {state === "active" && (
               <svg className="dkm-phase-ring" viewBox="0 0 88 40" preserveAspectRatio="none" aria-hidden="true">
@@ -640,7 +639,7 @@ function PhaseRail({ current, onTap }: { current: PhaseKey; onTap: (p: PhaseKey)
                   fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
               </svg>
             )}
-          </button>
+          </span>
         );
       })}
     </div>
@@ -663,7 +662,7 @@ function StepLine({
 }) {
   // The title is the line that matters, so it shrinks to fit beside the
   // flag and the chip rather than ellipsizing ("ASSIGN BL..." at 402px in
-  // the first glow-up pass, 2026-11-13); only below 15px does it cut off.
+  // the first glow-up pass, 2026-11-13); only below 13px does it cut off.
   const titleRef = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const el = titleRef.current;
@@ -671,7 +670,7 @@ function StepLine({
     const fit = () => {
       let size = 26;
       el.style.fontSize = `${size}px`;
-      while (size > 15 && el.scrollWidth > el.clientWidth) el.style.fontSize = `${--size}px`;
+      while (size > 13 && el.scrollWidth > el.clientWidth) el.style.fontSize = `${--size}px`;
     };
     fit();
     // The flag changing width resizes the title; the web font arriving changes its text width.
@@ -685,7 +684,7 @@ function StepLine({
       <span ref={titleRef} className="dkm-step-title">{title}</span>
       {flag}
       <span className="dkm-step-chip">
-        {index + 1}/{total}
+        {total > 1 && <>{index + 1}/{total}</>}
         <ChevronDownIcon size={10} />
       </span>
     </button>
@@ -710,7 +709,7 @@ function StepPopout({
     <div className="dkm-overlay-backdrop" onClick={onClose}>
       <div className="dkm-popout" onClick={(e) => e.stopPropagation()}>
         <div className="dkm-popout-head">
-          <span className="dkm-popout-title">{phaseLabel} · Steps</span>
+          <span className="dkm-popout-title">{phaseLabel} phase</span>
           <button type="button" className="dkm-text-btn" onClick={onClose}>
             Close
           </button>
@@ -722,7 +721,7 @@ function StepPopout({
             {s.conditional && <span className="dkm-dashed-badge">if declared</span>}
           </div>
         ))}
-        <p className="dkm-popout-note">This chain is derived from board state each render - it can grow or shrink turn to turn.</p>
+        <p className="dkm-popout-note">Some steps only happen when an attacker has that keyword.</p>
         <button type="button" className="dkm-text-btn" onClick={onOpenLegend}>
           Die frames: what the borders and tabs mean
         </button>
@@ -3198,6 +3197,11 @@ export function DiceKingdomMobilePage() {
   // forced attacker is outstanding, same as desktop - no client-side
   // gating needed beyond the step check already gating the primary.
   let secondaryLabel: string | undefined;
+  // Red does something; a button that moves on (to the next phase, or hands
+  // over to the other player) is a plain outline with an arrow, so it
+  // doesn't ask to be pressed (user, 2026-12-27: "seems like I should click
+  // it, so I end up doing that when I shouldn't").
+  let primaryMovesOn = false;
   let secondaryRun: (() => void) | null = null;
 
   if (game.gameOver) {
@@ -3228,6 +3232,7 @@ export function DiceKingdomMobilePage() {
   } else if (havePriority && !isYourTurn) {
     // They passed priority to you: one Global (from the rail), or pass.
     primaryLabel = "Pass";
+    primaryMovesOn = true;
     primaryNote = `${oppPlayer.name} passed - use one Global, or pass`;
     primaryRun = () => run(() => api.pass(game.gameId));
   } else if (isYourTurn && game.priorityPlayerId && !havePriority) {
@@ -3258,7 +3263,9 @@ export function DiceKingdomMobilePage() {
       primaryLabel = `Reroll (${rerollPicked.length})`;
       primaryRun = () => runWithReveal(() => api.reroll(game.gameId, rerollPicked), rerollPicked);
     } else {
-      primaryLabel = "To Reserve";
+      primaryLabel = "Keep these dice";
+      primaryNote = "on to the Main phase";
+      primaryMovesOn = true;
       primaryRun = () => run(() => api.finishRoll(game.gameId));
     }
   } else if (step === "main") {
@@ -3289,13 +3296,15 @@ export function DiceKingdomMobilePage() {
     primaryLabel = armedSkip ? "Skip Attack anyway?" : armed ? "Done anyway?" : game.passGivesPriority ? "Pass Priority" : "Done buying & fielding";
     primaryNote = armed
       ? `${fieldable.length} creature${fieldable.length === 1 ? "" : "s"} still fieldable`
-      : game.passGivesPriority ? `${oppPlayer.name} may use a Global, then the Attack Step` : "enter the Attack Step";
+      : game.passGivesPriority ? `${oppPlayer.name} may use a Global, then the Attack phase` : "on to the Attack phase";
+    primaryMovesOn = true;
     primaryRun = armedSkip ? skipAttack : leave(false, enterAttack);
     secondaryLabel = armedSkip ? "Attack anyway" : armed ? "Skip Attack anyway" : "Skip Attack";
     secondaryRun = armedSkip ? enterAttack : leave(true, skipAttack);
   } else if (step === "select-attackers") {
     const n = Object.keys(pendingAttackers).length;
-    primaryLabel = `Declare Attackers (${n})`;
+    primaryLabel = n === 0 ? "Don't attack" : `Attack with ${n}`;
+    primaryMovesOn = true;
     // Pulling an attacker back can leave a stack without a lane as full.
     if (!lanesAllowed(pendingAttackers)) {
       primaryDisabled = true;
@@ -3309,7 +3318,9 @@ export function DiceKingdomMobilePage() {
       primaryNote = `${oppPlayer.name} is assigning blockers`;
       primaryDisabled = true;
     } else {
-      primaryLabel = "Blockers set";
+      const blocking = Object.values(blockAssignments).flat().length;
+      primaryLabel = blocking === 0 ? "Don't block" : `Block with ${blocking}`;
+      primaryMovesOn = true;
       primaryRun = () => run(() => api.declareBlockers(game.gameId, blockAssignmentsToApi(blockAssignments)));
       // A forced blocker (Hermit Crab) has to be assigned first - say which,
       // instead of letting the server reject the whole declaration.
@@ -3329,6 +3340,7 @@ export function DiceKingdomMobilePage() {
     // power, Priority.cs) and you may get another turn to act; "Resolve
     // Damage" when it ends the window here and now.
     primaryLabel = game.passGivesPriority ? "Pass Priority" : "Resolve Damage";
+    primaryMovesOn = true;
     primaryNote = game.passGivesPriority
       ? `${oppPlayer.name} may respond, then damage resolves`
       : `${oppPlayer.name} can't respond`;
@@ -3336,6 +3348,7 @@ export function DiceKingdomMobilePage() {
   } else {
     // return-to-field
     primaryLabel = "Pass Turn";
+    primaryMovesOn = true;
     primaryRun = () => run(() => api.cleanUp(game.gameId));
   }
 
@@ -3491,12 +3504,10 @@ export function DiceKingdomMobilePage() {
       />
       <div className="dkm-header">
         <div className="dkm-header-controls">
-          <PhaseRail current={phase} onTap={() => {}} />
-          <span className="dkm-navigation-divider" aria-hidden="true" />
+          <StepLine title={chainSteps[chainIndex]?.label ?? phaseLabel} index={chainIndex} total={chainSteps.length} onToggle={() => setStepsOpen((v) => !v)}
+            flag={<span className={`dkm-turn-flag${isYourTurn ? " mine" : ""}`}>{isYourTurn ? "Your turn" : "Their turn"}</span>} />
           <ScreenMenu screen="game" startRoute="/dice-kingdom/mobile" onStartGame={() => setGame(null)} />
         </div>
-        <StepLine title={chainSteps[chainIndex]?.label ?? phaseLabel} index={chainIndex} total={chainSteps.length} onToggle={() => setStepsOpen((v) => !v)}
-          flag={<span className={`dkm-turn-flag${isYourTurn ? " mine" : ""}`}>{isYourTurn ? "Your turn" : "Their turn"}</span>} />
       </div>
 
       <div className="dkm-scroll">
@@ -3883,15 +3894,23 @@ export function DiceKingdomMobilePage() {
             </button>
           </div>
         )}
+        {/* The turn: its phases, and the button that moves through them
+            (user, 2026-12-27; the phases were in the header). */}
+        <PhaseRail current={phase} />
         <div className="dkm-primary-row">
           {secondaryLabel && (
             <button type="button" className="dkm-secondary-btn" disabled={primaryDisabled} onClick={() => secondaryRun?.()}>
               {secondaryLabel}
             </button>
           )}
-          <button type="button" className="dkm-primary-btn" disabled={primaryDisabled} onClick={() => primaryRun?.()}>
+          <button type="button" className={`dkm-primary-btn${primaryMovesOn ? " is-next" : ""}`} disabled={primaryDisabled} onClick={() => primaryRun?.()}>
             <span>{primaryLabel}</span>
             {primaryNote && <small>{primaryNote}</small>}
+            {primaryMovesOn && (
+              <svg className="dkm-next-arrow" viewBox="0 0 28 18" width="28" height="18" aria-hidden="true">
+                <path d="M1.5 9.6Q12 8 25 9M17.5 2.2Q21 7 25.6 9Q21 11 18 15.8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
           </button>
         </div>
       </div>

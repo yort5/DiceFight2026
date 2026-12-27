@@ -34,7 +34,7 @@ public static class Tutorial
 {
     // Goes where a puzzle's id does (V2GameSession.PuzzleId, GameRecord).
     public const string Id = "tutorial";
-    public const int Seed = 2629;
+    public const int Seed = 59922;
     private const int TheirLife = 9;
 
     private const string You = PuzzleBoard.You, Them = PuzzleBoard.Them;
@@ -138,9 +138,9 @@ public static class Tutorial
             return first
                 ? new("roll", "Three are Tardigrades, everyone's starting dice. The other is a Honey Badger you bought earlier. Roll them!", new(BotActionKind.Roll, ""))
                 : new("roll-again", "There it is: the Grizzly Bear you bought last turn. Roll!", new(BotActionKind.Roll, ""));
-        var dud = first ? state.DiceIn(You, Zone.ReservePool).FirstOrDefault(d => d.CardId is null && state.GetCurrentFace(d)?.Character is not null) : null;
+        var dud = first ? state.DiceIn(You, Zone.ReservePool).FirstOrDefault(d => d.CardId is null && BotEnergy.Pips(state, d) == 1) : null;
         return dud is not null
-            ? new("reroll", "Claw marks are energy, and energy pays for everything. One Tardigrade came up as a creature. You can reroll any dice once, so try it again for more energy.",
+            ? new("reroll", "Claw marks are energy, and energy pays for everything. One Tardigrade only rolled 1. You can reroll any dice once, so try that one again for 2.",
                 new(BotActionKind.Reroll, "") { DieIds = [dud.Id] })
             : new("keep", "The bear came up as a creature, and there's energy to pay for it. Keep them all.", new(BotActionKind.FinishRoll, ""));
     }
@@ -168,7 +168,8 @@ public static class Tutorial
                     ? "Bring out the bear! This is why you buy dice: each turn's draw gets better."
                     : $"You can afford {NameOf(state, die)} too. Bring it out.", move);
         foreach (var die in reserve.Where(d => d.CardId is null && state.GetCurrentFace(d)?.Character is not null))
-            return new($"field-{die.Id}", "Tardigrades are free to field. More attackers can't hurt.",
+            return new($"field-{die.Id}", state.DiceIn(You, Zone.FieldZone).Any(d => d.CardId is null)
+                    ? "This one's free too." : "Tardigrades are free to field. More attackers can't hurt.",
                 new(BotActionKind.Field, "") { DieId = die.Id, EnergyDieIds = [] });
         return new("to-attack-again", $"They have {state.GetPlayer(Them).Life} life left. Go for it.", Pass);
     }

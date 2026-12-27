@@ -6576,3 +6576,24 @@ right away... a lot like the daily puzzle."
   320, 375 and 390 wide, both themes), tutorial-edges.js.
 - Not taught yet: Globals, Champion powers, Basic Actions, stacking lanes,
   energy types. Next: watch someone new play it without helping.
+- **After the first look** (user, 2026-12-27):
+  - Players never see the name of the game this one grew out of ("just to be
+    safe"): gone from the home, the rules pop-up, the alpha page, and the
+    public card reference (its source column and original keyword wording
+    are stripped by `ForSite` in tools/CardCatalogDocs, which refuses to
+    write the page if a mention is left; the repo's copy keeps them).
+  - The tutorial's reroll is a plain one-energy face, "so as not to confuse
+    with the one die face that has stats and energy". Seed 59922.
+  - **The turn lives in the bottom bar** ("the big red button seems like I
+    should click it, so I end up doing that when I shouldn't"): the five
+    phases moved down from the header, over the button that moves through
+    them. Red now only means "do this" (Draw four, Roll, Reroll, Confirm
+    target). A button that ends something - Keep these dice (was To
+    Reserve), Done buying & fielding, Attack with 2 / Don't attack, Block
+    with 1 / Don't block, Resolve Damage, Pass - is an outline with an
+    arrow, at the right, the same height so the bar never moves. Skip Attack
+    is an underlined word. The header is one line, so the board gained
+    about 25px on an SE.
+  - "Phase" for Draw / Roll / Main / Attack / End in everything a player
+    reads; "step" is left for the parts inside one (attackers, blockers,
+    actions). Checks: turnbar-check.js (320 and 375).

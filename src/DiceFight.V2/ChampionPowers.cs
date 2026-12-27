@@ -106,7 +106,7 @@ public static class ChampionPowers
         ChampionPassiveKind.DefenseBuff => $"+{c.Amount} DEF to all your dice",
         ChampionPassiveKind.FieldingCostDiscount => $"Your dice cost {c.Amount} less to field (min 0)",
         ChampionPassiveKind.PurchaseCostDiscount => $"Your Character purchases cost {c.Amount} less (min 1)",
-        ChampionPassiveKind.Foresight => "Foresight: once per turn, in your Main Step, reroll one die in your Reserve Pool",
+        ChampionPassiveKind.Foresight => "Foresight: once per turn, in your Main phase, reroll one die in your Reserve Pool",
         ChampionPassiveKind.PumpOneAttack => $"Once per your turn: one of your creatures gets +{c.Amount} ATK this turn",
         ChampionPassiveKind.ShieldOneFromCombat => "Once per turn, after blocks: prevent all combat damage to one of your creatures in combat",
         ChampionPassiveKind.FieldOneFree => "Once per your turn: field one creature without paying its fielding cost",

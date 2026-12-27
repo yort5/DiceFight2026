@@ -58,11 +58,15 @@
 /* "Skip attack": the quiet choice, so it stays flat on purpose. */
 .dicekingdom.dk-mobile .dkm-secondary-btn {
   height: 56px;
-  border-radius: 3px;
-  border: 1.5px solid var(--dkm-ink);
+  margin-right: auto;
+  padding: 0 8px 0 0;
+  border: 0;
   background: transparent;
-  font: 400 15px/1.1 var(--body);
+  font: 400 15px/1.15 var(--body);
   color: var(--dkm-ink);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 4px;
   transition: transform 0.09s ease, background-color 0.09s ease;
   -webkit-tap-highlight-color: transparent;
 }
@@ -71,9 +75,13 @@
   background: color-mix(in srgb, var(--dkm-ink) 7%, transparent);
 }
 /* The Pangolin name-a-card rows reuse the secondary button; keep them
-   their own height. */
+   their own height and box. */
 .dicekingdom.dk-mobile .dkm-secondary-btn.dkm-name-card {
   height: auto;
+  margin-right: 0;
+  padding: 0 16px;
+  border: 1.5px solid var(--dkm-ink);
+  text-decoration: none;
   min-height: 44px;
   border-radius: 3px;
 }
@@ -82,6 +90,58 @@
   border-top: 0;
   background: var(--paper);
   box-shadow: 0 -2px 8px rgba(20, 8, 0, 0.5);
+}
+
+/* The turn, along the bottom (2026-12-27): its phases over the button that
+   moves through them, ruled off from whatever is picked above. */
+.dicekingdom.dk-mobile .dkm-bottom-bar {
+  gap: 6px;
+  padding-top: 4px;
+}
+.dicekingdom.dk-mobile .dkm-bottom-bar .dkm-inspect {
+  margin-bottom: 4px;
+}
+.dicekingdom.dk-mobile .dkm-bottom-bar .dkm-inspect + .dkm-phase-rail {
+  border-top: 1px solid color-mix(in srgb, var(--dkm-ink) 45%, transparent);
+}
+.dicekingdom.dk-mobile .dkm-primary-row {
+  align-items: center;
+  justify-content: flex-end;
+}
+/* Done here, on to what's next: an outline with an arrow, at the right.
+   As tall as the red one, so the bar doesn't move between them. */
+.dicekingdom.dk-mobile .dkm-primary-btn.is-next:not(:disabled) {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 62%;
+  align-items: flex-start;
+  padding: 0 54px 0 16px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--dkm-ink);
+  text-align: left;
+}
+.dicekingdom.dk-mobile .dkm-primary-btn.is-next:not(:disabled) span {
+  font-size: 21px;
+  color: var(--dkm-ink);
+}
+.dicekingdom.dk-mobile .dkm-primary-btn.is-next:not(:disabled) small {
+  margin-top: 3px;
+  color: var(--dkm-ink-2);
+}
+.dicekingdom.dk-mobile .dkm-primary-btn.is-next:active:not(:disabled) {
+  transform: none;
+  background: color-mix(in srgb, var(--dkm-ink) 9%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--dkm-ink);
+}
+.dicekingdom.dk-mobile .dkm-next-arrow {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--dkm-ink);
+}
+.dicekingdom.dk-mobile .dkm-primary-btn:disabled .dkm-next-arrow {
+  display: none;
 }
 
 /* Buy / Field / Use in the inspect card: a smaller green jewel. */
@@ -570,23 +630,22 @@
 
 .dicekingdom.dk-mobile .dkm-header {
   padding-inline: 12px;
-  padding-bottom: 8px;
+  padding-top: max(4px, env(safe-area-inset-top, 0px));
+  padding-bottom: 4px;
   background: var(--paper);
   color: var(--dkm-ink);
   box-shadow: 0 2px 6px rgba(20, 8, 0, 0.55);
 }
-/* The five phases, typed; the current one ringed in red pencil. Not
-   pressable (no onTap today). */
+/* The five phases, typed; the current one ringed in red pencil. */
 .dicekingdom.dk-mobile .dkm-phase-rail {
   align-items: center;
   justify-content: space-between;
   gap: 2px;
 }
-.dicekingdom.dk-mobile .dkm-phase-pill,
-.dicekingdom.dk-mobile .dkm-header-controls .dkm-phase-pill:not(.active) {
+.dicekingdom.dk-mobile .dkm-phase-pill {
   position: relative;
   flex: 0 0 auto;
-  height: 40px;
+  height: 38px;
   padding: 0 4px;
   border: 0;
   border-radius: 0;
@@ -620,11 +679,13 @@
 }
 .dicekingdom.dk-mobile .dkm-step-line {
   /* One height whatever size the title settles at. */
-  min-height: 32px;
-  margin-top: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  margin-top: 0;
   padding-bottom: 0;
 }
-/* StepLine shrinks the font (26px down to 15px) until the title fits. */
+/* StepLine shrinks the font (26px down to 13px) until the title fits. */
 .dicekingdom.dk-mobile .dkm-step-title {
   flex: 1 1 auto;
   min-width: 0;
@@ -633,8 +694,14 @@
   color: var(--dkm-ink);
 }
 @media (max-width: 350px) {
-  .dicekingdom.dk-mobile .dkm-phase-pill,
-  .dicekingdom.dk-mobile .dkm-header-controls .dkm-phase-pill:not(.active) {
+  .dicekingdom.dk-mobile .dkm-header-controls,
+  .dicekingdom.dk-mobile .dkm-step-line {
+    gap: 5px;
+  }
+  .dicekingdom.dk-mobile .dkm-step-chip {
+    font-size: 0;
+  }
+  .dicekingdom.dk-mobile .dkm-phase-pill {
     padding: 0 2px;
     font-size: 12.5px;
   }
@@ -668,9 +735,6 @@
   border: 0;
   background: none;
   color: var(--dkm-ink);
-}
-.dicekingdom.dk-mobile .dkm-navigation-divider {
-  display: none;
 }
 
 /* ---- Moments: life changes ---- */
@@ -1516,5 +1580,32 @@
 @media (prefers-reduced-motion: reduce) {
   .dicekingdom.dk-mobile .dkt * {
     animation: none;
+  }
+}
+
+/* Beside "Skip Attack", and on the smallest phones, the arrow button gets
+   by with less. */
+.dicekingdom.dk-mobile .dkm-primary-row:has(.dkm-secondary-btn) .dkm-primary-btn.is-next:not(:disabled) span {
+  font-size: 18px;
+  white-space: nowrap;
+}
+.dicekingdom.dk-mobile .dkm-primary-row:has(.dkm-secondary-btn) .dkm-primary-btn.is-next:not(:disabled) {
+  flex-shrink: 0;
+  padding: 0 52px 0 13px;
+}
+.dicekingdom.dk-mobile .dkm-primary-row:has(.is-next) .dkm-secondary-btn {
+  flex: 0 1 auto;
+  padding-right: 0;
+}
+@media (max-width: 350px) {
+  .dicekingdom.dk-mobile .dkm-primary-row .dkm-primary-btn.is-next:not(:disabled) {
+    padding: 0 38px 0 10px;
+  }
+  .dicekingdom.dk-mobile .dkm-primary-row:has(.dkm-secondary-btn) .dkm-primary-btn.is-next:not(:disabled) span {
+    font-size: 15.5px;
+  }
+  .dicekingdom.dk-mobile .dkm-next-arrow {
+    right: 9px;
+    width: 23px;
   }
 }

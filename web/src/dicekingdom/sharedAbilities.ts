@@ -41,12 +41,12 @@ export function getAbilityOptions(
     !isYourTurn ? "Action dice are only used on your own turn"
       : !actionWindow ? "Action dice may only be used in Main or the Attack action window"
       : havePriority ? null
-      : game.priorityPlayerId ? "Your opponent has priority" : "Main Step or the attack window only"
+      : game.priorityPlayerId ? "Your opponent has priority" : "Main phase or the attack window only"
   );
   const globalsTiming = busy ? "…" : blockedByChoice ?? (
     havePriority ? null : game.priorityPlayerId
       ? isYourTurn ? "Your opponent has priority" : "You'll get priority when they pass"
-      : "Main Step or the attack window only"
+      : "Main phase or the attack window only"
   );
   const virtualEnergy = player.virtualEnergy ?? 0;
   const globals = globalCardsInGame(game, cardsById).map((card): GlobalOption => {

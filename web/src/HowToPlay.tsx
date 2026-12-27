@@ -11,7 +11,7 @@ export function HowToPlay(props: { onClose: () => void }) {
 
         <div className="modal-body">
           <p>
-            This assumes you already know Dice Masters. It's a rundown of how this particular
+            This assumes you already know the physical game. It's a rundown of how this particular
             site maps onto the physical game - not a rules primer.
           </p>
 

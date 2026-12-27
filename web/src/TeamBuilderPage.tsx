@@ -1849,7 +1849,7 @@ export function TeamBuilderPage() {
               A team sheet for physical play wants the opposite: the cards,
               their dice counts, and the text, in ink you can read. */}
           <div className="team-print-sheet" aria-hidden="true">
-            <h1>{USE_DICE_KINGDOM_CATALOG ? "Dice Kingdom team" : "Dice Masters team"}</h1>
+            <h1>{USE_DICE_KINGDOM_CATALOG ? "Dice Kingdom team" : "Team"}</h1>
             <p className="team-print-summary">
               {cardCount} {cardCount === 1 ? "card" : "cards"} · {totalDice} dice ·{" "}
               {basicActionEntries.length} basic {basicActionEntries.length === 1 ? "action" : "actions"} ·{" "}

@@ -171,7 +171,8 @@ export function TutorialCoach({ game, busy }: { game: GameState; busy: boolean }
         if (h > 0) scrolledFor = next.el;
         if (h > 0 && subject) {
           const top = q(".dkm-header")?.getBoundingClientRect().bottom ?? 0;
-          const off = Math.min(subject.bottom - (r.top - h - 40), subject.top - top - 24);
+          const bar = q(".dkm-bottom-bar")?.getBoundingClientRect().top ?? r.top;
+          const off = Math.min(subject.bottom - (Math.min(r.top - 30, bar - 8) - h - 10), subject.top - top - 24);
           if (off > 2) window.scrollBy({ top: off, behavior: "smooth" });
         }
       } else if (scrolledFor !== next.el && !next.el.closest(".dkm-sheet")) {
@@ -225,7 +226,9 @@ export function TutorialCoach({ game, busy }: { game: GameState; busy: boolean }
       setNoteTop(Math.max(top, bottom - h));
       return;
     }
-    const above = aim.box.top - h - 30;
+    // For the button in the bar: clear of the phases above it too.
+    const inBar = aim.box.top > (q(".dkm-bottom-bar .dkm-phase-rail")?.getBoundingClientRect().top ?? Infinity);
+    const above = Math.min(aim.box.top - h - 30, inBar ? bottom - h : Infinity);
     const below = aim.box.top + aim.box.height + 30;
     // No room for the arrow either side: whichever end hides less of it.
     const hidden = (at: number) => Math.max(0, Math.min(at + h, aim.box.top + aim.box.height) - Math.max(at, aim.box.top));

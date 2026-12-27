@@ -281,7 +281,7 @@ export function MobileHome({ error, onResume }: {
             <span>{learnBusy ? "Setting up the board..." : "A short game, one step at a time"}</span>
           </button>
           <button type="button" className="dkh-skip" onClick={() => openSetup("computer")}>
-            I know Dice Masters. Start a match
+            I know how to play. Start a match
           </button>
         </>
       ) : (

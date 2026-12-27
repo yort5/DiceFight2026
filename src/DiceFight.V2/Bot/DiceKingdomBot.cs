@@ -234,7 +234,7 @@ public static class DiceKingdomBot
         if (leftover is not null && Circulating(state, botId) - 1 >= drawCount - Math.Max(0, allowedShortfall - 1))
             return new(BotActionKind.Field, "Field a leftover Tardigrade.") { DieId = leftover.Id, EnergyDieIds = [] };
 
-        return new(BotActionKind.Pass, "Done in Main - on to the Attack Step.");
+        return new(BotActionKind.Pass, "Done in Main - on to the Attack phase.");
     }
 
     // The opponent's Main: one Global, or pass. Energy left in the Reserve

@@ -1,6 +1,7 @@
 using DiceFight.V2;
 using System.Net;
 using System.Text;
+using System.Text.RegularExpressions;
 using DiceFight.V2.Data;
 using DiceFight.V2.Model;
 
@@ -209,7 +210,7 @@ foreach (var keyword in config.Keywords)
     var label = keyword.WrittenOnCard ? " <span class=\"label\">label</span>" : "";
     var cards = KeywordCards(keyword.Id).Select(c => c.Benched ? $"<span class=\"benched\">{Enc(c.Name)}</span>" : Enc(c.Name));
     var original = keyword.Original is { } o ? Enc(o) : "<em>not a Dice Masters keyword</em>";
-    html.AppendLine($"<tr><td><b>{Enc(keyword.Id)}</b>{label}</td><td>{original}</td><td>{Enc(InDiceKingdom(keyword))}</td>" +
+    html.AppendLine($"<tr><td><b>{Enc(keyword.Id)}</b>{label}</td><td class=\"source\">{original}</td><td>{Enc(InDiceKingdom(keyword))}</td>" +
         $"<td>{(cards.Any() ? string.Join(", ", cards) : "<em>none yet</em>")}</td></tr>");
 }
 html.AppendLine("</tbody></table>");
@@ -233,8 +234,21 @@ if (args.Length == 0)
 {
     var sitePath = Path.Combine(FindRepoRoot(), "web", "public", "dice-kingdom", "cards.html");
     Directory.CreateDirectory(Path.GetDirectoryName(sitePath)!);
-    File.WriteAllText(sitePath, html.ToString());
+    File.WriteAllText(sitePath, ForSite(html.ToString()));
     Console.WriteLine($"Wrote {sitePath}");
+}
+
+// The public copy names only this game (user, 2026-12-27): no source
+// printings, no original keyword wording. The repo's own copy keeps them.
+string ForSite(string page)
+{
+    page = Regex.Replace(page, "<p class=\"note\">Dice Masters source:.*?</p>\\r?\\n?", "");
+    page = Regex.Replace(page, "<th>Dice Masters [^<]*</th>", "");
+    page = Regex.Replace(page, "<td class=\"source\">.*?</td>", "", RegexOptions.Singleline);
+    page = Regex.Replace(page, " ?Dice Masters wording from .*?</p>", "</p>");
+    if (Regex.Match(page, "Dice ?Masters|WizKids", RegexOptions.IgnoreCase) is { Success: true } left)
+        throw new InvalidOperationException($"The site's card reference still says '{left.Value}'.");
+    return page;
 }
 
 string BuildMarkdown()

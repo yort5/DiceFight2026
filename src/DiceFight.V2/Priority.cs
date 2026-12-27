@@ -49,7 +49,7 @@ public static class Priority
     {
         Sync(state);
         if (!IsWindow(state))
-            throw new InvalidOperationException("That can only be done in the Main Step or the Attack Step's action window.");
+            throw new InvalidOperationException("That can only be done in the Main phase or the Attack phase's action window.");
         if (state.PriorityPlayerId != playerId)
             throw new InvalidOperationException(playerId == state.ActivePlayerId
                 ? "Your opponent has priority - wait for them to use a Global or pass."
