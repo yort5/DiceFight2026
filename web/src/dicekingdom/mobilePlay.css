@@ -1411,3 +1411,110 @@
   23%, 82% { transform: translate(-50%, -50%) scale(1) rotate(-12deg); opacity: 1; }
   100% { transform: translate(-50%, -50%) scale(1) rotate(-12deg); opacity: 0; }
 }
+
+/* ---- The tutorial (TutorialCoach.tsx, 2026-12-27) ----
+   A slip of paper that says one thing, and a red pencil that rings what to
+   tap. What the lesson doesn't use is put away until a real game. */
+.dicekingdom.dk-mobile.is-tutorial .dkm-globals,
+.dicekingdom.dk-mobile.is-tutorial .dkm-power-btn,
+.dicekingdom.dk-mobile.is-tutorial .dkm-mat-head-actions,
+.dicekingdom.dk-mobile.is-tutorial .dkm-secondary-btn {
+  display: none;
+}
+/* Room to scroll what's being talked about clear of the note. */
+.dicekingdom.dk-mobile.is-tutorial .dkm-scroll {
+  padding-bottom: 260px;
+}
+.dicekingdom.dk-mobile .dkt {
+  --pencil: #a8321f;
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+}
+.dicekingdom.dk-mobile .dkt-marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.dicekingdom.dk-mobile .dkt-marks path {
+  fill: none;
+  stroke: var(--pencil);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* So the pencil still shows on the red button. */
+.dicekingdom.dk-mobile .dkt-marks .dkt-ring-under {
+  stroke: var(--bone);
+  stroke-width: 7;
+}
+.dicekingdom.dk-mobile .dkt-ring {
+  stroke-dasharray: 100;
+  animation: dkt-draw 0.45s ease-out both;
+}
+.dicekingdom.dk-mobile .dkt-arrow {
+  animation: dkt-in 0.2s 0.3s both;
+}
+.dicekingdom.dk-mobile .dkt-note {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 11px 14px 12px;
+  background: var(--bone);
+  color: var(--dkm-ink);
+  box-shadow: 0 0 0 1px rgba(60, 40, 15, 0.35), 2px 5px 12px rgba(30, 18, 6, 0.5);
+  font: 400 17px/1.35 var(--body);
+}
+.dicekingdom.dk-mobile .dkt-note p {
+  margin: 0;
+}
+.dicekingdom.dk-mobile .dkt-note b {
+  display: block;
+  margin-top: 5px;
+  color: var(--pencil);
+  font: italic 400 20px/1.15 var(--display);
+}
+.dicekingdom.dk-mobile .dkt-nudge {
+  animation: dkt-nudge 0.3s;
+}
+.dicekingdom.dk-mobile .dkt-intro {
+  z-index: 71;
+  top: auto;
+  padding: 20px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+}
+.dicekingdom.dk-mobile .dkt-intro h2 {
+  margin: 0 0 10px;
+  font: 400 32px/1 var(--display);
+}
+.dicekingdom.dk-mobile .dkt-intro p {
+  margin: 0 0 10px;
+  font: 400 17px/1.4 var(--body);
+}
+.dicekingdom.dk-mobile .dkt-intro .dkt-hand {
+  color: #a8321f;
+  font: italic 400 24px/1.2 var(--display);
+}
+.dicekingdom.dk-mobile .dkt-intro .dkm-primary-btn {
+  width: 100%;
+}
+@keyframes dkt-draw {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes dkt-in {
+  from { opacity: 0; }
+}
+@keyframes dkt-nudge {
+  25% { translate: -5px 0; }
+  75% { translate: 5px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dicekingdom.dk-mobile .dkt * {
+    animation: none;
+  }
+}

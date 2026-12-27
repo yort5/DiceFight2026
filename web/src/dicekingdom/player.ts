@@ -17,7 +17,7 @@ export interface PlayedSeat {
 
 export interface PlayedGame {
   gameId: string;
-  mode: "computer" | "boss" | "online" | "local";
+  mode: "computer" | "boss" | "online" | "local" | "puzzle" | "tutorial";
   status: "waiting" | "playing" | "finished";
   startedUtc: string;
   endedUtc: string | null;
@@ -212,3 +212,12 @@ export const players = {
     setToken(null);
   },
 };
+
+/** Whether this browser has been here before (it registers on its first request). */
+export function knownHere(): boolean {
+  try {
+    return !!localStorage.getItem(KEY);
+  } catch {
+    return false;
+  }
+}

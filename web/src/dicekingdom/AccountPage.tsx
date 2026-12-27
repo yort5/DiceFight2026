@@ -88,6 +88,8 @@ function when(iso: string): string {
 function modeLabel(g: PlayedGame): string {
   if (g.mode === "computer") return "vs computer";
   if (g.mode === "boss") return "boss battle";
+  if (g.mode === "puzzle") return "daily puzzle";
+  if (g.mode === "tutorial") return "learning to play";
   if (g.mode === "online") return g.opponentName ? `vs ${g.opponentName}` : "online";
   return "pass-and-play";
 }

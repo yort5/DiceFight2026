@@ -720,13 +720,13 @@ public static class DiceKingdomBot
         // after blocks) makes one block a free wall: plan for it here, and
         // ShieldTarget protects that blocker in the action window.
         var shieldLeft = ChampionPowers.Of(state, botId)?.PassiveKind == ChampionPassiveKind.ShieldOneFromCombat
-            && !state.ChampionPowerUsedThisTurn.Contains(botId);
+            && ChampionPowers.Unused(state, botId);
 
         // Wolf's pump comes after blocks (2026-10-04): assume it's coming
         // while unused - one attacker gets +N, so +N to what's incoming and
         // to what any blocker has to survive.
         var pump = ChampionPowers.Of(state, activeId) is { PassiveKind: ChampionPassiveKind.PumpOneAttack } wolf
-            && !state.ChampionPowerUsedThisTurn.Contains(activeId) ? wolf.Amount : 0;
+            && ChampionPowers.Unused(state, activeId) ? wolf.Amount : 0; // locked on the first turns: nothing to fear yet
         incoming += pump;
         // ...and with only one lane to put it on (nothing unblockable
         // elsewhere), blocking that lane keeps the pump off this player's

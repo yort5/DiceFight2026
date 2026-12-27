@@ -13,7 +13,7 @@
 //
 // DiceKingdomMobilePage.tsx still owns the game; these two only decide
 // what to start. The desktop page keeps the old shared pickers.
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { navigate, type Route } from "../router";
 import { ScreenMenu } from "../ScreenMenu";
 import { hasPainting, paintingSrc } from "./cardArt";
@@ -24,7 +24,7 @@ import { Envelope } from "./envelope";
 import { EnergyBadge } from "./icons";
 import { BOSS_FACES, BackIcon, BuilderIcon, CheckIcon, Line, tone } from "./kingdomArt";
 import { ago, useResumeGames, type Resumed } from "./lobby";
-import { players, type BossLadder, type Collection, type Me } from "./player";
+import { knownHere, players, type BossLadder, type Collection, type Me } from "./player";
 import { puzzles } from "./api";
 import { describeSavedGame, rememberSeats } from "./seats";
 import type { PuzzleToday } from "./types";
@@ -172,6 +172,9 @@ export function MobileHome({ error, onResume }: {
   const { games, note, resume, forget } = useResumeGames(onResume);
   const team = pendingCustomTeam();
   const [champion] = useState(frontChampion);
+  const [known] = useState(knownHere);
+  const [learnBusy, setLearnBusy] = useState(false);
+  const [learnError, setLearnError] = useState<string | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -197,7 +200,9 @@ export function MobileHome({ error, onResume }: {
   const coins = collection?.coins ?? me?.coins;
   const daily = me?.dailyCoins ?? 0;
   const wins = me?.games.filter((g) => g.result === "win").length ?? 0;
-  const newPlayer = !!me && me.games.length === 0 && games.length === 0;
+  // Never played here: the way in is the tutorial (2026-12-27). A browser
+  // that's never been here is taken as new before the server says so.
+  const newPlayer = games.length === 0 && !team && (me ? me.games.length === 0 : me === undefined && !known);
   const packReady = !!collection && collection.coins >= collection.packPrice;
   const owned = collection ? Object.keys(collection.dice).length : 0;
   const beaten = ladder?.bosses.filter((b) => b.status === "beaten").length ?? 0;
@@ -221,6 +226,29 @@ export function MobileHome({ error, onResume }: {
       setPuzzleBusy(false);
     }
   }
+
+  // The tutorial (2026-12-27): a short game with someone pointing (TutorialCoach.tsx).
+  async function playTutorial() {
+    setLearnBusy(true);
+    setLearnError(null);
+    try {
+      const created = await puzzles.tutorial();
+      rememberSeats(created.game.gameId, created.seats, created.game.playerOne.id);
+      describeSavedGame(created.game.gameId, "Learning to play", true);
+      onResume({ kind: "game", game: created.game, vsComputer: true });
+    } catch (e) {
+      setLearnError(e instanceof Error ? e.message : String(e));
+      setLearnBusy(false);
+    }
+  }
+  // Sent here to learn (How to Play's button): straight in, once.
+  const sent = useRef(false);
+  useEffect(() => {
+    if (sent.current || !new URLSearchParams(window.location.search).has("learn")) return;
+    sent.current = true;
+    window.history.replaceState(null, "", HOME);
+    void playTutorial();
+  });
 
   return (
     <div className="dkh">
@@ -246,13 +274,25 @@ export function MobileHome({ error, onResume }: {
         <span className={`dkh-champ is-${champion}`}><ChampionArt id={champion} /></span>
       </header>
 
-      <button type="button" className="dkh-quick" onClick={() => openSetup("computer")}>
-        <b>Quick match</b>
-        <span>You against the computer</span>
-      </button>
+      {newPlayer ? (
+        <>
+          <button type="button" className="dkh-quick" disabled={learnBusy} onClick={playTutorial}>
+            <b>Learn to play</b>
+            <span>{learnBusy ? "Setting up the board..." : "A short game, one step at a time"}</span>
+          </button>
+          <button type="button" className="dkh-skip" onClick={() => openSetup("computer")}>
+            I know Dice Masters. Start a match
+          </button>
+        </>
+      ) : (
+        <button type="button" className="dkh-quick" onClick={() => openSetup("computer")}>
+          <b>Quick match</b>
+          <span>You against the computer</span>
+        </button>
+      )}
 
       <main className="dkh-body">
-        {error && <p className="dkm-error dkh-error">{error}</p>}
+        {(error ?? learnError) && <p className="dkm-error dkh-error">{error ?? learnError}</p>}
         {note && <p className="dkh-note">{note}</p>}
 
         {shown.map((g) => (
@@ -330,7 +370,7 @@ export function MobileHome({ error, onResume }: {
           <button type="button" onClick={() => openSetup("friend")}>Play a friend<small>online, by invite link</small></button>
           <button type="button" onClick={() => openSetup("local")}>Pass &amp; play<small>two players, one device</small></button>
           <Go to="/teambuilder" search="" className="">Team builder<small>make your own team</small></Go>
-          <Go to="/dice-kingdom/how-to-play" className="">How to play<small>{newPlayer ? "start here" : "the rules"}</small></Go>
+          <Go to="/dice-kingdom/how-to-play" className="">How to play<small>the rules, or a lesson</small></Go>
         </nav>
       </main>
     </div>

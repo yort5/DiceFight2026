@@ -4,6 +4,7 @@
 // stands (TurnEngine, CombatEngine, ChampionPowers, laneRule.ts); when a
 // rule changes there, change it here too.
 import { useEffect, useMemo, useState } from "react";
+import { navigate } from "../router";
 import { KEYWORD_RULES } from "../keywordRules";
 import { DieAnatomy, LaneFightExample, StackingExamples, TardigradeFaces, TurnStrip, ZoneMap } from "./HowToPlayFigures";
 import { api } from "./api";
@@ -70,6 +71,11 @@ export function HowToPlayPage() {
       className="dk-howto"
       title="How to Play"
       dek="Dice Kingdom is a dice-building game for two players. You start with a bag of small dice, buy stronger creature dice as you go, and send them into battle."
+      hero={
+        <button type="button" className="btn dk-howto-learn" onClick={() => navigate("/dice-kingdom/mobile", "?learn=1")}>
+          Learn by playing
+        </button>
+      }
       tools={
         // In the bar, which stays on screen while you scroll (2026-10-19): the
         // page is long, and the installed app has no address bar to jump with.

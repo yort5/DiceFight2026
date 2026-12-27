@@ -19,7 +19,9 @@ public static class ChampionPowers
     // it +3). From game turn 3 on - the first player's second turn.
     public const int FirstPowerTurn = 3;
 
-    private static bool Unused(GameState state, string playerId) =>
+    // Unlocked and not used yet - whether or not this is the moment for it
+    // (CanUse). What the computer plans blocks by.
+    public static bool Unused(GameState state, string playerId) =>
         state.TurnNumber >= FirstPowerTurn && !state.ChampionPowerUsedThisTurn.Contains(playerId);
 
     // Wolf / Armadillo / Owl: usable right now by this player? Also gates

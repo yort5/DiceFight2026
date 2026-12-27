@@ -213,6 +213,19 @@ export interface GameState {
   turnNumber?: number;
   /** A Daily Puzzle (2026-12-24): win this turn. Its fact is the reward. */
   puzzle?: PuzzleInfo | null;
+  /** The tutorial (2026-12-27): what to do now, and what to say about it. */
+  tutorial?: TutorialStep | null;
+}
+
+/** One step of the tutorial (src/DiceFight.V2/Data/Tutorial.cs). */
+export interface TutorialStep {
+  id: string;
+  say: string;
+  /** What to do, by the engine's name for it; null while the opponent acts. */
+  action: string | null;
+  dieIds: string[];
+  lanes: Record<string, number>;
+  blocks: BlockAssignment[];
 }
 
 export interface PuzzleInfo {

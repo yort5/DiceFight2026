@@ -1657,3 +1657,8 @@
     transform: scale(1.22);
   }
 }
+
+/* How to Play: the lesson, for anyone who'd rather not read. */
+.dkp .dk-howto-learn {
+  margin-top: 14px;
+}

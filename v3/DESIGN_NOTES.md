@@ -6540,3 +6540,39 @@ Also, with the new look let's make the packs look like manila envelopes"):
   tap the card shrinks to its own square in the row, which stays empty till
   it lands and gives a small bump. The last one too, then all six. Check:
   putaway.js.
+
+## 2026-12-27 - Learn to play
+
+User: "this game will make no sense to most people. And they aren't going to
+read instructions, we need to walk them through a tutorial", and then: "I'd
+start in the middle of a game where dice have already been purchased. That
+way they can see that the die that they are buying won't actually be used
+right away... a lot like the daily puzzle."
+
+- **One short game, joined in the middle** (`Data/Tutorial.cs`), about two
+  minutes. Turn one: draw, roll, reroll a dud, field Honey Badger (On Field
+  KOs a Tardigrade), buy Grizzly Bear, attack with Wolverine (On Attack) and
+  a Tardigrade. Their turn: block. Turn two: the Used Pile refills the Bag,
+  the bear comes out, and its Overcrush wins it.
+- **Nothing is faked.** A normal game on a chosen seed (`Tutorial.Seed`)
+  against the usual computer. `Tutorial.Next` says what to do and why at
+  each point. TutorialTests plays it as told and checks every beat; if a
+  rule, a card or the bot changes the story it searches for a seed that
+  still tells it and names it in the failure.
+- **The guide** (`TutorialCoach.tsx`): a slip of paper with a sentence or
+  two, and a red pencil ring round the one thing to tap. Other taps only
+  nudge the slip (the menu and keyword meanings still work). Globals, the
+  Champion's power, rosters and Skip Attack are hidden.
+- **The way in**: a browser with no games gets "Learn to play" as the home's
+  big button, with "I know Dice Masters. Start a match" under it. Anyone
+  can take it from How to Play ("Learn by playing").
+- Winning pays the price of a pack, once per player. The Champion is lent:
+  no starter dice for it.
+- **Bot fix found on the way**: it planned its blocks around Champion powers
+  even on the first turns, when they're locked, so it wouldn't block Wolf
+  early for fear of a pump that couldn't come (`ChampionPowers.Unused`).
+- An unfinished puzzle keeps its name in the home's Continue list.
+- Checks: tutorial-walk.js (taps only what's ringed, home to first pack; at
+  320, 375 and 390 wide, both themes), tutorial-edges.js.
+- Not taught yet: Globals, Champion powers, Basic Actions, stacking lanes,
+  energy types. Next: watch someone new play it without helping.

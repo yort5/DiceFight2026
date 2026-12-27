@@ -42,6 +42,8 @@ public sealed class PlayerCollection
     public int GameCoinsToday { get; set; }
     // The puzzle day (DailyPuzzles.DayAt) a Daily Puzzle was last solved for its coins.
     public string? PuzzleSolvedDate { get; set; }
+    // The tutorial's coins, paid once (Data/Tutorial.cs).
+    public bool TutorialDone { get; set; }
     // Card id -> dice of it owned, past its DieLimit too (for trade-ins).
     public Dictionary<string, int> Dice { get; set; } = [];
     public int PacksOpened { get; set; }

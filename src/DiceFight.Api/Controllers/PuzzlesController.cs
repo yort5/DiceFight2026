@@ -42,6 +42,34 @@ public sealed class PuzzlesController(V2GameStore store) : ControllerBase
             session.Seats.Where(seat => seat.PlayerId == state.PlayerOne.Id)
                 .Select(seat => new SeatDto(seat.PlayerId, seat.Token)).ToList()));
     }
+
+    // The walk-through for a new player (2026-12-27, Data/Tutorial.cs): the
+    // same start and the same dice every time.
+    [HttpPost("tutorial/play")]
+    public ActionResult<V2CreatedGameDto> PlayTutorial()
+    {
+        var state = Tutorial.Build();
+        var session = store.Create(state, seed: Tutorial.Seed, puzzleId: Tutorial.Id);
+        store.Accounts?.GameCreated(session, HttpContext.Player());
+        return Ok(new V2CreatedGameDto(
+            V2GameStateDto.From(session.Id, state, state.PlayerOne.Id) with
+            {
+                ServerSeatId = state.PlayerTwo.Id,
+                Tutorial = V2TutorialStepDto.From(Tutorial.Next(state)),
+            },
+            session.Seats.Where(seat => seat.PlayerId == state.PlayerOne.Id)
+                .Select(seat => new SeatDto(seat.PlayerId, seat.Token)).ToList()));
+    }
+}
+
+// What the tutorial says now and what it wants done: the web page points at it.
+public sealed record V2TutorialStepDto(string Id, string Say, string? Action, IReadOnlyList<string> DieIds,
+    IReadOnlyDictionary<string, int> Lanes, IReadOnlyList<V2BlockAssignment> Blocks)
+{
+    public static V2TutorialStepDto From(TutorialStep step) => new(step.Id, step.Say, step.Do?.Kind.ToString(),
+        step.Do is not { } d ? [] : d.DieId is { } one ? [one] : [.. d.DieIds],
+        step.Do?.AttackerLanes ?? new Dictionary<string, int>(),
+        step.Do?.Blocks.Select(b => new V2BlockAssignment(b.AttackerId, b.BlockerId)).ToList() ?? []);
 }
 
 public sealed record V2PuzzleTodayDto(string Id, string Title, string Goal, string Date, bool SolvedToday, int Coins);

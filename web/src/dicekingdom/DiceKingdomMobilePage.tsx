@@ -25,6 +25,7 @@ import { MobileBrand, MobileHome, MobileSetup, clearPlayMode, openSetup, usePlay
 import { DieCube, type CubeSpin } from "./DieCube";
 import { ChampionArt, hasChampionArt } from "./championArt";
 import { DieVisual } from "./DieVisual";
+import { TutorialCoach } from "./TutorialCoach";
 import { dieEnergyType, dieIdentityKey } from "./dieDisplay";
 import { facesFor, printedFacesFor } from "./dieFaces";
 import { explainRows, tileCues, whereText } from "./statusCues";
@@ -2268,7 +2269,8 @@ export function DiceKingdomMobilePage() {
 
   // Label this game in the browser's saved list (seats.ts), for "Resume a game".
   // A preset's name is its Champion's; a boss goes by its own (2026-10-31).
-  const savedLabel = game ? `${game.playerOne.name} vs ${game.playerTwo.name}` : null;
+  const savedLabel = !game ? null : game.tutorial ? "Learning to play" : game.puzzle ? `Puzzle: ${game.puzzle.title}`
+    : `${game.playerOne.name} vs ${game.playerTwo.name}`;
   useEffect(() => {
     if (gameId && savedLabel) describeSavedGame(gameId, savedLabel, vsComputer);
   }, [gameId, savedLabel, vsComputer]);
@@ -3433,7 +3435,7 @@ export function DiceKingdomMobilePage() {
   return (
     <div
       ref={rootRef}
-      className={`dicekingdom dk-mobile dkm-root dkm-table${targeting ? " dkm-targeting" : ""}`}
+      className={`dicekingdom dk-mobile dkm-root dkm-table${targeting ? " dkm-targeting" : ""}${game.tutorial ? " is-tutorial" : ""}`}
       onClickCapture={(event) => {
         if (!selectedId) return;
         const target = event.target;
@@ -3452,6 +3454,7 @@ export function DiceKingdomMobilePage() {
       }}
     >
       <EnergyBadgeOutlineDefs />
+      {game.tutorial && <TutorialCoach key={`tutorial-${game.gameId}`} game={game} busy={busy} />}
       <FirstPlayerFlip key={game.gameId} game={game} you={vsComputer ? game.playerOne.id : you} />
       <GameOverOverlay
         game={game}
@@ -3467,6 +3470,11 @@ export function DiceKingdomMobilePage() {
           forgetSeats();
           setGame(null);
         }}
+        onPlayReal={game.tutorial ? () => {
+          forgetSeats();
+          setGame(null);
+          openSetup("computer");
+        } : undefined}
         onRetry={game.puzzle ? async () => {
           try {
             const created = await puzzles.play();

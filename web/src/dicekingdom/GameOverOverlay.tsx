@@ -26,8 +26,10 @@ const END_PAUSE_MS = 2200;
 
 // A Daily Puzzle (2026-12-24) reads as one: "Solved!" with its animal fact
 // and coins, or "Not this time" with `onRetry` - a fresh game of it.
-export function GameOverOverlay({ game, you, onNewGame, onHome, onRetry }: {
+export function GameOverOverlay({ game, you, onNewGame, onHome, onRetry, onPlayReal }: {
   game: GameState; you: string | null; onNewGame?: () => void; onHome?: () => void; onRetry?: () => void;
+  /** After the tutorial: on to a real match. */
+  onPlayReal?: () => void;
 }) {
   const [boss, setBoss] = useState<{ name: string; result: BossResult; cards: Map<string, CardDef> } | null>(null);
   // Coins for finishing it (2026-11-15) - settled on the move that ended it.
@@ -67,7 +69,8 @@ export function GameOverOverlay({ game, you, onNewGame, onHome, onRetry }: {
   const winner = game.winnerId === game.playerOne.id ? game.playerOne : game.winnerId === game.playerTwo.id ? game.playerTwo : null;
   const won = !!winner && !!you && winner.id === you;
   const puzzle = game.puzzle;
-  const title = puzzle ? (won ? "Solved!" : "Not this time")
+  const tutorial = !!game.tutorial;
+  const title = tutorial ? (won ? "You did it!" : "Not this time") : puzzle ? (won ? "Solved!" : "Not this time")
     : !winner ? "It's a tie" : you && winner.id === you ? "You win!" : `${winner.name} wins`;
   const ladderSearch = window.location.pathname === "/dice-kingdom/mobile" ? "?from=mobile" : "";
   return (
@@ -75,7 +78,7 @@ export function GameOverOverlay({ game, you, onNewGame, onHome, onRetry }: {
       <div className={`dk-gameover${won ? " is-won" : winner ? " is-lost" : ""}`}>
         {/* Shown on mobile only (mobilePlay.css); hidden on desktop. */}
         {won && <Crown className="dk-gameover-crown" />}
-        <p className="dk-gameover-eyebrow">{puzzle ? `Daily Puzzle · ${puzzle.title}` : "Game over"}</p>
+        <p className="dk-gameover-eyebrow">{tutorial ? "Your first win" : puzzle ? `Daily Puzzle · ${puzzle.title}` : "Game over"}</p>
         <h2>{title}</h2>
         {/* Plain spans, so desktop reads exactly as before; mobile makes
             them two pills (2026-11-12). */}
@@ -113,20 +116,32 @@ export function GameOverOverlay({ game, you, onNewGame, onHome, onRetry }: {
         {puzzle && !won && onRetry && (
           <button type="button" className="btn" onClick={onRetry}>Try again</button>
         )}
-        {!puzzle && coins && coins.mode !== "local" && (
+        {tutorial && won && (
+          <p className="dk-gameover-boss">
+            Draw, roll, field, buy, attack: that's a whole turn, and now you know them all.
+            {coins && coins.earned > 0 && <> Here are <b>{coins.earned} coins</b>, the price of a card pack.</>}
+          </p>
+        )}
+        {tutorial && won && coins && coins.earned > 0 && (
+          <button type="button" className="btn" onClick={() => { onHome?.(); navigate("/dice-kingdom/packs", ladderSearch); }}>Open your first pack</button>
+        )}
+        {tutorial && onPlayReal && (
+          <button type="button" className={won && coins && coins.earned > 0 ? "btn ghost" : "btn"} onClick={onPlayReal}>Play a whole game</button>
+        )}
+        {!puzzle && !tutorial && coins && coins.mode !== "local" && (
           <p className="dk-gameover-boss dk-gameover-coins">
             {coins.earned > 0
               ? `+${coins.earned} coins for finishing the game.`
               : "No coins this time - today's 50 from games are already yours. More tomorrow."}
           </p>
         )}
-        {onNewGame && !puzzle && (
+        {onNewGame && !puzzle && !tutorial && (
           <button type="button" className="btn" onClick={onNewGame}>
             {onHome ? "Play again" : "New game"}
           </button>
         )}
         {onHome && (
-          <button type="button" className={(onNewGame && !puzzle) || (puzzle && !won && onRetry) ? "btn ghost" : "btn"} onClick={onHome}>
+          <button type="button" className={tutorial || (onNewGame && !puzzle) || (puzzle && !won && onRetry) ? "btn ghost" : "btn"} onClick={onHome}>
             Home
           </button>
         )}

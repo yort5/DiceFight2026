@@ -638,6 +638,7 @@ public sealed class V2GamesController(V2GameStore store) : ControllerBase, IActi
         {
             ServerSeatId = ServerSeat(session),
             Puzzle = V2PuzzleDto.From(DailyPuzzles.Find(session.PuzzleId)),
+            Tutorial = session.PuzzleId == Tutorial.Id && _seatPlayerId == state.PlayerOne.Id ? V2TutorialStepDto.From(Tutorial.Next(state)) : null,
         };
     }
 

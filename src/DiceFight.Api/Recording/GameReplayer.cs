@@ -108,6 +108,7 @@ public static class GameReplayer
     // The game as it began: a Daily Puzzle's board, or a fresh deal.
     private static GameState InitialState(GameRecord record)
     {
+        if (record.PuzzleId == Tutorial.Id) return Tutorial.Build();
         if (DailyPuzzles.Find(record.PuzzleId) is { } puzzle) return DailyPuzzles.Build(puzzle);
         var players = PlayersOf(record);
         return GameSetup.NewGame(DiceKingdomConfig.Config, DiceKingdomConfig.Catalog, players[0], players[1], record.FirstPlayerId);

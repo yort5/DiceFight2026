@@ -128,6 +128,7 @@ public class DiceKingdomBotTests
     public void Bot_Chumps_A_Lone_Attacker_That_Wolf_Can_Still_Pump()
     {
         var state = NewGame("Wolf", "GoldenEagle");
+        state.TurnNumber = ChampionPowers.FirstPowerTurn; // before that the pump is locked
         var queue = new AbilityQueue();
         state.GetPlayer("p2").Life = 14;
         var wolverine = state.Dice.First(d => d.OwnerId == "p1" && d.CardId == DiceKingdomConfig.Wolverine.Id);

@@ -1,0 +1,281 @@
+// The tutorial's guide (2026-12-27): a note in red pencil that says one thing
+// at a time and rings what to tap. What to say and do comes with the game
+// from the server (src/DiceFight.V2/Data/Tutorial.cs); this turns "field this
+// die" into the taps that do it on this page - pick the die, press Field,
+// pay - and points at each in turn. Taps anywhere else are ignored, with a
+// nudge of the note, so there's no wandering off the path.
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { GameState, TutorialStep } from "./types";
+
+interface Aim {
+  el: HTMLElement;
+  /** The tap itself, in a few words. */
+  tap: string;
+}
+
+const q = (sel: string) => document.querySelector<HTMLElement>(sel);
+const enabled = (el: HTMLElement | null): el is HTMLElement => !!el && !(el as HTMLButtonElement).disabled && el.getClientRects().length > 0;
+
+// The next tap towards what the step wants, read off the page as it is.
+function aimAt(step: TutorialStep, game: GameState): Aim | null {
+  const die = (id: string) => q(`.dkm-tile[data-fly-id="die:${id}"]`);
+  const card = (id: string) => game.dice.find((d) => d.id === id)?.cardId;
+  const inStrip = (el: HTMLElement | null) => !!el?.closest(".dkm-attack-strip");
+  const button = (tap?: string): Aim | null => {
+    const el = q(".dkm-bottom-bar .dkm-primary-btn");
+    return enabled(el) ? { el, tap: tap ?? `Tap “${el.querySelector("span")?.textContent}”.` } : null;
+  };
+  const pay = (): Aim | null => {
+    const confirm = q(".dkm-pay-confirm");
+    if (enabled(confirm)) return { el: confirm, tap: "Tap to pay." };
+    const energy = q(".dkm-pay-sheet .dkm-tile:not(.picked)");
+    return enabled(energy) ? { el: energy, tap: "Tap a die to pay with." } : null;
+  };
+  switch (step.action) {
+    case "ClearAndDraw":
+    case "Roll":
+    case "FinishRoll":
+    case "Pass":
+    case "CleanUp":
+      return button();
+    case "Reroll": {
+      const el = die(step.dieIds[0]);
+      if (el?.classList.contains("picked")) return button();
+      return enabled(el) ? { el, tap: "Tap the die." } : null;
+    }
+    case "Field": {
+      if (q(".dkm-pay-sheet")) return pay();
+      const el = die(step.dieIds[0]);
+      const go = q(".dkm-inspect-action");
+      if (el?.classList.contains("picked") && enabled(go)) return { el: go, tap: "Now field it." };
+      return enabled(el) ? { el, tap: "Tap the die." } : null;
+    }
+    case "Purchase": {
+      if (q(".dkm-pay-sheet")) return pay();
+      const el = q(`.dkm-buy-tile[data-fly-id="card:${card(step.dieIds[0])}"]`);
+      const go = q(".dkm-inspect-action");
+      if (el?.classList.contains("picked") && enabled(go)) return { el: go, tap: "Now buy it." };
+      return enabled(el) ? { el, tap: "Tap the card." } : null;
+    }
+    case "ResolvePendingChoice": {
+      const el = die(step.dieIds[0]);
+      if (el?.classList.contains("picked")) return button();
+      return enabled(el) ? { el, tap: "Tap it." } : null;
+    }
+    case "DeclareAttackers": {
+      for (const [id, lane] of Object.entries(step.lanes)) {
+        const el = die(id);
+        if (inStrip(el)) continue;
+        if (el?.classList.contains("picked")) {
+          const to = q(`[data-lane="${lane}"]`);
+          return enabled(to) ? { el: to, tap: "Now tap a lane for it." } : null;
+        }
+        return enabled(el) ? { el, tap: "Tap an attacker." } : null;
+      }
+      return button();
+    }
+    case "DeclareBlockers": {
+      for (const { attackerDieId, blockerDieId } of step.blocks) {
+        const el = die(blockerDieId);
+        if (inStrip(el)) continue;
+        if (el?.classList.contains("picked")) {
+          const to = die(attackerDieId);
+          return enabled(to) ? { el: to, tap: "Now tap the attacker to block it." } : null;
+        }
+        return enabled(el) ? { el, tap: "Tap your blocker." } : null;
+      }
+      return button();
+    }
+    default:
+      return null;
+  }
+}
+
+// What a button's step is about, to be kept in view above the note.
+function subjectOf(step: TutorialStep): HTMLElement | null {
+  switch (step.action) {
+    case "ClearAndDraw":
+    case "Roll":
+    case "Reroll":
+    case "FinishRoll":
+      return q(".dkm-fieldmat-plain");
+    case "Pass":
+    case "DeclareBlockers":
+    case "DeclareAttackers":
+      return q(".dkm-attack-strip");
+    default:
+      return null;
+  }
+}
+
+interface Box { left: number; top: number; width: number; height: number }
+const same = (a: Box | null, b: Box | null) =>
+  a === b || (!!a && !!b && Math.abs(a.left - b.left) < 1 && Math.abs(a.top - b.top) < 1 && Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1);
+
+// A loop drawn round it by hand: starts and ends past each other at the top.
+// Kept on the screen when the thing runs to its edges.
+function ringPath(b: Box, pad: number): string {
+  const l = Math.max(3, b.left - pad), r = Math.min(window.innerWidth - 3, b.left + b.width + pad);
+  const t = b.top - pad, e = Math.min(window.innerHeight - 3, b.top + b.height + pad);
+  const c = Math.min(26, (e - t) / 2, (r - l) / 2);
+  const m = l + (r - l) * 0.6;
+  return `M${m} ${t + 1}L${l + c} ${t + 2}Q${l} ${t + 1} ${l + 1} ${t + c}L${l} ${e - c}Q${l + 1} ${e} ${l + c} ${e - 1}`
+    + `L${r - c} ${e}Q${r + 1} ${e - 1} ${r} ${e - c}L${r - 1} ${t + c}Q${r} ${t - 1} ${r - c} ${t - 2}L${l + (r - l) * 0.42} ${t - 4}`;
+}
+
+/** Taps the guide always lets through: its own, the menu, a keyword's meaning, the end. */
+const ALWAYS = ".dkt-note, .dkt-intro, .screen-menu, .rules-keyword, .keyword-preview, .dk-gameover-backdrop";
+const NOTE_ROOM = 150;
+
+export function TutorialCoach({ game, busy }: { game: GameState; busy: boolean }) {
+  const step = game.tutorial;
+  const [begun, setBegun] = useState(game.turnNumber !== 1);
+  const [aim, setAim] = useState<{ box: Box; tap: string; key: string } | null>(null);
+  const [nudge, setNudge] = useState(0);
+  const [quiet, setQuiet] = useState(false);
+  const el = useRef<HTMLElement | null>(null);
+  const tapped = useRef<{ key: string; el: HTMLElement; at: number } | null>(null);
+  const aimKey = useRef<string | null>(null);
+  aimKey.current = aim?.key ?? null;
+  const noteRef = useRef<HTMLDivElement>(null);
+  const [noteTop, setNoteTop] = useState<number | null>(null);
+  const live = !!step && begun && !game.gameOver;
+
+  // The page moves under the note (dice fly, cards settle, it scrolls), so
+  // look again a few times a second rather than on any one event.
+  useEffect(() => {
+    if (!live || !step) return;
+    let scrolledFor: HTMLElement | null = null;
+    const look = () => {
+      const next = busy ? null : aimAt(step, game);
+      // Just tapped: put the pencil away while it happens.
+      if (next && tapped.current?.key === `${step.id}|${next.tap}` && tapped.current.el === next.el && Date.now() - tapped.current.at < (step.action === "Roll" || step.action === "Reroll" ? 6000 : 2500)) {
+        el.current = null;
+        setAim(null);
+        setQuiet(true);
+        return;
+      }
+      setQuiet(false);
+      el.current = next?.el ?? null;
+      if (!next) {
+        setAim(null);
+        return;
+      }
+      const r = next.el.getBoundingClientRect();
+      const box = { left: r.left, top: r.top, width: r.width, height: r.height };
+      const key = `${step.id}|${next.tap}`;
+      setAim((old) => (old && old.key === key && same(old.box, box) ? old : { box, tap: next.tap, key }));
+      if (scrolledFor !== next.el && next.el.closest(".dkm-bottom-bar")) {
+        const subject = subjectOf(step)?.getBoundingClientRect();
+        const h = noteRef.current?.offsetHeight ?? 0;
+        if (h > 0) scrolledFor = next.el;
+        if (h > 0 && subject) {
+          const top = q(".dkm-header")?.getBoundingClientRect().bottom ?? 0;
+          const off = Math.min(subject.bottom - (r.top - h - 40), subject.top - top - 24);
+          if (off > 2) window.scrollBy({ top: off, behavior: "smooth" });
+        }
+      } else if (scrolledFor !== next.el && !next.el.closest(".dkm-sheet")) {
+        scrolledFor = next.el;
+        const top = q(".dkm-header")?.getBoundingClientRect().bottom ?? 0;
+        const bottom = q(".dkm-bottom-bar")?.getBoundingClientRect().top ?? window.innerHeight;
+        // Down against the bottom bar, so the note fits above it.
+        const off = r.bottom > bottom - 12 || r.top < top + 12 || (r.top - top < NOTE_ROOM && bottom - r.bottom < NOTE_ROOM)
+          ? r.bottom - (bottom - 16) : 0;
+        if (Math.abs(off) > 2) window.scrollBy({ top: off, behavior: "smooth" });
+      }
+    };
+    const first = window.setTimeout(look, 250);
+    const timer = window.setInterval(look, 160);
+    window.addEventListener("scroll", look, { passive: true });
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(timer);
+      window.removeEventListener("scroll", look);
+    };
+  }, [live, step, game, busy]);
+
+  // Only the ringed thing can be tapped.
+  useEffect(() => {
+    if (!step || game.gameOver) return;
+    const guard = (e: MouseEvent) => {
+      const t = e.target;
+      if (!(t instanceof Element) || t.closest(ALWAYS)) return;
+      if (el.current?.contains(t)) {
+        if (aimKey.current) tapped.current = { key: aimKey.current, el: el.current, at: Date.now() };
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      setNudge((n) => n + 1);
+    };
+    document.addEventListener("click", guard, true);
+    document.addEventListener("contextmenu", guard, true);
+    return () => {
+      document.removeEventListener("click", guard, true);
+      document.removeEventListener("contextmenu", guard, true);
+    };
+  }, [step, game.gameOver]);
+
+  // The note goes above what it points at, or below if there's no room.
+  useLayoutEffect(() => {
+    const h = noteRef.current?.offsetHeight ?? 0;
+    const top = (q(".dkm-header")?.getBoundingClientRect().bottom ?? 0) + 8;
+    const bottom = (q(".dkm-bottom-bar")?.getBoundingClientRect().top ?? window.innerHeight) - 8;
+    if (!aim) {
+      setNoteTop(Math.max(top, bottom - h));
+      return;
+    }
+    const above = aim.box.top - h - 30;
+    const below = aim.box.top + aim.box.height + 30;
+    // No room for the arrow either side: whichever end hides less of it.
+    const hidden = (at: number) => Math.max(0, Math.min(at + h, aim.box.top + aim.box.height) - Math.max(at, aim.box.top));
+    const low = Math.max(top, bottom - h);
+    setNoteTop(above >= top ? above : below + h <= bottom ? below : hidden(top) <= hidden(low) ? top : low);
+  }, [aim, step?.say, live]);
+
+  if (!step || game.gameOver) return null;
+  if (!begun) {
+    return (
+      <div className="dkm-overlay-backdrop">
+        <div className="dkm-sheet dkt-intro">
+          <h2>Learn by playing</h2>
+          <p>You're halfway through a game. Your creatures are dice, and they're the ones nearest you. Your opponent's are across the table.</p>
+          <p>They have <b>{(game.yourPlayerId === game.playerTwo.id ? game.playerOne : game.playerTwo).life} life</b> left. Bring it to 0 and you win.</p>
+          <p className="dkt-hand">I'll point. You play.</p>
+          <button type="button" className="dkm-primary-btn" onClick={() => setBegun(true)}><span>Start</span></button>
+        </div>
+      </div>
+    );
+  }
+
+  const h = noteRef.current?.offsetHeight ?? 0;
+  const pointsDown = !!aim && noteTop !== null && noteTop + h <= aim.box.top;
+  const pointsUp = !!aim && noteTop !== null && noteTop >= aim.box.top + aim.box.height;
+  const tipX = aim ? aim.box.left + aim.box.width / 2 : 0;
+  const pad = 7;
+  return (
+    <div className="dkt" aria-live="polite">
+      {aim && (
+        <svg className="dkt-marks" aria-hidden="true" key={aim.key}>
+          <path className="dkt-ring-under" d={ringPath(aim.box, pad)} />
+          <path className="dkt-ring" pathLength={100} d={ringPath(aim.box, pad)} />
+          {(pointsDown || pointsUp) && noteTop !== null && (() => {
+            const from = pointsDown ? noteTop + h - 2 : noteTop + 2;
+            const to = pointsDown ? aim.box.top - pad - 3 : aim.box.top + aim.box.height + pad + 3;
+            const s = pointsDown ? 1 : -1;
+            const x0 = Math.min(Math.max(tipX + 26, 40), window.innerWidth - 40);
+            return (
+              <path className="dkt-arrow" d={`M${x0} ${from}Q${x0 - 2} ${(from + to) / 2} ${tipX} ${to}M${tipX - 3} ${to - 11 * s}L${tipX} ${to}L${tipX + 11} ${to - 5 * s}`} />
+            );
+          })()}
+        </svg>
+      )}
+      <div ref={noteRef} className="dkt-note" style={noteTop === null || (quiet && !aim) ? { visibility: "hidden" } : { top: noteTop }}>
+        <div key={nudge} className={nudge ? "dkt-nudge" : undefined}>
+          <p>{step.say}</p>
+          {aim && <b>{aim.tap}</b>}
+        </div>
+      </div>
+    </div>
+  );
+}

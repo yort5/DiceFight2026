@@ -834,3 +834,19 @@
     transform: translateX(-50%);
   }
 }
+
+/* Under "Learn to play": the way past it. */
+.dk-mobile .dkh-skip {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--dkm-ink) 35%, transparent);
+  background: none;
+  color: var(--dkm-ink);
+  font: 400 16px/1.2 var(--body);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

@@ -175,6 +175,7 @@ public sealed class PlayerAccounts(IGameRecordSink? store, ILogger<PlayerAccount
                     foreach (var (card, count) in theirs.Dice) mine.Dice[card] = mine.Dice.GetValueOrDefault(card) + count;
                     mine.PacksOpened += theirs.PacksOpened;
                     mine.TradeIns += theirs.TradeIns;
+                    mine.TutorialDone |= theirs.TutorialDone;
                     // A starter both had stays counted twice - those dice
                     // were really added to each.
                     foreach (var champion in theirs.Starters.Except(mine.Starters)) mine.Starters.Add(champion);
@@ -244,7 +245,7 @@ public sealed class PlayerAccounts(IGameRecordSink? store, ILogger<PlayerAccount
             Coins = DiceKingdomPacks.StartingCoins,
             LastDailyDate = today ?? DateOnly.FromDateTime((clock ?? TimeProvider.System).GetUtcNow().UtcDateTime).ToString("yyyy-MM-dd"),
         };
-        foreach (var seat in player.Games.Where(g => g.EndedUtc is not null).SelectMany(g => g.Seats).Where(s => s.Token is not null && !s.Bot))
+        foreach (var seat in player.Games.Where(g => g.EndedUtc is not null && g.Mode != "tutorial").SelectMany(g => g.Seats).Where(s => s.Token is not null && !s.Bot))
             AddStarter(player, seat.ChampionId);
         return collection;
     }
@@ -328,6 +329,16 @@ public sealed class PlayerAccounts(IGameRecordSink? store, ILogger<PlayerAccount
         collection.GameCoinsToday += paid;
         collection.Coins += paid;
         return paid;
+    }
+
+    // The tutorial pays for a first pack, once.
+    private int PayTutorialCoins(PlayerAccount player)
+    {
+        var collection = Collection(player);
+        if (collection.TutorialDone) return 0;
+        collection.TutorialDone = true;
+        collection.Coins += DiceKingdomPacks.PackPrice;
+        return DiceKingdomPacks.PackPrice;
     }
 
     // Coins for solving a Daily Puzzle: PuzzleCoins, the first solve of
@@ -488,7 +499,7 @@ public sealed class PlayerAccounts(IGameRecordSink? store, ILogger<PlayerAccount
 
         }
         var owners = session.SeatOwners.Values.Distinct().Count();
-        game.Mode = session.PuzzleId is not null ? "puzzle" : session.BossId is not null ? "boss" : session.BotSeats.Count > 0 ? "computer" : owners > 1 ? "online" : "local";
+        game.Mode = session.PuzzleId == DiceFight.V2.Data.Tutorial.Id ? "tutorial" : session.PuzzleId is not null ? "puzzle" : session.BossId is not null ? "boss" : session.BotSeats.Count > 0 ? "computer" : owners > 1 ? "online" : "local";
         game.BossId = session.BossId;
         game.PuzzleId = session.PuzzleId;
         var others = session.SeatOwners.Where(kv => kv.Value != owner.Id).Select(kv => Get(kv.Value)?.Name).FirstOrDefault(n => n is not null);
@@ -505,12 +516,15 @@ public sealed class PlayerAccounts(IGameRecordSink? store, ILogger<PlayerAccount
             game.Result = human.Count == 1 && state.WinnerId is not null ? (human[0].SeatId == state.WinnerId ? "win" : "loss") : null;
             // Only now: which seat the computer played is known for sure
             // once it has asked for a move (BotSeat), not at the start.
-            foreach (var seat in human) AddStarter(owner, seat.ChampionId);
+            // (Not for the tutorial: the Champion was lent.)
+            if (game.Mode != "tutorial")
+                foreach (var seat in human) AddStarter(owner, seat.ChampionId);
             // Settled once: Touch runs again on later visits to the game.
             if (session.BossId is { } bossId && game.Result is not null && game.BossResult is null)
                 game.BossResult = SettleBoss(owner, bossId, game.Result == "win");
             // A puzzle pays only for solving it, once a day (PayPuzzleCoins).
             game.CoinsEarned ??= !endingNow || game.Mode == "local" || human.Count == 0 ? 0
+                : game.Mode == "tutorial" ? (game.Result == "win" ? PayTutorialCoins(owner) : 0)
                 : session.PuzzleId is not null ? (game.Result == "win" ? PayPuzzleCoins(owner) : 0)
                 : PayGameCoins(owner);
         }

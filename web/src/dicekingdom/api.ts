@@ -178,4 +178,6 @@ async function puzzleRequest<T>(path: string, method = "GET"): Promise<T> {
 export const puzzles = {
   today: () => puzzleRequest<PuzzleToday>("/today"),
   play: () => puzzleRequest<CreatedGame>("/today/play", "POST"),
+  // The walk-through for a new player (TutorialCoach.tsx).
+  tutorial: () => puzzleRequest<CreatedGame>("/tutorial/play", "POST"),
 };

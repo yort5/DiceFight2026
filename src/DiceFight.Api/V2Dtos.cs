@@ -264,7 +264,9 @@ public sealed record V2GameStateDto(
     string? FirstPlayerId = null,
     int TurnNumber = 0,
     // A Daily Puzzle: what it is, and the fact shown once it's solved.
-    V2PuzzleDto? Puzzle = null)
+    V2PuzzleDto? Puzzle = null,
+    // The tutorial (Data/Tutorial.cs): what the player is told now.
+    Controllers.V2TutorialStepDto? Tutorial = null)
 {
     public static V2GameStateDto From(string gameId, GameState state, string? yourPlayerId = null, int version = 0) => new(
         gameId, state.ActivePlayerId, state.CurrentStep.ToString(), state.CurrentStepId,
