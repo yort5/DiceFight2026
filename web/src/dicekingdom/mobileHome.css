@@ -634,12 +634,12 @@
   transform: scale(0.98);
 }
 .dk-mobile .dks-start {
-  --lip: #561309;
+  --lip: #0f2a1e;
   width: 100%;
   height: 58px;
   margin-bottom: 4px;
   border-radius: 3px;
-  background: var(--claw);
+  background: var(--shell);
   box-shadow: 0 4px 0 var(--lip);
   color: var(--dkm-on-accent);
   font: 400 27px/1 var(--display);

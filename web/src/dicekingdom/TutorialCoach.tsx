@@ -4,7 +4,7 @@
 // die" into the taps that do it on this page - pick the die, press Field,
 // pay - and points at each in turn. Taps anywhere else are ignored, with a
 // nudge of the note, so there's no wandering off the path.
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import type { GameState, TutorialStep } from "./types";
 
 interface Aim {
@@ -127,7 +127,15 @@ function ringPath(b: Box, pad: number): string {
 const ALWAYS = ".dkt-note, .dkt-intro, .screen-menu, .rules-keyword, .keyword-preview, .dk-gameover-backdrop";
 const NOTE_ROOM = 150;
 
-export function TutorialCoach({ game, busy }: { game: GameState; busy: boolean }) {
+/** Let the knock-out's stamp land before explaining it. */
+const ASIDE_WAIT_MS = 1500;
+
+export function TutorialCoach({ game, busy, holdRef }: {
+  game: GameState;
+  busy: boolean;
+  /** Set while something is being explained, so the opponent waits. */
+  holdRef: RefObject<boolean>;
+}) {
   const step = game.tutorial;
   const [begun, setBegun] = useState(game.turnNumber !== 1);
   const [aim, setAim] = useState<{ box: Box; tap: string; key: string } | null>(null);
@@ -140,6 +148,18 @@ export function TutorialCoach({ game, busy }: { game: GameState; busy: boolean }
   const noteRef = useRef<HTMLDivElement>(null);
   const [noteTop, setNoteTop] = useState<number | null>(null);
   const live = !!step && begun && !game.gameOver;
+  // An explanation to read before the step itself.
+  const [read, setRead] = useState<string[]>([]);
+  const aside = step?.first && !read.includes(step.first.id) ? step.first : null;
+  const [asideReady, setAsideReady] = useState<string | null>(null);
+  const asideSince = useRef<{ id: string; at: number } | null>(null);
+  if (aside && asideSince.current?.id !== aside.id) asideSince.current = { id: aside.id, at: Date.now() };
+  useLayoutEffect(() => {
+    holdRef.current = !!aside && live;
+    return () => {
+      holdRef.current = false;
+    };
+  }, [aside, live, holdRef]);
 
   // The page moves under the note (dice fly, cards settle, it scrolls), so
   // look again a few times a second rather than on any one event.
@@ -147,7 +167,15 @@ export function TutorialCoach({ game, busy }: { game: GameState; busy: boolean }
     if (!live || !step) return;
     let scrolledFor: HTMLElement | null = null;
     const look = () => {
-      const next = busy ? null : aimAt(step, game);
+      if (aside && Date.now() - (asideSince.current?.at ?? 0) < ASIDE_WAIT_MS) {
+        el.current = null;
+        setAim(null);
+        return;
+      }
+      if (aside) setAsideReady(aside.id);
+      const [kind, id] = aside ? [aside.look.slice(0, aside.look.indexOf(":")), aside.look.slice(aside.look.indexOf(":") + 1)] : [];
+      const shown = aside ? q(kind === "pile" ? `[data-pile="${id}"]` : `.dkm-tile[data-fly-id="die:${id}"]`) : null;
+      const next = aside ? (shown ? { el: shown, tap: aside.id } : null) : busy ? null : aimAt(step, game);
       // Just tapped: put the pencil away while it happens.
       if (next && tapped.current?.key === `${step.id}|${next.tap}` && tapped.current.el === next.el && Date.now() - tapped.current.at < (step.action === "Roll" || step.action === "Reroll" ? 6000 : 2500)) {
         el.current = null;
@@ -156,7 +184,7 @@ export function TutorialCoach({ game, busy }: { game: GameState; busy: boolean }
         return;
       }
       setQuiet(false);
-      el.current = next?.el ?? null;
+      el.current = aside ? null : next?.el ?? null;
       if (!next) {
         setAim(null);
         return;
@@ -193,7 +221,7 @@ export function TutorialCoach({ game, busy }: { game: GameState; busy: boolean }
       window.clearInterval(timer);
       window.removeEventListener("scroll", look);
     };
-  }, [live, step, game, busy]);
+  }, [live, step, game, busy, aside]);
 
   // Only the ringed thing can be tapped.
   useEffect(() => {
@@ -228,13 +256,19 @@ export function TutorialCoach({ game, busy }: { game: GameState; busy: boolean }
     }
     // For the button in the bar: clear of the phases above it too.
     const inBar = aim.box.top > (q(".dkm-bottom-bar .dkm-phase-rail")?.getBoundingClientRect().top ?? Infinity);
+    // A die among others: clear of the whole tray it's in.
+    const tray = aside ? q(".dkm-phase-shell .dkm-fieldmat-plain")?.getBoundingClientRect() : undefined;
+    if (aside?.look.startsWith("die:") && tray && tray.bottom + 14 + h <= bottom) {
+      setNoteTop(tray.bottom + 14);
+      return;
+    }
     const above = Math.min(aim.box.top - h - 30, inBar ? bottom - h : Infinity);
     const below = aim.box.top + aim.box.height + 30;
     // No room for the arrow either side: whichever end hides less of it.
     const hidden = (at: number) => Math.max(0, Math.min(at + h, aim.box.top + aim.box.height) - Math.max(at, aim.box.top));
     const low = Math.max(top, bottom - h);
     setNoteTop(above >= top ? above : below + h <= bottom ? below : hidden(top) <= hidden(low) ? top : low);
-  }, [aim, step?.say, live]);
+  }, [aim, step?.say, aside, live]);
 
   if (!step || game.gameOver) return null;
   if (!begun) {
@@ -255,14 +289,16 @@ export function TutorialCoach({ game, busy }: { game: GameState; busy: boolean }
   const pointsDown = !!aim && noteTop !== null && noteTop + h <= aim.box.top;
   const pointsUp = !!aim && noteTop !== null && noteTop >= aim.box.top + aim.box.height;
   const tipX = aim ? aim.box.left + aim.box.width / 2 : 0;
-  const pad = 7;
+  // In the bar the phases sit right on top: a tight ring, and no arrow across them.
+  const inBar = !!aim && aim.box.top > (q(".dkm-bottom-bar .dkm-phase-rail")?.getBoundingClientRect().top ?? Infinity);
+  const pad = inBar ? 2 : 7;
   return (
     <div className="dkt" aria-live="polite">
       {aim && (
         <svg className="dkt-marks" aria-hidden="true" key={aim.key}>
           <path className="dkt-ring-under" d={ringPath(aim.box, pad)} />
           <path className="dkt-ring" pathLength={100} d={ringPath(aim.box, pad)} />
-          {(pointsDown || pointsUp) && noteTop !== null && (() => {
+          {!inBar && !aside?.look.startsWith("die:") && (pointsDown || pointsUp) && noteTop !== null && (() => {
             const from = pointsDown ? noteTop + h - 2 : noteTop + 2;
             const to = pointsDown ? aim.box.top - pad - 3 : aim.box.top + aim.box.height + pad + 3;
             const s = pointsDown ? 1 : -1;
@@ -273,10 +309,12 @@ export function TutorialCoach({ game, busy }: { game: GameState; busy: boolean }
           })()}
         </svg>
       )}
-      <div ref={noteRef} className="dkt-note" style={noteTop === null || (quiet && !aim) ? { visibility: "hidden" } : { top: noteTop }}>
+      <div ref={noteRef} className="dkt-note" style={noteTop === null || (quiet && !aim) || (aside && asideReady !== aside.id) ? { visibility: "hidden" } : { top: noteTop }}>
         <div key={nudge} className={nudge ? "dkt-nudge" : undefined}>
-          <p>{step.say}</p>
-          {aim && <b>{aim.tap}</b>}
+          <p>{(aside ?? step).say}</p>
+          {aside
+            ? <button type="button" className="dkt-ok" onClick={() => setRead((r) => [...r, aside.id])}>Got it</button>
+            : aim && <b>{aim.tap}</b>}
         </div>
       </div>
     </div>

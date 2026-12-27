@@ -226,6 +226,8 @@ export interface TutorialStep {
   dieIds: string[];
   lanes: Record<string, number>;
   blocks: BlockAssignment[];
+  /** Something that just happened, explained first. look: "pile:opp-prep" or "die:<id>". */
+  first?: { id: string; say: string; look: string } | null;
 }
 
 export interface PuzzleInfo {

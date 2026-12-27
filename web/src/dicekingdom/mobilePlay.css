@@ -17,15 +17,16 @@
 
 /* ---- Bottom action bar ---- */
 
-/* The one thing to press: the launch page's chunky orange jewel. */
+/* The one thing to press. Green (user, 2026-12-27: "red means something is
+   wrong to me"). */
 .dicekingdom.dk-mobile .dkm-primary-btn {
-  --lip: #561309;
+  --lip: #0f2a1e;
   --drop: 4px;
   height: 56px;
   margin-bottom: var(--drop);
   border: 0;
   border-radius: 3px;
-  background: var(--claw);
+  background: var(--shell);
   box-shadow: 0 var(--drop) 0 var(--lip), 0 calc(var(--drop) + 2px) 6px rgba(20, 8, 0, 0.45);
   transition: transform 0.09s ease, box-shadow 0.09s ease;
   -webkit-tap-highlight-color: transparent;
@@ -95,8 +96,30 @@
 /* The turn, along the bottom (2026-12-27): its phases over the button that
    moves through them, ruled off from whatever is picked above. */
 .dicekingdom.dk-mobile .dkm-bottom-bar {
-  gap: 6px;
-  padding-top: 4px;
+  gap: 2px;
+  padding: 0 12px calc(6px + env(safe-area-inset-bottom, 0px));
+}
+.dicekingdom.dk-mobile .dkm-bottom-bar .dkm-phase-pill {
+  height: 28px;
+}
+.dicekingdom.dk-mobile .dkm-bottom-bar .dkm-phase-ring {
+  inset: 1px -8px 2px;
+  height: calc(100% - 3px);
+}
+.dicekingdom.dk-mobile .dkm-primary-row :is(.dkm-primary-btn, .dkm-secondary-btn) {
+  --drop: 3px;
+  height: auto;
+  min-height: 44px;
+  padding-block: 3px;
+}
+.dicekingdom.dk-mobile .dkm-primary-row .dkm-primary-btn:disabled {
+  margin-bottom: 3px;
+}
+.dicekingdom.dk-mobile .dkm-primary-row .dkm-primary-btn span {
+  font-size: 21px;
+}
+.dicekingdom.dk-mobile .dkm-bottom-bar .dkm-inspect {
+  padding-top: 8px;
 }
 .dicekingdom.dk-mobile .dkm-bottom-bar .dkm-inspect {
   margin-bottom: 4px;
@@ -121,11 +144,11 @@
   text-align: left;
 }
 .dicekingdom.dk-mobile .dkm-primary-btn.is-next:not(:disabled) span {
-  font-size: 21px;
+  font-size: 19px;
   color: var(--dkm-ink);
 }
 .dicekingdom.dk-mobile .dkm-primary-btn.is-next:not(:disabled) small {
-  margin-top: 3px;
+  margin-top: 1px;
   color: var(--dkm-ink-2);
 }
 .dicekingdom.dk-mobile .dkm-primary-btn.is-next:active:not(:disabled) {
@@ -307,12 +330,12 @@
 }
 /* The Champion's power is a real action: a small orange jewel. */
 .dicekingdom.dk-mobile .dkm-power-btn {
-  --lip: #561309;
+  --lip: #0f2a1e;
   --drop: 3px;
   flex: none;
   margin-bottom: var(--drop);
   border: 0;
-  background: var(--claw);
+  background: var(--shell);
   box-shadow: 0 var(--drop) 0 var(--lip);
   color: var(--dkm-on-accent);
   transition: transform 0.09s ease, box-shadow 0.09s ease;
@@ -713,7 +736,7 @@
   font: 400 13px/1 var(--typed);
   color: var(--dkm-ink-dim);
 }
-/* Whose turn: orange for you, purple for them (the screen's wayfinding
+/* Whose turn: green for you, purple for them (the screen's wayfinding
    pair). If space runs out the title ellipsizes, not this. */
 .dicekingdom.dk-mobile .dkm-turn-flag {
   flex: 0 0 auto;
@@ -724,7 +747,7 @@
   white-space: nowrap;
 }
 .dicekingdom.dk-mobile .dkm-turn-flag.mine {
-  background: var(--claw);
+  background: var(--shell);
 }
 /* "Their turn", not the opponent's name: the name squeezed the title,
    and the purple nameplate right below says who. */
@@ -928,7 +951,7 @@
   font: 400 15px/1.45 var(--body);
 }
 .dicekingdom.dk-mobile .dk-gameover button.btn {
-  --lip: #561309;
+  --lip: #0f2a1e;
   --drop: 4px;
   display: block;
   width: 100%;
@@ -937,7 +960,7 @@
   padding: 0 16px;
   border: 0;
   border-radius: 3px;
-  background: var(--claw);
+  background: var(--shell);
   box-shadow: 0 var(--drop) 0 var(--lip);
   color: var(--dkm-on-accent);
   font: 400 24px/1 var(--display);
@@ -1542,6 +1565,18 @@
   margin-top: 5px;
   color: var(--pencil);
   font: italic 400 20px/1.15 var(--display);
+}
+.dicekingdom.dk-mobile .dkt-note .dkt-ok {
+  display: block;
+  min-height: 44px;
+  margin: 8px 0 0 auto;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--shell);
+  color: var(--dkm-on-accent);
+  font: 400 19px/1 var(--display);
+  pointer-events: auto;
 }
 .dicekingdom.dk-mobile .dkt-nudge {
   animation: dkt-nudge 0.3s;

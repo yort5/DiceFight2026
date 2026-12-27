@@ -28,7 +28,12 @@ public sealed record TutorialStep(
     // One or two short sentences: why, then what to tap.
     string Say,
     // What is to be done, as the engine takes it. Null: watch, or read on.
-    BotDecision? Do);
+    BotDecision? Do,
+    // Something that just happened, explained before going on.
+    TutorialAside? First = null);
+
+// Look: what to ring - "pile:opp-prep", or "die:<id>".
+public sealed record TutorialAside(string Id, string Say, string Look);
 
 public static class Tutorial
 {
@@ -101,7 +106,7 @@ public static class Tutorial
                     StepIds.StartOfTurn or StepIds.RollAndReroll => "Their turn. They draw and roll, just like you.",
                     StepIds.Main => "Now they bring out creatures and buy new dice.",
                     _ => "They might attack you.",
-                }, null);
+                }, null, BackFromPrep(state));
 
         if (state.ActivePlayerId != You)
         {
@@ -113,7 +118,7 @@ public static class Tutorial
         {
             case StepIds.StartOfTurn:
                 return first
-                    ? new("draw", "Every turn starts the same way: draw 4 dice from your bag. You can't choose which.", new(BotActionKind.ClearAndDraw, ""))
+                    ? new("draw", "Every turn starts the same way: randomly draw 4 dice from your bag.", new(BotActionKind.ClearAndDraw, ""))
                     : new("draw-again", "Your bag is empty, so your Used pile goes back into it. Draw 4, and look who's in there.", new(BotActionKind.ClearAndDraw, ""));
             case StepIds.RollAndReroll:
                 return Rolling(state, first);
@@ -130,6 +135,12 @@ public static class Tutorial
         }
     }
 
+    // Their draw, with the die the badger knocked out in it.
+    private static TutorialAside? BackFromPrep(GameState state) =>
+        state.ActivePlayerId == Them && state.DiceIn(Them, Zone.DiceFromPrep).FirstOrDefault() is { } back
+            ? new("back", "They drew 4 dice too, but they roll 5. This one is the Tardigrade you knocked out, back from their Prep area.", $"die:{back.Id}")
+            : null;
+
     private static readonly BotDecision Pass = new(BotActionKind.Pass, "");
 
     private static TutorialStep Rolling(GameState state, bool first)
@@ -137,7 +148,9 @@ public static class Tutorial
         if (state.DiceIn(You, Zone.DiceFromBag).Any() || state.DiceIn(You, Zone.DiceFromPrep).Any())
             return first
                 ? new("roll", "Three are Tardigrades, everyone's starting dice. The other is a Honey Badger you bought earlier. Roll them!", new(BotActionKind.Roll, ""))
-                : new("roll-again", "There it is: the Grizzly Bear you bought last turn. Roll!", new(BotActionKind.Roll, ""));
+                : new("roll-again", state.DiceIn(You, Zone.DiceFromPrep).Any()
+                        ? "There's the Grizzly Bear you bought, and your knocked-out Tardigrade is back from Prep. That's 5 dice. Roll!"
+                        : "There it is: the Grizzly Bear you bought last turn. Roll!", new(BotActionKind.Roll, ""));
         var dud = first ? state.DiceIn(You, Zone.ReservePool).FirstOrDefault(d => d.CardId is null && BotEnergy.Pips(state, d) == 1) : null;
         return dud is not null
             ? new("reroll", "Claw marks are energy, and energy pays for everything. One Tardigrade only rolled 1. You can reroll any dice once, so try that one again for 2.",
@@ -159,7 +172,10 @@ public static class Tutorial
             var bought = state.Dice.Any(d => d.OwnerId == You && d.CardId == DiceKingdomConfig.GrizzlyBear.Id && d.Zone != Zone.Unpurchased);
             if (!bought && bear is not null)
                 return new("buy", "You have 5 energy left, just enough for a Grizzly Bear. Buy one.",
-                    new(BotActionKind.Purchase, "") { DieId = bear.Id, EnergyDieIds = BotEnergy.Pick(state, energy, 5, "Claw") ?? [] });
+                    new(BotActionKind.Purchase, "") { DieId = bear.Id, EnergyDieIds = BotEnergy.Pick(state, energy, 5, "Claw") ?? [] },
+                    state.DiceIn(Them, Zone.PrepArea).Any(d => d.CardId is null)
+                        ? new("ko", "KO! Damage equal to its defense knocks a creature out. It isn't gone, though: it goes to their Prep area, and they get to roll it next turn.", "pile:opp-prep")
+                        : null);
             return new("to-attack", "Your new bear isn't in play. It waits in your Used pile until your bag runs out. Time to attack!", Pass);
         }
         foreach (var id in new[] { DiceKingdomConfig.GrizzlyBear.Id, DiceKingdomConfig.Wolverine.Id, DiceKingdomConfig.HoneyBadger.Id })
@@ -206,7 +222,7 @@ public static class Tutorial
         var used = state.DiceIn(You, Zone.OutOfPlay).Concat(state.DiceIn(You, Zone.UsedPile)).FirstOrDefault(d => d.CardId == DiceKingdomConfig.Wolverine.Id);
         var prep = state.DiceIn(You, Zone.PrepArea).FirstOrDefault();
         return used is not null && prep is not null
-            ? $"Wolverine got through, so it goes to your Used pile. Your {NameOf(state, prep)} was knocked out, but it isn't lost: you'll roll it again next turn."
+            ? $"Wolverine got through, so it goes to your Used pile. Your {NameOf(state, prep)} was knocked out, so it goes to your Prep area: you'll roll it again next turn."
             : "That's your turn done.";
     }
 

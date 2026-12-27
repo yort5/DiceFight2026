@@ -2184,6 +2184,7 @@ export function DiceKingdomMobilePage() {
   const blockAssignmentsRef = useRef(blockAssignments);
   blockAssignmentsRef.current = blockAssignments;
   const [stepsOpen, setStepsOpen] = useState(false);
+  const tutorialHoldRef = useRef(false);
   // Status cues' first-time legend: opens the first time any die shows a
   // cue (once per browser), and from the step pop-out after that.
   const [legendOpen, setLegendOpen] = useState(false);
@@ -2277,7 +2278,9 @@ export function DiceKingdomMobilePage() {
     if (!gameId) return;
     let cancelled = false;
     const timer = window.setInterval(async () => {
-      if (busyRef.current) return;
+      // (The server's opponent moves when it's asked: not while the
+      // tutorial is explaining something.)
+      if (busyRef.current || tutorialHoldRef.current) return;
       try {
         const latest = await api.getGame(gameId);
         if (cancelled || latest.version === gameVersion) return;
@@ -2798,7 +2801,7 @@ export function DiceKingdomMobilePage() {
   const trayReserve = trayOwnerDice.filter((d) => d.zone === "ReservePool");
   const trayRolled = step === "roll-and-reroll" && trayDrawn.length === 0;
   const hasRolledThisStep = step === "roll-and-reroll" && drawnZone.length === 0;
-  const { steps: chainSteps, index: chainIndex } = chainFor(phase, step, hasRolledThisStep || rerollUsedThisStep, game.dice, game.activePlayerId, cardsById);
+  const { steps: chainSteps, index: chainIndex } = chainFor(phase, step, trayRolled || rerollUsedThisStep, game.dice, game.activePlayerId, cardsById);
 
   function unpurchasedFor(dice: Die[]): Map<string, Die[]> {
     const map = new Map<string, Die[]>();
@@ -3233,7 +3236,7 @@ export function DiceKingdomMobilePage() {
     // They passed priority to you: one Global (from the rail), or pass.
     primaryLabel = "Pass";
     primaryMovesOn = true;
-    primaryNote = `${oppPlayer.name} passed - use one Global, or pass`;
+    primaryNote = "They passed. Use one Global, or pass too";
     primaryRun = () => run(() => api.pass(game.gameId));
   } else if (isYourTurn && game.priorityPlayerId && !havePriority) {
     primaryLabel = "Waiting…";
@@ -3467,7 +3470,7 @@ export function DiceKingdomMobilePage() {
       }}
     >
       <EnergyBadgeOutlineDefs />
-      {game.tutorial && <TutorialCoach key={`tutorial-${game.gameId}`} game={game} busy={busy} />}
+      {game.tutorial && <TutorialCoach key={`tutorial-${game.gameId}`} game={game} busy={busy} holdRef={tutorialHoldRef} />}
       <FirstPlayerFlip key={game.gameId} game={game} you={vsComputer ? game.playerOne.id : you} />
       <GameOverOverlay
         game={game}

@@ -64,12 +64,12 @@ public sealed class PuzzlesController(V2GameStore store) : ControllerBase
 
 // What the tutorial says now and what it wants done: the web page points at it.
 public sealed record V2TutorialStepDto(string Id, string Say, string? Action, IReadOnlyList<string> DieIds,
-    IReadOnlyDictionary<string, int> Lanes, IReadOnlyList<V2BlockAssignment> Blocks)
+    IReadOnlyDictionary<string, int> Lanes, IReadOnlyList<V2BlockAssignment> Blocks, TutorialAside? First)
 {
     public static V2TutorialStepDto From(TutorialStep step) => new(step.Id, step.Say, step.Do?.Kind.ToString(),
         step.Do is not { } d ? [] : d.DieId is { } one ? [one] : [.. d.DieIds],
         step.Do?.AttackerLanes ?? new Dictionary<string, int>(),
-        step.Do?.Blocks.Select(b => new V2BlockAssignment(b.AttackerId, b.BlockerId)).ToList() ?? []);
+        step.Do?.Blocks.Select(b => new V2BlockAssignment(b.AttackerId, b.BlockerId)).ToList() ?? [], step.First);
 }
 
 public sealed record V2PuzzleTodayDto(string Id, string Title, string Goal, string Date, bool SolvedToday, int Coins);

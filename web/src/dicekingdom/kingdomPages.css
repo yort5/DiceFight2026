@@ -162,7 +162,7 @@
   opacity: 1;
 }
 
-/* A block of ink on its own edge; the page's main move is red. */
+/* A block of ink on its own edge; the page's main move is green. */
 .dicekingdom.dkp button.btn {
   --a: var(--text-h);
   --lip: #000;
@@ -188,8 +188,8 @@
   box-shadow: 0 1px 0 var(--lip);
 }
 .dicekingdom.dkp button.btn:is(.is-go, .is-boss, .is-gold) {
-  --a: var(--claw);
-  --lip: #561309;
+  --a: var(--shell);
+  --lip: #0f2a1e;
 }
 .dicekingdom.dkp button.btn.is-blue {
   --a: var(--wing);

@@ -27,6 +27,11 @@ public class TutorialTests(Xunit.Abstractions.ITestOutputHelper output)
             var owner = BotDriver.DecisionOwner(state);
             if (owner == Them)
             {
+                if (Tutorial.Next(state).First is { } seen && told?.Any(t => t.Id == seen.Id) == false)
+                {
+                    told.Add(new(seen.Id, seen.Say));
+                    if (state.DiceIn(Them, Zone.DiceFromBag).Count() != 4 || state.DiceIn(Them, Zone.DiceFromPrep).Count() != 1) return "they roll 4 dice and the one back from Prep";
+                }
                 if (DiceKingdomBot.Decide(state, Them) is not { } theirs) return "the computer had no move";
                 try { driver.Apply(Them, theirs); } catch (InvalidOperationException e) { return $"the computer was refused: {e.Message}"; }
                 if (theirs.Kind == BotActionKind.DeclareBlockers && Tutorial.FirstTurn(state) && theirs.Blocks.Count != 1) return "turn one: they block exactly one of two";
@@ -35,6 +40,7 @@ public class TutorialTests(Xunit.Abstractions.ITestOutputHelper output)
             }
             var step = Tutorial.Next(state);
             if (step.Do is null) return $"'{step.Id}' gives the player nothing to do";
+            if (step.First is { } first) told?.Add(new(first.Id, first.Say));
             told?.Add(new(step.Id, step.Say));
 
             // What has to be true for the words to be.
@@ -100,8 +106,8 @@ public class TutorialTests(Xunit.Abstractions.ITestOutputHelper output)
         }
         output.WriteLine(string.Join("\n", told.Select(t => $"{t.Id}: {t.Say}")));
         // Every beat, once, in order.
-        Assert.Equal(["draw", "roll", "reroll", "field", "target", "buy", "to-attack", "attack", "damage", "end", "block", "draw-again", "roll-again", "keep"],
-            told.Select(t => t.Id).Take(14));
+        Assert.Equal(["draw", "roll", "reroll", "field", "target", "ko", "buy", "to-attack", "attack", "damage", "end", "back", "block", "draw-again", "roll-again", "keep"],
+            told.Select(t => t.Id).Take(16));
         Assert.All(told, t => Assert.True(t.Say.Length <= 170, $"'{t.Id}' says too much for one note: {t.Say}"));
     }
 }

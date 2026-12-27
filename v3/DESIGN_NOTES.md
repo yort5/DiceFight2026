@@ -6597,3 +6597,17 @@ right away... a lot like the daily puzzle."
   - "Phase" for Draw / Roll / Main / Attack / End in everything a player
     reads; "step" is left for the parts inside one (attackers, blockers,
     actions). Checks: turnbar-check.js (320 and 375).
+- **Second look** (user, same day: "I like the green better than the red for
+  buttons - generally red means something is wrong to me", "compact that area
+  as much as possible"):
+  - Every press-this button is green now (match, setup, side pages, end
+    screen), and so is the "Your turn" flag. Red is left for damage, Claw
+    energy and the pencil.
+  - The bottom bar is as short as a 44px touch target allows: phases 28px,
+    button 44px.
+  - The tutorial says "randomly draw 4 dice". It also stops twice to explain,
+    with a "Got it" (`TutorialStep.First`): the KO'd Tardigrade goes to
+    their Prep area, and on their turn it's ringed as the fifth die they
+    roll. The opponent waits while that's up. Your own Tardigrade back from
+    Prep is pointed out too.
+  - The opponent's turn said "Reroll" before they had rolled. Fixed.
