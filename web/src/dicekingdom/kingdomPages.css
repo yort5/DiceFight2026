@@ -998,7 +998,7 @@
     transform: scale(1.07);
   }
 }
-/* The sealed pack: it hangs there breathing until you tear it. */
+/* The sealed pack: it hangs there breathing until you open it. */
 .dkp .dkk-packstage,
 .dkp .dkk-reveal {
   --glow: #ffcf8a;
@@ -1061,35 +1061,15 @@
 }
 .dkp .dkk-bigpack {
   position: relative;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 10px;
-  width: min(56vw, 214px);
-  aspect-ratio: 3 / 4.1;
+  display: block;
+  width: min(60vw, 232px);
   margin-bottom: 34px;
-  background: linear-gradient(90deg, rgba(60, 35, 8, 0.22), transparent 8% 92%, rgba(60, 35, 8, 0.28)), #b98f58;
-  box-shadow: 0 22px 26px -10px rgba(10, 3, 0, 0.85), 0 3px 5px rgba(10, 3, 0, 0.5);
-  color: #231b14;
   animation:
     dkk-arrive 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) backwards,
     dkk-hang 2.6s ease-in-out 0.5s infinite;
 }
-/* The packet's label. */
-.dkp .dkk-bigpack::before {
-  content: "";
-  position: absolute;
-  inset: 25% 12% 12%;
-  border: 1.5px solid #4d3418;
-  outline: 5px solid #ece2ca;
-  background: #ece2ca;
-}
-.dkp .dkk-bigpack > :is(svg, b) {
-  position: relative;
-  translate: 0 14%;
-}
-.dkp .dkk-bigpack b {
-  font: 400 32px/1 var(--display);
+.dkp .dkk-bigpack .dkh-envelope {
+  filter: drop-shadow(0 16px 14px rgba(10, 3, 0, 0.7));
 }
 @keyframes dkk-arrive {
   from {
@@ -1105,68 +1085,87 @@
     transform: translateY(-9px) rotate(1.5deg);
   }
 }
-/* Its folded top; it's what tears off. */
-.dkp .dkk-strip {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -1px;
-  height: 17%;
-  background: linear-gradient(transparent calc(100% - 2px), #7a5930 0), #a67c47;
-  transform-origin: 100% 100%;
-}
 /* Asked, and waiting on the server. */
 .dkp .dkk-packstage.is-asked:not(.is-tearing) .dkk-bigpack {
   animation: dkk-shake 0.3s ease-in-out infinite;
 }
-.dkp .is-tearing .dkk-strip {
-  animation: dkk-strip 0.62s cubic-bezier(0.5, 0, 0.7, 0.4) forwards;
+/* Opening: the string slips off, the flap goes over, the cards come up,
+   the envelope drops away. */
+.dkp .is-tearing .dke-string {
+  stroke-dasharray: 100;
+  animation: dke-untie 0.3s ease-in forwards;
 }
-@keyframes dkk-strip {
-  45% {
-    transform: rotate(9deg);
-    opacity: 1;
+.dkp .is-tearing .dke-tie {
+  animation: dke-gone 0.1s linear 0.28s forwards;
+}
+.dkp .is-tearing .dke-flap-down {
+  transform-origin: 60px 20.5px;
+  animation: dke-lift 0.16s ease-in 0.3s forwards;
+}
+.dkp .is-tearing .dke-flap-up {
+  visibility: visible;
+  transform: scaleY(0);
+  transform-origin: 60px 21px;
+  animation: dke-over 0.18s ease-out 0.46s forwards;
+}
+.dkp .is-tearing .dke-cards {
+  visibility: visible;
+  animation: dke-rise 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.1) 0.56s forwards;
+}
+@keyframes dke-untie {
+  to {
+    stroke-dashoffset: -100;
   }
-  100% {
-    transform: translate(130px, -170px) rotate(75deg);
+}
+@keyframes dke-gone {
+  to {
     opacity: 0;
+  }
+}
+@keyframes dke-lift {
+  to {
+    transform: scaleY(0);
+  }
+}
+@keyframes dke-over {
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes dke-rise {
+  to {
+    transform: translateY(-62px);
   }
 }
 .dkp .is-tearing .dkk-bigpack {
-  animation: dkk-empty 0.78s ease-in forwards;
+  animation: dkk-empty 1.15s ease-in forwards;
 }
 @keyframes dkk-empty {
-  12% {
-    transform: rotate(-3deg) scale(0.97);
-  }
-  38% {
-    transform: rotate(2deg) scale(1.06);
-    filter: brightness(1.25);
-  }
-  50% {
-    transform: scale(1.02);
+  0%,
+  74% {
+    transform: none;
     opacity: 1;
   }
   100% {
-    transform: translateY(45vh) scale(0.85);
+    transform: translateY(45vh) scale(0.9);
     opacity: 0;
   }
 }
-/* Light out of the torn top - the colour of the best card inside. */
+/* Light out of the open top - the colour of the best card inside. */
 .dkp .dkk-beam {
   position: absolute;
   left: 50%;
   bottom: 50%;
   width: min(120vw, 560px);
   height: 62vh;
-  background: radial-gradient(closest-side at 50% 100%, #fff 0%, var(--glow) 28%, transparent 100%);
+  background: radial-gradient(50% 100% at 50% 100%, color-mix(in srgb, var(--glow) 60%, #fff) 0%, color-mix(in srgb, var(--glow) 65%, transparent) 30%, transparent 100%);
   clip-path: polygon(38% 100%, 62% 100%, 100% 0, 0 0);
   opacity: 0;
   transform: translateX(-50%) scaleY(0.1);
   transform-origin: 50% 100%;
 }
 .dkp .is-tearing .dkk-beam {
-  animation: dkk-beam 0.78s ease-out 0.12s forwards;
+  animation: dkk-beam 0.75s ease-out 0.46s backwards;
 }
 @keyframes dkk-beam {
   45% {

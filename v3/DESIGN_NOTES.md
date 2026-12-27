@@ -6512,3 +6512,14 @@ about OnFieldRecycleCost; blocks still counted a KO at full value.
   4,800 games at each of four strengths): bots don't build around Phoenix.
 - GameRecords: --all-seats also lists what today's bot would do differently
   from the bot that played, and disagreements say who blocks whom.
+
+**2026-12-27** (user: "Giant centipede art looked like a Chinese dragon.
+Also, with the new look let's make the packs look like manila envelopes"):
+- Giant Centipede's art was a face from a Japanese print of a centipede
+  monster; now Scolopendra heros from an 1865 American plate (CREDITS.txt).
+- `Envelope` (kingdomArt.tsx) draws a pack everywhere: the home, the Card
+  Packs page, the opening. Opening one: the string slips off, the flap goes
+  over, the cards come up, the envelope drops away (1.15 s, was 0.78).
+- The light out of the pack in its best card's colour had never shown - a
+  closest-side gradient centred on its own edge has no size. It does now.
+- The sparks are in the journal's colours. Check: envelope.js.

@@ -21,7 +21,7 @@ import { OPPONENT_PICKS, PLAYSTYLES, championLabel, usePowerText, type ChampionC
 import { CUSTOM_TEAM_PICK, pendingCustomTeam, type CustomTeam } from "./customTeams";
 import { ChampionArt, hasChampionArt } from "./championArt";
 import { EnergyBadge } from "./icons";
-import { BOSS_FACES, BackIcon, BuilderIcon, CheckIcon, Line, tone } from "./kingdomArt";
+import { BOSS_FACES, BackIcon, BuilderIcon, CheckIcon, Envelope, Line, tone } from "./kingdomArt";
 import { ago, useResumeGames, type Resumed } from "./lobby";
 import { players, type BossLadder, type Collection, type Me } from "./player";
 import { puzzles } from "./api";
@@ -321,7 +321,7 @@ export function MobileHome({ error, onResume }: {
                 : `${collection.packPrice - collection.coins} more ${collection.packPrice - collection.coins === 1 ? "coin" : "coins"} to a pack`}
             </b>
           </span>
-          <span className={`dkh-packet${packReady ? " is-ready" : ""}`} aria-hidden="true"><i>Set 1</i></span>
+          <span className={`dkh-packet${packReady ? " is-ready" : ""}`} aria-hidden="true"><Envelope label="Set 1" /></span>
         </Go>
         <Rule />
 

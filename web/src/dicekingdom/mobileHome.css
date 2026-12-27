@@ -285,26 +285,12 @@
   height: 100%;
   object-fit: cover;
 }
-/* A pack is a paper packet, like seeds come in. */
+/* A pack is an envelope (kingdomArt.tsx Envelope). */
 .dk-mobile .dkh-packet {
   flex: none;
-  position: relative;
-  width: 74px;
-  height: 96px;
+  width: 80px;
   margin-right: 4px;
-  background: linear-gradient(#a67c47 20px, #7a5930 20px 21px, #b98f58 21px);
-  box-shadow: 2px 4px 6px rgba(50, 34, 16, 0.45);
   rotate: 4deg;
-}
-.dk-mobile .dkh-packet i {
-  position: absolute;
-  inset: 33px 9px 12px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #4d3418;
-  background: #ece2ca;
-  color: #231b14;
-  font: 400 21px/1 var(--display);
 }
 .dk-mobile .dkh-packet.is-ready {
   animation: dkh-wiggle 2.6s ease-in-out 1.5s infinite;
@@ -721,23 +707,27 @@
 }
 :is(.dk-mobile, .dkp) .dkh-pack {
   position: absolute;
-  top: 30px;
-  right: 22px;
-  width: 76px;
-  height: 98px;
-  background: linear-gradient(#a67c47 20px, #7a5930 20px 21px, #b98f58 21px);
-  box-shadow: 2px 4px 7px rgba(50, 34, 16, 0.5);
+  top: 24px;
+  right: 20px;
+  width: 80px;
   rotate: -4deg;
 }
-:is(.dk-mobile, .dkp) .dkh-pack i {
-  position: absolute;
-  inset: 33px 9px 12px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #4d3418;
-  background: #ece2ca;
-  color: #231b14;
-  font: 400 22px/1 var(--display);
+.dkh-envelope {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(2px 4px 4px rgba(50, 34, 16, 0.5));
+}
+/* Stamped on. */
+.dkh-envelope .dke-label {
+  fill: #a8321f;
+  font: 400 24px/1 var(--typed);
+  transform: translateY(28px) rotate(-5deg);
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.dkh-envelope :is(.dke-flap-up, .dke-cards) {
+  visibility: hidden; /* till it's opened */
 }
 
 @keyframes dkh-rise {

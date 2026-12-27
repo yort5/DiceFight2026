@@ -1,7 +1,7 @@
 // Opening a pack. Until 2026-12-25 it played itself: a wobble, a fade, and
 // six thumbnails turning over on a fixed beat, a Super Rare no differently
 // from a Common ("still feels a little lackluster", user). Now you open it:
-// tap to tear the foil, then the cards come up one at a time, big enough to
+// tap to open the envelope, then the cards come up one at a time, big enough to
 // read, a tap apiece. The lucky one is last and holds its breath before it
 // turns; a Rare or Super Rare lights the room. Then all six, laid out.
 //
@@ -10,7 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { Painting, hasPainting } from "./cardArt";
 import { FullArtCard, rarityLabel } from "./FullArtCard";
 import { CHARACTER_ICONS } from "./icons";
-import { CoinIcon, PawIcon } from "./kingdomArt";
+import { CoinIcon, Envelope, PawIcon } from "./kingdomArt";
 import type { PulledCard, Rarity } from "./player";
 import { playSound, type SoundName } from "./sound";
 import type { CardDef } from "./types";
@@ -153,9 +153,9 @@ function sparks(host: HTMLElement | null, colors: string[], count: number, reach
 const SPARKS: Record<PulledCard["rarity"], { colors: string[]; count: number; reach: number }> = {
   Common: { colors: [], count: 0, reach: 0 },
   Basic: { colors: [], count: 0, reach: 0 },
-  Uncommon: { colors: ["#7fe0a4", "#d8ffe6"], count: 12, reach: 170 },
-  Rare: { colors: ["#6fb6ff", "#d7ecff", "#ffffff"], count: 34, reach: 260 },
-  SuperRare: { colors: ["#ffd45f", "#fff3c4", "#ff9d5c", "#ff8ad8", "#8ad0ff"], count: 80, reach: 380 },
+  Uncommon: { colors: ["#5c9a72", "#d5e4c8"], count: 12, reach: 170 },
+  Rare: { colors: ["#4f83b0", "#c7d9e8", "#f3e6c8"], count: 34, reach: 260 },
+  SuperRare: { colors: ["#d9a02c", "#f3d98a", "#a8321f", "#f3e6c8"], count: 80, reach: 380 },
 };
 
 const FLIP_MS = 420;
@@ -258,7 +258,7 @@ function Reveal({ order, cards, onDone }: { order: PulledCard[]; cards: Map<stri
   );
 }
 
-const TEAR_MS = 780;
+const TEAR_MS = 1150;
 
 // Over the whole screen (2026-11-12, user, on an iPhone SE: "I heard the
 // sound effects, but I didn't see the pack being opened. Seems like it
@@ -278,7 +278,7 @@ export function PackOpening({ pulled, cards, packSet, coins, price, quick, setQu
   // Quick as it was when this pack was opened - ticking the box is for the next one.
   const [fast] = useState(quick);
   const [skipped, setSkipped] = useState(false);
-  // Tapped - maybe before the server has answered; it tears once it has.
+  // Tapped - maybe before the server has answered; it opens once it has.
   const [asked, setAsked] = useState(quick);
   const [torn, setTorn] = useState(false);
   const [seenAll, setSeenAll] = useState(false);
@@ -293,7 +293,7 @@ export function PackOpening({ pulled, cards, packSet, coins, price, quick, setQu
   useEffect(() => {
     if (!tearing) return;
     playSound("packTear");
-    const burst = window.setTimeout(() => sparks(sparkHost.current, ["#ffd45f", "#ff9ad0", "#fff8ec"], 30, 240), 300);
+    const burst = window.setTimeout(() => sparks(sparkHost.current, ["#d9b26a", "#f3e6c8", "#a8321f"], 30, 240), 620);
     const timer = window.setTimeout(() => setTorn(true), fast ? TEAR_MS * 0.6 : TEAR_MS);
     return () => {
       window.clearTimeout(burst);
@@ -340,12 +340,10 @@ export function PackOpening({ pulled, cards, packSet, coins, price, quick, setQu
             <span className="dkk-beam" aria-hidden="true" />
             <div ref={sparkHost} className="dkk-sparks" aria-hidden="true" />
             <span className="dkk-bigpack" aria-hidden="true">
-              <PawIcon size={64} />
-              <b>{packSet}</b>
-              <i className="dkk-strip" />
+              <Envelope label={packSet} />
             </span>
-            <button type="button" className="dkk-tap" autoFocus disabled={asked} onClick={() => setAsked(true)} aria-label="Tear the pack open">
-              <span className={asked ? "" : "is-on"}>Tap to tear it open</span>
+            <button type="button" className="dkk-tap" autoFocus disabled={asked} onClick={() => setAsked(true)} aria-label="Open the envelope">
+              <span className={asked ? "" : "is-on"}>Tap to open it</span>
             </button>
           </div>
         )}
