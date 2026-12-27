@@ -6592,8 +6592,8 @@ right away... a lot like the daily puzzle."
     Reserve), Done buying & fielding, Attack with 2 / Don't attack, Block
     with 1 / Don't block, Resolve Damage, Pass - is an outline with an
     arrow, at the right, the same height so the bar never moves. Skip Attack
-    is an underlined word. The header is one line, so the board gained
-    about 25px on an SE.
+    is an underlined word. The header is one line, which
+    makes up for the taller bar (about 10px more board on an SE).
   - "Phase" for Draw / Roll / Main / Attack / End in everything a player
     reads; "step" is left for the parts inside one (attackers, blockers,
     actions). Checks: turnbar-check.js (320 and 375).
