@@ -285,7 +285,7 @@
   height: 100%;
   object-fit: cover;
 }
-/* A pack is an envelope (kingdomArt.tsx Envelope). */
+/* A pack is an envelope (envelope.tsx). */
 .dk-mobile .dkh-packet {
   flex: none;
   width: 80px;
@@ -687,7 +687,7 @@
   bottom: 0;
   width: 120px;
 }
-:is(.dk-mobile, .dkp) .dkh-art-pack img {
+:is(.dk-mobile, .dkp) .dkh-art-pack > img {
   position: absolute;
   width: 52px;
   height: 68px;
@@ -695,12 +695,12 @@
   box-shadow: 0 2px 5px rgba(50, 34, 16, 0.5);
   object-fit: cover;
 }
-:is(.dk-mobile, .dkp) .dkh-art-pack img.is-a {
+:is(.dk-mobile, .dkp) .dkh-art-pack > img.is-a {
   top: 6px;
   right: 62px;
   rotate: -15deg;
 }
-:is(.dk-mobile, .dkp) .dkh-art-pack img.is-b {
+:is(.dk-mobile, .dkp) .dkh-art-pack > img.is-b {
   top: 0;
   right: 6px;
   rotate: 11deg;
@@ -712,22 +712,54 @@
   width: 80px;
   rotate: -4deg;
 }
-.dkh-envelope {
+/* The envelope (envelope.tsx): layers on one 540x720 canvas, any width. */
+.dke {
+  position: relative;
   display: block;
   width: 100%;
-  overflow: visible;
-  filter: drop-shadow(2px 4px 4px rgba(50, 34, 16, 0.5));
+  aspect-ratio: 3 / 4;
+  container-type: inline-size;
+  -webkit-user-select: none;
+  user-select: none;
 }
-/* Stamped on. */
-.dkh-envelope .dke-label {
-  fill: #a8321f;
-  font: 400 24px/1 var(--typed);
-  transform: translateY(28px) rotate(-5deg);
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
+.dke img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  border: 0;
+  box-shadow: none;
 }
-.dkh-envelope :is(.dke-flap-up, .dke-cards) {
-  visibility: hidden; /* till it's opened */
+.dke .dke-button {
+  left: 42.6%;
+  top: 22.9%;
+  width: 14.8%;
+}
+/* The flap folded up: its fold along the envelope's top edge. */
+.dke .dke-open {
+  top: auto;
+  bottom: 98.4%;
+}
+/* Stamped on, the ink not quite taking everywhere. */
+.dke-label {
+  position: absolute;
+  left: 50%;
+  top: 72%;
+  padding: 0.12em 0.4em 0;
+  border: 0.07em solid;
+  border-radius: 0.1em;
+  color: #9a2a1a;
+  font: 400 12cqw/1.05 var(--typed);
+  white-space: nowrap;
+  mix-blend-mode: multiply;
+  transform: translate(-50%, -50%) rotate(-5deg);
+  -webkit-mask: url("./assets/journal/env-ink.webp") 0 0 / 60cqw;
+  mask: url("./assets/journal/env-ink.webp") 0 0 / 60cqw;
+}
+:is(.dkh-packet, .dkh-pack) .dke {
+  filter: drop-shadow(1px 3px 4px rgba(50, 34, 16, 0.55));
 }
 
 @keyframes dkh-rise {

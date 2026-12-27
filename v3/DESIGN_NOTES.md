@@ -6523,3 +6523,14 @@ Also, with the new look let's make the packs look like manila envelopes"):
 - The light out of the pack in its best card's colour had never shown - a
   closest-side gradient centred on its own edge has no size. It does now.
 - The sparks are in the journal's colours. Check: envelope.js.
+- **The envelope again, and cards that come out of it** (user, same day:
+  "it could be more like the style around it - still looks a little
+  cartoonish. And instead of flipping the cards, could we have them come out
+  of the envelope as they are revealed?"). It's rendered paper now
+  (tools/art/envelope.py: fibres, folds, shadows, twisted string), in layers
+  that `envelope.tsx` stacks. Opened, it drops to the foot of the screen and
+  stays: each card rises between its back and its front, face up; the
+  caption and the pack so far are written on the front. A Rare or Super Rare
+  comes slowly - its rim first, a pause - and the glow, its name and its
+  picture in the row wait until it's out. Nothing flips any more: Quick
+  open, Skip and trades slide their cards into place too.

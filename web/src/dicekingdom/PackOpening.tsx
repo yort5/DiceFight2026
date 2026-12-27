@@ -1,16 +1,19 @@
 // Opening a pack. Until 2026-12-25 it played itself: a wobble, a fade, and
 // six thumbnails turning over on a fixed beat, a Super Rare no differently
 // from a Common ("still feels a little lackluster", user). Now you open it:
-// tap to open the envelope, then the cards come up one at a time, big enough to
-// read, a tap apiece. The lucky one is last and holds its breath before it
-// turns; a Rare or Super Rare lights the room. Then all six, laid out.
+// tap to open the envelope, then the cards slide up out of it one at a time,
+// face up and big enough to read, a tap apiece (2026-12-27, user: "instead of
+// flipping the cards, could we have them come out of the envelope as they are
+// revealed?"). The lucky one is last and the envelope shivers before it comes;
+// a Rare or Super Rare comes slowly and lights the room. Then all six, laid out.
 //
 // Skip goes straight to the six; Quick open does that for every pack.
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { EnvelopeBack, EnvelopeFront } from "./envelope";
 import { Painting, hasPainting } from "./cardArt";
 import { FullArtCard, rarityLabel } from "./FullArtCard";
 import { CHARACTER_ICONS } from "./icons";
-import { CoinIcon, Envelope, PawIcon } from "./kingdomArt";
+import { CoinIcon, PawIcon } from "./kingdomArt";
 import type { PulledCard, Rarity } from "./player";
 import { playSound, type SoundName } from "./sound";
 import type { CardDef } from "./types";
@@ -25,8 +28,8 @@ function revealOrder(pulled: PulledCard[]): PulledCard[] {
 
 const SEALED_MS = 450;
 
-// How the cards turn over: one at a time with a beat before the last
-// ("full"), all inside a second ("quick"), or already face up ("done").
+// How the cards are laid out: one at a time with a beat before the last
+// ("full"), all inside a second ("quick"), or together ("done").
 type Pace = "full" | "quick" | "done";
 
 export function OpenedPack({ pulled, cards, pace = "full", onDone }: {
@@ -35,7 +38,7 @@ export function OpenedPack({ pulled, cards, pace = "full", onDone }: {
   pace?: Pace;
   onDone?: () => void;
 }) {
-  // A short sealed beat, then turned over one at a time; a tap turns the rest.
+  // A short beat, then laid down one at a time; a tap lays the rest.
   const order = useMemo(() => revealOrder(pulled), [pulled]);
   const [shown, setShown] = useState(pace === "done" ? order.length : 0);
   const [sealed, setSealed] = useState(pace === "full" && order.length > 1);
@@ -53,9 +56,9 @@ export function OpenedPack({ pulled, cards, pace = "full", onDone }: {
   useEffect(() => {
     if (shown === 0 || pace === "done") return;
     const rarity = order[shown - 1].rarity;
-    // Quick: one flip for the lot, and still the fanfare for a rare one.
+    // Quick: one sound for the lot, and still the fanfare for a rare one.
     if (pace === "quick" && shown > 1 && rarity !== "SuperRare" && rarity !== "Rare") return;
-    playSound("cardFlip");
+    playSound("cardSlide");
     if (FANFARE[rarity]) playSound(FANFARE[rarity], 200);
   }, [shown, order, pace]);
   const allUp = shown >= order.length;
@@ -65,7 +68,7 @@ export function OpenedPack({ pulled, cards, pace = "full", onDone }: {
 
   return (
     <div
-      className={`dk-pack-opened${sealed ? " sealed" : ""}`}
+      className={`dk-pack-opened${pace === "done" ? " is-dealt" : ""}`}
       onClick={() => {
         setSealed(false);
         setShown(order.length);
@@ -75,15 +78,11 @@ export function OpenedPack({ pulled, cards, pace = "full", onDone }: {
         const card = cards.get(p.cardId);
         const up = i < shown;
         return (
-          <div key={i} className={`dk-pack-card full dk-rarity-${p.rarity}${up ? " up" : ""}`} aria-hidden={!up}>
-            <div className="dk-pack-card-inner">
-              <div className="dk-pack-card-back"><PawIcon size={34} /></div>
-              <div className="dk-pack-card-front">
-                <FullArtCard card={card} rarity={p.rarity} foil={p.rarity === "Rare" || p.rarity === "SuperRare"}>
-                  <span className={`dk-pack-owned${p.new ? " new" : ""}`}>{p.new ? "New!" : `×${p.owned}`}</span>
-                </FullArtCard>
-              </div>
-            </div>
+          <div key={i} className={`dk-pack-card full dk-rarity-${p.rarity}${up ? " up" : ""}`} aria-hidden={!up}
+            style={{ ["--i" as string]: i } as CSSProperties}>
+            <FullArtCard card={card} rarity={p.rarity} foil={p.rarity === "Rare" || p.rarity === "SuperRare"}>
+              <span className={`dk-pack-owned${p.new ? " new" : ""}`}>{p.new ? "New!" : `×${p.owned}`}</span>
+            </FullArtCard>
           </div>
         );
       })}
@@ -158,26 +157,45 @@ const SPARKS: Record<PulledCard["rarity"], { colors: string[]; count: number; re
   SuperRare: { colors: ["#d9a02c", "#f3d98a", "#a8321f", "#f3e6c8"], count: 80, reach: 380 },
 };
 
-const FLIP_MS = 420;
+// How long a card takes to come out: a big one makes you wait for it.
+const riseMs = (big: boolean) => (big ? 1000 : 460);
 // The lucky card's held breath - the same whatever it is, so it gives nothing away.
 const HOLD_MS = 950;
 
-/** The cards one at a time. `onDone` once the last has been seen and tapped away. */
-function Reveal({ order, cards, onDone }: { order: PulledCard[]; cards: Map<string, CardDef>; onDone: () => void }) {
+/**
+ * The envelope, and the cards coming out of it. Sealed until `live`; then it
+ * drops to the foot of the stage and stays there, the caption and the pack
+ * so far on its front, and each card rises from behind that front.
+ * `onDone` once the last has been seen and tapped away.
+ */
+function Reveal({ order, cards, packSet, live, opening, asked, best, onOpen, onDone }: {
+  /** null while the server is still dealing. */
+  order: PulledCard[] | null;
+  cards: Map<string, CardDef>;
+  packSet: string;
+  live: boolean;
+  opening: boolean;
+  asked: boolean;
+  best: PulledCard["rarity"];
+  onOpen: () => void;
+  onDone: () => void;
+}) {
   const [at, setAt] = useState(0);
-  // Each card comes in face down ("in"), the last one waits ("hold"), then it's up.
+  // Each card starts inside ("in"), the last one waits ("hold"), then it's out.
   const [face, setFace] = useState<"in" | "hold" | "up">("in");
   const sparkHost = useRef<HTMLDivElement>(null);
   // Before this, a tap is the tail of the last one, not a wish to move on.
   const readyAt = useRef(0);
-  const pulled = order[at];
-  const card = cards.get(pulled.cardId);
-  const last = at === order.length - 1;
-  const big = isBig(pulled.rarity);
+  const pulled = live && order ? order[at] : null;
+  const rarity = pulled?.rarity ?? best;
+  const last = !!order && at === order.length - 1;
+  const big = !!pulled && isBig(pulled.rarity);
 
   useEffect(() => {
+    if (!live) return;
     if (face === "in") {
-      const timer = window.setTimeout(() => setFace(last ? "hold" : "up"), at === 0 ? 380 : 230);
+      // The first waits for the envelope to settle, the rest for the one before to leave.
+      const timer = window.setTimeout(() => setFace(last ? "hold" : "up"), at === 0 ? 430 : 170);
       return () => window.clearTimeout(timer);
     }
     if (face === "hold") {
@@ -185,19 +203,24 @@ function Reveal({ order, cards, onDone }: { order: PulledCard[]; cards: Map<stri
       const timer = window.setTimeout(() => setFace("up"), HOLD_MS);
       return () => window.clearTimeout(timer);
     }
-    playSound("cardFlip");
-    const fanfare = FANFARE[pulled.rarity];
-    // Lands as the card's face comes round.
-    if (fanfare) playSound(fanfare, FLIP_MS / 2);
-    readyAt.current = performance.now() + (big ? 1100 : 280);
-    const { colors, count, reach } = SPARKS[pulled.rarity];
-    const timer = window.setTimeout(() => sparks(sparkHost.current, colors, count, reach), FLIP_MS / 2);
-    return () => window.clearTimeout(timer);
-  }, [face, at, last, big, pulled.rarity]);
-
-  function next() {
-    if (face !== "up" || performance.now() < readyAt.current) return;
     playSound("cardSlide");
+    const out = riseMs(big);
+    // Lands as the card is all the way out.
+    const fanfare = FANFARE[rarity];
+    if (fanfare) playSound(fanfare, out * 0.75);
+    readyAt.current = performance.now() + (big ? out + 500 : 330);
+    const { colors, count, reach } = SPARKS[rarity];
+    const timer = window.setTimeout(() => sparks(sparkHost.current, colors, count, reach), out * 0.75);
+    return () => window.clearTimeout(timer);
+  }, [live, face, at, last, big, rarity]);
+
+  function tap() {
+    if (!live) {
+      // Not `disabled` meanwhile: that would drop the keyboard's focus.
+      if (!asked) onOpen();
+      return;
+    }
+    if (face !== "up" || performance.now() < readyAt.current) return;
     if (last) onDone();
     else {
       setAt(at + 1);
@@ -205,43 +228,42 @@ function Reveal({ order, cards, onDone }: { order: PulledCard[]; cards: Map<stri
     }
   }
 
-  const up = face === "up";
+  const up = live && face === "up";
+  const leaving = live && order && at > 0 && face !== "up" ? order[at - 1] : null;
+  const state = !live ? `is-sealed${opening ? " is-tearing" : ""}${asked ? " is-asked" : ""}` : `is-live is-${face}`;
+  const cardOut = (p: PulledCard, key: number, className: string) => (
+    <div key={key} className={`dkk-out is-reveal dk-rarity-${p.rarity} ${className}`} aria-hidden={className !== "up"}>
+      <FullArtCard card={cards.get(p.cardId)} rarity={p.rarity} foil={isBig(p.rarity)} large />
+    </div>
+  );
   return (
-    <div className={`dkk-reveal is-${pulled.rarity} is-${face}${big && up ? " is-big" : ""}`}>
+    <div className={`dkk-reveal is-${rarity} ${state}${big && up ? " is-big" : ""}`}>
       {big && up && <span className="dkk-flash" aria-hidden="true" />}
       <div className="dkk-reveal-card">
         <span className="dkk-rays" aria-hidden="true" />
+        <EnvelopeBack><span className="dkk-beam" /></EnvelopeBack>
+        {leaving && cardOut(leaving, at - 1, "is-leaving")}
+        {pulled && cardOut(pulled, at, up ? "up" : "")}
+        <EnvelopeFront label={packSet} />
         <div ref={sparkHost} className="dkk-sparks" aria-hidden="true" />
-        {/* What's still to come, under this one. */}
-        {Array.from({ length: Math.min(3, order.length - 1 - at) }, (_, i) => (
-          <span key={i} className="dkk-under" style={{ ["--n" as string]: i + 1 } as CSSProperties} aria-hidden="true" />
-        ))}
-        <div key={at} className={`dk-pack-card full is-reveal dk-rarity-${pulled.rarity}${up ? " up" : ""}`}>
-          <div className="dk-pack-card-inner">
-            <div className="dk-pack-card-back"><PawIcon size={84} /></div>
-            <div className="dk-pack-card-front">
-              <FullArtCard card={card} rarity={pulled.rarity} foil={big} large />
-            </div>
-          </div>
-        </div>
       </div>
-      <p className={`dkk-caption dk-rarity-${pulled.rarity}`} aria-live="polite">
-        {up && (
+      <p className={`dkk-caption dk-rarity-${rarity}`} aria-live="polite">
+        {up && pulled && (
           <>
             <b>{rarityLabel(pulled.rarity)}{pulled.rarity === "SuperRare" ? "!" : ""}</b>
             <span className={pulled.new ? "is-new" : ""}>
-              <span className="dkh-visually-hidden">{card?.name}. </span>
+              <span className="dkh-visually-hidden">{cards.get(pulled.cardId)?.name}. </span>
               {pulled.new ? "New to your collection!" : `You have ×${pulled.owned}`}
             </span>
           </>
         )}
       </p>
-      <ol className="dkk-tray" aria-label="This pack so far">
-        {order.map((p, i) => {
-          const seen = i < at || (i === at && up);
-          const Icon = CHARACTER_ICONS[p.cardId];
+      <ol className="dkk-tray" aria-label="This pack so far" aria-hidden={!live}>
+        {(live && order ? order : Array.from({ length: 6 }, () => null)).map((p, i) => {
+          const seen = p && (i < at || (i === at && up));
+          const Icon = p && CHARACTER_ICONS[p.cardId];
           return (
-            <li key={i} className={`dk-rarity-${p.rarity}${seen ? " is-seen" : ""}${i === at ? " is-now" : ""}`}>
+            <li key={i} className={`${p ? `dk-rarity-${p.rarity}` : ""}${seen ? " is-seen" : ""}${i === at ? " is-now" : ""}`}>
               {seen ? (
                 hasPainting(p.cardId) ? <Painting cardId={p.cardId} crop="icon" alt={cards.get(p.cardId)?.name ?? ""} /> : Icon ? <Icon size={22} /> : null
               ) : (
@@ -251,14 +273,18 @@ function Reveal({ order, cards, onDone }: { order: PulledCard[]; cards: Map<stri
           );
         })}
       </ol>
-      <button type="button" className="dkk-tap" autoFocus onClick={next} aria-label={last ? "See the whole pack" : "Next card"}>
-        <span className={up ? "is-on" : ""}>{last ? "Tap to see them all" : "Tap for the next card"}</span>
+      <button type="button" className="dkk-tap" autoFocus aria-disabled={!live && asked} onClick={tap}
+        aria-label={!live ? "Open the envelope" : last ? "See the whole pack" : "Next card"}>
+        <span className={up || (!live && !asked) ? "is-on" : ""}>
+          {!live ? "Tap to open it" : last ? "Tap to see them all" : "Tap for the next card"}
+        </span>
       </button>
     </div>
   );
 }
 
-const TEAR_MS = 1150;
+// The string slips off, the flap goes over.
+const TEAR_MS = 760;
 
 // Over the whole screen (2026-11-12, user, on an iPhone SE: "I heard the
 // sound effects, but I didn't see the pack being opened. Seems like it
@@ -284,7 +310,6 @@ export function PackOpening({ pulled, cards, packSet, coins, price, quick, setQu
   const [seenAll, setSeenAll] = useState(false);
   const [done, setDone] = useState(false);
   const markDone = useCallback(() => setDone(true), []);
-  const sparkHost = useRef<HTMLDivElement>(null);
   const order = useMemo(() => (pulled ? revealOrder(pulled) : null), [pulled]);
   const tearing = asked && !!pulled && !torn && !skipped;
   const best = pulled?.some((p) => p.rarity === "SuperRare") ? "SuperRare" : pulled?.some((p) => p.rarity === "Rare") ? "Rare" : "Common";
@@ -293,13 +318,11 @@ export function PackOpening({ pulled, cards, packSet, coins, price, quick, setQu
   useEffect(() => {
     if (!tearing) return;
     playSound("packTear");
-    const burst = window.setTimeout(() => sparks(sparkHost.current, ["#d9b26a", "#f3e6c8", "#a8321f"], 30, 240), 620);
-    const timer = window.setTimeout(() => setTorn(true), fast ? TEAR_MS * 0.6 : TEAR_MS);
+    const timer = window.setTimeout(() => setTorn(true), TEAR_MS);
     return () => {
-      window.clearTimeout(burst);
       window.clearTimeout(timer);
     };
-  }, [tearing, fast]);
+  }, [tearing]);
   // The page behind stays put.
   useEffect(() => {
     const root = document.documentElement;
@@ -333,19 +356,9 @@ export function PackOpening({ pulled, cards, packSet, coins, price, quick, setQu
       <div className="dkk-opening-stage">
         {stage === "all" && pulled ? (
           <OpenedPack pulled={pulled} cards={cards} pace={skipped || seenAll ? "done" : "quick"} onDone={markDone} />
-        ) : stage === "reveal" && order ? (
-          <Reveal order={order} cards={cards} onDone={() => setSeenAll(true)} />
         ) : (
-          <div className={`dkk-packstage is-${best}${tearing ? " is-tearing" : ""}${asked ? " is-asked" : ""}`}>
-            <span className="dkk-beam" aria-hidden="true" />
-            <div ref={sparkHost} className="dkk-sparks" aria-hidden="true" />
-            <span className="dkk-bigpack" aria-hidden="true">
-              <Envelope label={packSet} />
-            </span>
-            <button type="button" className="dkk-tap" autoFocus disabled={asked} onClick={() => setAsked(true)} aria-label="Open the envelope">
-              <span className={asked ? "" : "is-on"}>Tap to open it</span>
-            </button>
-          </div>
+          <Reveal order={order} cards={cards} packSet={packSet} live={stage === "reveal"} opening={tearing} asked={asked} best={best}
+            onOpen={() => setAsked(true)} onDone={() => setSeenAll(true)} />
         )}
       </div>
       <div className="dkk-opening-foot">

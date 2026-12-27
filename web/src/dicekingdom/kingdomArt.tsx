@@ -3,6 +3,7 @@
 // `:is(.dk-mobile, .dkp)`.
 import type { CSSProperties, ReactNode } from "react";
 import { paintingSrc } from "./cardArt";
+import { Envelope } from "./envelope";
 
 // ---- Small line icons (24 grid, currentColor) ----
 
@@ -70,44 +71,6 @@ export const BOSS_FACES: Record<string, string> = {
   "xmen-colossus": "DK-EYE-06", // Basilisk
   sidekicks: "THOR036", // Moose
 };
-
-/**
- * A pack: a manila envelope, its flap tied down with string round two paper
- * buttons (user, 2026-12-27: "let's make the packs look like manila
- * envelopes"). The parts have classes so opening one (kingdomPages.css,
- * .is-tearing) can undo the string, lift the flap and raise the cards: the
- * flap is drawn twice, down in front of the cards and up behind them.
- */
-export function Envelope({ label }: { label: string }) {
-  return (
-    <svg className="dkh-envelope" viewBox="0 0 120 160" aria-hidden="true">
-      <path className="dke-flap-up" d="M3 22 20 -22Q22 -26 27 -26H93Q98 -26 100 -22L117 22Z" fill="#d3a95f" stroke="#8f6a2e" strokeWidth="1" />
-      <path d="M2 21H118V157H2Z" fill="#b98d46" />
-      <g className="dke-cards">
-        <rect x="18" y="30" width="78" height="110" rx="4" fill="#7a2a1e" stroke="#3f120b" transform="rotate(-3 57 85)" />
-        <rect x="23" y="27" width="78" height="110" rx="4" fill="#7a2a1e" stroke="#3f120b" transform="rotate(2.5 62 82)" />
-        <rect x="21" y="25" width="78" height="110" rx="4" fill="#7a2a1e" stroke="#3f120b" />
-        <rect x="25.5" y="29.5" width="69" height="101" rx="2" fill="none" stroke="#d9b26a" strokeWidth="1.4" />
-      </g>
-      {/* The front: a sheet folded over at the sides and foot. */}
-      <path d="M2 20.5H118V155Q118 158 115 158H5Q2 158 2 155Z" fill="#e0bb74" stroke="#8f6a2e" strokeWidth="1" />
-      <path d="M2.5 157 46 112H74L117.5 157M8.5 21V151M111.5 21V151" fill="none" stroke="#a67c3a" strokeWidth="1" opacity="0.55" />
-      <text className="dke-label" x="60" y="104" textAnchor="middle">{label}</text>
-      <g className="dke-flap-down">
-        <path d="M2.5 20.5 19 66Q21 71 26 71H94Q99 71 101 66L117.5 20.5Z" fill="#000" opacity="0.18" transform="translate(0 2.5)" />
-        <path d="M2.5 20.5 19 66Q21 71 26 71H94Q99 71 101 66L117.5 20.5Z" fill="#e8c581" stroke="#8f6a2e" strokeWidth="1" />
-      </g>
-      <g className="dke-tie">
-        <circle cx="60" cy="58" r="6.5" fill="#a8321f" stroke="#6d1a0e" />
-        <circle cx="60" cy="83" r="6.5" fill="#a8321f" stroke="#6d1a0e" />
-        <path className="dke-string" pathLength={100} d="M53 58C52 49 68 49 67 58C66 66 54 74 53 83C52 92 68 92 67 83C66 74 54 66 53 58C53 51 66 51 66.500 58C66 67 55 75 54 83C54 91 66 91 70 86L78 95"
-          fill="none" stroke="#f3e6c8" strokeWidth="1.7" strokeLinecap="round" />
-        <circle cx="60" cy="58" r="1.8" fill="#d9b26a" />
-        <circle cx="60" cy="83" r="1.8" fill="#d9b26a" />
-      </g>
-    </svg>
-  );
-}
 
 /** A pack with two cards beside it, for a corner of the page. */
 export function PackArt() {

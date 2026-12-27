@@ -5427,18 +5427,9 @@
   0% { background-position: 120% 0; }
   60%, 100% { background-position: -30% 0; }
 }
-.dk-packs .dk-pack-opened.sealed .dk-pack-card-back {
-  animation: dkSealed 0.45s ease-in-out;
-}
-@keyframes dkSealed {
-  0%, 100% { transform: none; }
-  25% { transform: translateY(-3px) rotate(-1.5deg); }
-  75% { transform: translateY(-1px) rotate(1.5deg); }
-}
 @media (prefers-reduced-motion: reduce) {
   .dk-packs .dk-pack-card-front::after,
   .dk-packs .dk-coll-card::after { animation: none; }
-  .dk-packs .dk-pack-opened.sealed .dk-pack-card-back { animation: none; }
 }
 
 /* /dice-kingdom/art-test (ArtTestPage.tsx) - delete with the page. */
@@ -5597,7 +5588,7 @@
   border-radius: 8px;
 }
 
-/* In the pack: the card is the flip's front face. */
+/* A pack's cards, laid out: each slides up into its place. */
 .dk-packs .dk-pack-opened:has(.dk-pack-card.full) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
@@ -5605,15 +5596,24 @@
 .dk-packs .dk-pack-card.full {
   aspect-ratio: 5 / 7;
 }
-.dk-packs .dk-pack-card.full .dk-pack-card-front {
-  display: block;
-  padding: 0;
-  border: 0;
-  background: none;
+.dk-packs .dk-pack-card.full:not(.up) {
+  visibility: hidden;
+}
+.dk-packs .dk-pack-card.full.up {
+  animation: dk-laid 0.35s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+.dk-packs .dk-pack-opened.is-dealt .dk-pack-card.full.up {
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+@keyframes dk-laid {
+  from {
+    opacity: 0;
+    transform: translateY(44px) rotate(3deg);
+  }
 }
 .dk-packs .dk-pack-card.full .dk-fullcard {
   height: 100%;
-  box-sizing: border-box; /* or the flip face cuts off its right and bottom edges */
+  box-sizing: border-box;
 }
 .dk-packs .dk-trade-result .dk-pack-opened:has(.dk-pack-card.full) {
   grid-template-columns: minmax(0, 180px);

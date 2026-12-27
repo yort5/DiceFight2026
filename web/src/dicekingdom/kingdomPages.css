@@ -990,16 +990,8 @@
   width: min(100%, 560px, max(230px, (100dvh - 210px) * 1.07 + 20px));
   margin: 0;
 }
-.dkp .dkk-opening .dk-pack-card.up {
-  animation: dkk-pop 0.45s ease;
-}
-@keyframes dkk-pop {
-  50% {
-    transform: scale(1.07);
-  }
-}
-/* The sealed pack: it hangs there breathing until you open it. */
-.dkp .dkk-packstage,
+/* The envelope and what comes out of it: a card's place, and the envelope
+   under it - its front holding the caption and the pack so far. */
 .dkp .dkk-reveal {
   --glow: #ffcf8a;
   position: relative;
@@ -1009,11 +1001,9 @@
   width: 100%;
   height: 100%;
 }
-.dkp .dkk-packstage.is-Rare,
 .dkp .dkk-reveal.is-Rare {
   --glow: #a9c4da;
 }
-.dkp .dkk-packstage.is-SuperRare,
 .dkp .dkk-reveal.is-SuperRare {
   --glow: #ffcf7a;
 }
@@ -1021,7 +1011,7 @@
   --glow: #b9d3b0;
 }
 /* The rays and the beam run off every edge; the screen mustn't slide after them. */
-.dkp .dkk-opening:has(.dkk-packstage, .dkk-reveal) {
+.dkp .dkk-opening:has(.dkk-reveal) {
   overflow: hidden;
 }
 /* The whole stage takes the tap; the words sit at the bottom of it. */
@@ -1059,17 +1049,51 @@
 .dkp .dkk-tap span.is-on {
   opacity: 0.8;
 }
-.dkp .dkk-bigpack {
-  position: relative;
-  display: block;
-  width: min(60vw, 232px);
-  margin-bottom: 34px;
+/* Both halves of the envelope move as one; the cards pass between them. */
+.dkp .dkk-reveal-card > .dke {
+  position: absolute;
+  left: 50%;
+  top: calc(100% - 9px);
+  z-index: 1;
+  width: max(calc(var(--h) * 0.775), min(272px, 86vw));
+  margin-left: calc(max(calc(var(--h) * 0.775), min(272px, 86vw)) / -2);
+  transition: translate 0.42s cubic-bezier(0.3, 0, 0.25, 1);
+  pointer-events: none;
+}
+.dkp .dkk-reveal-card > .dke.is-back {
+  filter: drop-shadow(0 14px 14px rgba(10, 3, 0, 0.75));
+}
+.dkp .dkk-reveal-card > .dke.is-front {
+  z-index: 3;
+}
+/* The front's shadow on the card behind it. */
+.dkp .is-live .dke.is-front::before {
+  content: "";
+  position: absolute;
+  inset: auto 13% 99.2%;
+  height: 9px;
+  background: linear-gradient(transparent, rgba(30, 12, 0, 0.42));
+}
+/* Sealed, it's in the middle of the table. */
+.dkp .dkk-reveal.is-sealed .dkk-reveal-card > .dke {
+  translate: 0 calc(var(--h) * -0.86);
   animation:
     dkk-arrive 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) backwards,
     dkk-hang 2.6s ease-in-out 0.5s infinite;
 }
-.dkp .dkk-bigpack .dkh-envelope {
-  filter: drop-shadow(0 16px 14px rgba(10, 3, 0, 0.7));
+.dkp .is-sealed :is(.dkk-caption, .dkk-tray) {
+  visibility: hidden;
+}
+.dkp .is-sealed:not(.is-tearing) .dke-open {
+  visibility: hidden;
+}
+.dkp .is-live :is(.dke-flap, .dke-string) {
+  display: none;
+}
+/* Its foot goes off the screen or under Skip, and the front is written on now. */
+.dkp .is-live :is(.dke-button, .dke-label) {
+  opacity: 0;
+  transition: opacity 0.3s ease 0.12s;
 }
 @keyframes dkk-arrive {
   from {
@@ -1086,76 +1110,55 @@
   }
 }
 /* Asked, and waiting on the server. */
-.dkp .dkk-packstage.is-asked:not(.is-tearing) .dkk-bigpack {
-  animation: dkk-shake 0.3s ease-in-out infinite;
+.dkp .dkk-reveal.is-asked:not(.is-tearing) .dkk-reveal-card > .dke {
+  animation: dkk-shiver 0.3s ease-in-out infinite;
 }
-/* Opening: the string slips off, the flap goes over, the cards come up,
-   the envelope drops away. */
+@keyframes dkk-shiver {
+  25% { transform: translateX(-2px) rotate(-1.4deg); }
+  75% { transform: translateX(2px) rotate(1.4deg); }
+}
+/* Opening: the string slips off, the flap goes over. */
+.dkp .dkk-reveal.is-tearing .dkk-reveal-card > .dke {
+  animation: none;
+}
 .dkp .is-tearing .dke-string {
-  stroke-dasharray: 100;
-  animation: dke-untie 0.3s ease-in forwards;
+  animation: dke-untie 0.34s ease-in forwards;
 }
-.dkp .is-tearing .dke-tie {
-  animation: dke-gone 0.1s linear 0.28s forwards;
+.dkp .is-tearing .dke-flap {
+  transform-origin: 50% 2.5%;
+  animation: dke-lift 0.17s ease-in 0.3s forwards;
 }
-.dkp .is-tearing .dke-flap-down {
-  transform-origin: 60px 20.5px;
-  animation: dke-lift 0.16s ease-in 0.3s forwards;
-}
-.dkp .is-tearing .dke-flap-up {
-  visibility: visible;
-  transform: scaleY(0);
-  transform-origin: 60px 21px;
-  animation: dke-over 0.18s ease-out 0.46s forwards;
-}
-.dkp .is-tearing .dke-cards {
-  visibility: visible;
-  animation: dke-rise 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.1) 0.56s forwards;
+.dkp .is-tearing .dke-open {
+  transform-origin: 50% 99%;
+  animation: dke-over 0.22s cubic-bezier(0.2, 0.7, 0.4, 1.2) 0.47s backwards;
 }
 @keyframes dke-untie {
-  to {
-    stroke-dashoffset: -100;
+  30% {
+    transform: rotate(-7deg);
+    opacity: 1;
   }
-}
-@keyframes dke-gone {
-  to {
+  100% {
+    transform: translate(26%, 34%) rotate(48deg);
     opacity: 0;
   }
 }
 @keyframes dke-lift {
   to {
     transform: scaleY(0);
+    filter: brightness(0.75);
   }
 }
 @keyframes dke-over {
-  to {
-    transform: scaleY(1);
-  }
-}
-@keyframes dke-rise {
-  to {
-    transform: translateY(-62px);
-  }
-}
-.dkp .is-tearing .dkk-bigpack {
-  animation: dkk-empty 1.15s ease-in forwards;
-}
-@keyframes dkk-empty {
-  0%,
-  74% {
-    transform: none;
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(45vh) scale(0.9);
-    opacity: 0;
+  from {
+    transform: scaleY(0);
+    filter: brightness(0.7);
   }
 }
 /* Light out of the open top - the colour of the best card inside. */
 .dkp .dkk-beam {
   position: absolute;
   left: 50%;
-  bottom: 50%;
+  bottom: 97%;
   width: min(120vw, 560px);
   height: 62vh;
   background: radial-gradient(50% 100% at 50% 100%, color-mix(in srgb, var(--glow) 60%, #fff) 0%, color-mix(in srgb, var(--glow) 65%, transparent) 30%, transparent 100%);
@@ -1164,8 +1167,8 @@
   transform: translateX(-50%) scaleY(0.1);
   transform-origin: 50% 100%;
 }
-.dkp .is-tearing .dkk-beam {
-  animation: dkk-beam 0.75s ease-out 0.46s backwards;
+.dkp :is(.is-tearing, .is-live) .dkk-beam {
+  animation: dkk-beam 0.8s ease-out 0.5s backwards;
 }
 @keyframes dkk-beam {
   45% {
@@ -1207,34 +1210,45 @@
   height: var(--h);
   margin: auto 0;
 }
-.dk-packs.dkp .dk-pack-card.is-reveal {
-  position: relative;
+.dkp .dkk-out {
+  position: absolute;
+  inset: 0;
   z-index: 2;
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto;
-  perspective: 1100px;
-  animation: dkk-dealt 0.26s cubic-bezier(0.2, 1, 0.4, 1);
+  /* Down inside, behind the front. */
+  transform: translateY(102%);
 }
-.dkp .dkk-opening .dk-pack-card.is-reveal.up {
-  animation: dkk-lift 0.42s ease;
+.dkp .dkk-out.up {
+  transform: none;
+  animation: dkk-out 0.46s cubic-bezier(0.25, 0.8, 0.35, 1.06);
 }
-@keyframes dkk-dealt {
+.dkp .dkk-reveal.is-big .dkk-out.up {
+  animation: dkk-out-slow 1s linear;
+}
+@keyframes dkk-out {
   from {
-    transform: translateY(26px) scale(0.92);
+    transform: translateY(102%) rotate(0.8deg);
   }
 }
-@keyframes dkk-lift {
-  45% {
-    transform: translateY(-14px) scale(1.06);
+/* A big one: a first look at its rim, a pause, then all of it. */
+@keyframes dkk-out-slow {
+  0% { transform: translateY(102%); animation-timing-function: ease-out; }
+  28% { transform: translateY(84%) rotate(-0.8deg); animation-timing-function: ease-in-out; }
+  48% { transform: translateY(80%) rotate(0.8deg); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+  92% { transform: translateY(-2.5%); }
+}
+/* Seen: lifted away. */
+.dkp .dkk-out.is-leaving {
+  z-index: 4;
+  animation: dkk-leave 0.3s ease-in forwards;
+}
+@keyframes dkk-leave {
+  from {
+    transform: none;
   }
-}
-.dk-packs .is-reveal .dk-pack-card-inner {
-  transition: transform 0.42s cubic-bezier(0.35, 0.1, 0.25, 1);
-}
-.dk-packs .is-reveal .dk-pack-card-back,
-.dk-packs .is-reveal .dk-pack-card-front {
-  border-radius: 3px;
+  to {
+    transform: translate(-34%, -46%) rotate(-13deg) scale(0.86);
+    opacity: 0;
+  }
 }
 /* The art gives way to the words, not the other way round. */
 .dkp .dkk-reveal .dk-fullcard.large {
@@ -1249,37 +1263,19 @@
   font-size: 13px;
   line-height: 1.35;
 }
-.dkp .dkk-under {
-  position: absolute;
-  inset: 0;
-  z-index: calc(2 - var(--n));
-  border-radius: 12px;
-  background: #7a2a1e;
-  box-shadow: 0 0 0 1px rgba(20, 5, 0, 0.6), 0 6px 12px -6px rgba(0, 0, 0, 0.7);
-  transform: translate(calc(var(--n) * 5px), calc(var(--n) * 5px)) rotate(calc(var(--n) * 0.8deg));
-}
 /* Holding its breath. */
-.dkp .dkk-reveal.is-hold .is-reveal {
-  animation: dkk-hold 0.95s ease-in forwards;
-}
-.dkp .dkk-reveal.is-hold .dk-pack-card-back {
-  animation: dkk-charge 0.95s ease-in forwards;
+.dkp .dkk-reveal.is-hold .dkk-reveal-card > .dke {
+  transform-origin: 50% 40%;
+  animation: dkk-hold 0.95s ease-in;
 }
 @keyframes dkk-hold {
-  0% { transform: none; }
-  30% { transform: scale(1.02) rotate(-0.6deg); }
-  45% { transform: scale(1.03) rotate(0.8deg); }
-  60% { transform: scale(1.05) rotate(-1.2deg); }
-  72% { transform: scale(1.06) rotate(1.6deg); }
-  84% { transform: scale(1.08) rotate(-2deg); }
-  94% { transform: scale(1.09) rotate(2.2deg); }
-  100% { transform: scale(1.1); }
-}
-@keyframes dkk-charge {
-  to {
-    box-shadow: 0 0 70px 18px rgba(255, 248, 236, 0.75);
-    filter: brightness(1.7);
-  }
+  15% { transform: rotate(-0.5deg); }
+  30% { transform: rotate(0.7deg); }
+  45% { transform: translateY(-2px) rotate(-1deg); }
+  60% { transform: rotate(1.3deg); }
+  72% { transform: translateY(-3px) rotate(-1.6deg); }
+  84% { transform: rotate(1.9deg); }
+  94% { transform: translateY(-4px) rotate(-1.6deg); }
 }
 .dkp .dkk-rays {
   position: absolute;
@@ -1294,10 +1290,17 @@
 }
 .dkp .dkk-reveal.is-big .dkk-rays {
   opacity: 1;
-  animation: dkk-fade 0.5s ease 0.15s backwards;
+  animation: dkk-fade 0.7s ease 0.45s backwards;
 }
-.dkp .dkk-reveal.is-big .dk-fullcard {
+/* Lit once it's out: sooner, the light would show round the envelope. */
+.dkp .dkk-reveal.is-big .dkk-out.up .dk-fullcard {
   box-shadow: 0 0 46px 6px var(--glow);
+  animation: dkk-lit 0.4s ease 0.75s backwards;
+}
+@keyframes dkk-lit {
+  from {
+    box-shadow: 0 0 0 0 transparent;
+  }
 }
 .dkp .dkk-flash {
   position: fixed;
@@ -1306,7 +1309,7 @@
   background: radial-gradient(circle at 50% 45%, #fff 0%, var(--glow) 45%, transparent 100%);
   opacity: 0;
   pointer-events: none;
-  animation: dkk-flash 0.6s ease-out 0.16s;
+  animation: dkk-flash 0.6s ease-out 0.7s;
 }
 @keyframes dkk-flash {
   20% {
@@ -1315,7 +1318,7 @@
 }
 /* A Super Rare shakes the room. */
 .dkp .dkk-reveal.is-SuperRare.is-up .dkk-reveal-card {
-  animation: dkk-quake 0.55s ease-out 0.2s;
+  animation: dkk-quake 0.55s ease-out 0.74s;
 }
 @keyframes dkk-quake {
   15% { transform: translate(-8px, 5px); }
@@ -1337,14 +1340,14 @@
 .dkp .dkk-caption b {
   color: color-mix(in srgb, var(--rarity) 62%, #fff);
   font: 400 26px/1 var(--display);
-  animation: dkk-stamp 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) 0.18s backwards;
+  animation: dkk-stamp 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) var(--told, 0.3s) backwards;
 }
-/* Neither the words nor the tray's picture beats the card's own face round. */
+/* Neither the words nor the tray's picture beats the card out. */
 .dkp .dkk-caption > span {
-  animation: dkk-fade 0.25s ease 0.32s backwards;
+  animation: dkk-fade 0.25s ease calc(var(--told, 0.3s) + 0.1s) backwards;
 }
 .dkp .dkk-tray li.is-seen.is-now > * {
-  animation: dkk-fade 0.25s ease 0.32s backwards;
+  animation: dkk-fade 0.25s ease calc(var(--told, 0.3s) + 0.1s) backwards;
 }
 .dkp .dkk-caption .is-new {
   color: #cfe0b8;
@@ -1359,7 +1362,7 @@
 .dkp .dkk-tray {
   display: flex;
   justify-content: center;
-  gap: 7px;
+  gap: 6px;
   margin: 0 0 26px;
   padding: 0;
   list-style: none;
@@ -1592,6 +1595,57 @@
 .dkp .dkk-opening .dkp-chip::after {
   content: "coins";
 }
-.dk-packs .is-reveal .dk-pack-card-front {
-  box-shadow: none !important; /* square behind the card's round corners */
+/* What's written on the envelope's front is in ink. */
+.dkp .is-live .dkk-caption {
+  position: relative;
+  z-index: 4;
+  color: #3a2814;
+}
+.dkp .is-live .dkk-caption b {
+  color: var(--rarity);
+}
+.dkp .is-live .dkk-caption .is-new {
+  color: #1f5138;
+}
+.dkp .is-live .dkk-tray {
+  position: relative;
+  z-index: 4;
+}
+.dkp .is-live .dkk-tray li {
+  border-color: rgba(70, 42, 10, 0.35);
+  border-radius: 3px;
+  color: rgba(70, 42, 10, 0.42);
+}
+.dkp .is-live .dkk-tray li.is-now {
+  border-color: #3a2814;
+}
+.dkp .is-live .dkk-tray li.is-seen {
+  border-color: var(--rarity);
+  background: var(--bone);
+  color: #3a2814;
+}
+.dicekingdom.dkp .dkk-opening .is-live button.dkk-tap {
+  color: #3a2814;
+}
+.dicekingdom.dkp .dkk-opening:has(.is-live) button.btn.dkk-skip {
+  position: relative;
+  z-index: 6;
+  border-color: rgba(58, 40, 20, 0.6);
+  color: #3a2814;
+}
+.dkp .dkk-opening:has(.dkk-reveal) .dkk-opening-foot {
+  position: relative;
+  z-index: 6;
+}
+.dkp .dkk-reveal.is-big {
+  --told: 0.85s;
+}
+.dkp .dkk-tray li.is-seen.is-now {
+  animation: dkk-owned 0.2s ease var(--told, 0.3s) backwards;
+}
+@keyframes dkk-owned {
+  from {
+    border-color: #3a2814;
+    background: none;
+  }
 }
