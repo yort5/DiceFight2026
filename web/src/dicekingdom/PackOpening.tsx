@@ -159,6 +159,8 @@ const SPARKS: Record<PulledCard["rarity"], { colors: string[]; count: number; re
 
 // How long a card takes to come out: a big one makes you wait for it.
 const riseMs = (big: boolean) => (big ? 1000 : 460);
+// A card shrinking into its square in the row (dkk-leave).
+const AWAY_MS = 440;
 // The lucky card's held breath - the same whatever it is, so it gives nothing away.
 const HOLD_MS = 950;
 
@@ -184,6 +186,13 @@ function Reveal({ order, cards, packSet, live, opening, asked, best, onOpen, onD
   // Each card starts inside ("in"), the last one waits ("hold"), then it's out.
   const [face, setFace] = useState<"in" | "hold" | "up">("in");
   const sparkHost = useRef<HTMLDivElement>(null);
+  // The card just put away: it shrinks into its own square in the row
+  // (user, 2026-12-27: "a little weird that they just shoot out into nowhere
+  // ... Could it shrink down to the smaller square at the bottom").
+  const [away, setAway] = useState<{ index: number; to: CSSProperties } | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const trayRef = useRef<HTMLOListElement>(null);
+  const finishing = useRef(false);
   // Before this, a tap is the tail of the last one, not a wish to move on.
   const readyAt = useRef(0);
   const pulled = live && order ? order[at] : null;
@@ -194,8 +203,8 @@ function Reveal({ order, cards, packSet, live, opening, asked, best, onOpen, onD
   useEffect(() => {
     if (!live) return;
     if (face === "in") {
-      // The first waits for the envelope to settle, the rest for the one before to leave.
-      const timer = window.setTimeout(() => setFace(last ? "hold" : "up"), at === 0 ? 430 : 170);
+      // The first waits for the envelope to settle, the rest for the one before to be on its way.
+      const timer = window.setTimeout(() => setFace(last ? "hold" : "up"), at === 0 ? 430 : 260);
       return () => window.clearTimeout(timer);
     }
     if (face === "hold") {
@@ -214,6 +223,20 @@ function Reveal({ order, cards, packSet, live, opening, asked, best, onOpen, onD
     return () => window.clearTimeout(timer);
   }, [live, face, at, last, big, rarity]);
 
+  function putAway() {
+    const from = cardRef.current?.getBoundingClientRect();
+    const slot = trayRef.current?.children[at]?.getBoundingClientRect();
+    if (!from || !slot) return;
+    setAway({
+      index: at,
+      to: {
+        ["--dx" as string]: `${slot.left + slot.width / 2 - (from.left + from.width / 2)}px`,
+        ["--dy" as string]: `${slot.top + slot.height / 2 - (from.top + from.height / 2)}px`,
+        ["--s" as string]: String(slot.height / from.height),
+      },
+    });
+  }
+
   function tap() {
     if (!live) {
       // Not `disabled` meanwhile: that would drop the keyboard's focus.
@@ -221,29 +244,36 @@ function Reveal({ order, cards, packSet, live, opening, asked, best, onOpen, onD
       return;
     }
     if (face !== "up" || performance.now() < readyAt.current) return;
-    if (last) onDone();
-    else {
+    if (finishing.current) return;
+    putAway();
+    if (last) {
+      finishing.current = true;
+      window.setTimeout(onDone, AWAY_MS + 140);
+    } else {
       setAt(at + 1);
       setFace("in");
     }
   }
 
   const up = live && face === "up";
-  const leaving = live && order && at > 0 && face !== "up" ? order[at - 1] : null;
   const state = !live ? `is-sealed${opening ? " is-tearing" : ""}${asked ? " is-asked" : ""}` : `is-live is-${face}`;
-  const cardOut = (p: PulledCard, key: number, className: string) => (
-    <div key={key} className={`dkk-out is-reveal dk-rarity-${p.rarity} ${className}`} aria-hidden={className !== "up"}>
-      <FullArtCard card={cards.get(p.cardId)} rarity={p.rarity} foil={isBig(p.rarity)} large />
-    </div>
-  );
+  const cardFace = (p: PulledCard) => <FullArtCard card={cards.get(p.cardId)} rarity={p.rarity} foil={isBig(p.rarity)} large />;
   return (
     <div className={`dkk-reveal is-${rarity} ${state}${big && up ? " is-big" : ""}`}>
       {big && up && <span className="dkk-flash" aria-hidden="true" />}
       <div className="dkk-reveal-card">
         <span className="dkk-rays" aria-hidden="true" />
         <EnvelopeBack><span className="dkk-beam" /></EnvelopeBack>
-        {leaving && cardOut(leaving, at - 1, "is-leaving")}
-        {pulled && cardOut(pulled, at, up ? "up" : "")}
+        {pulled && away?.index !== at && (
+          <div key={at} ref={cardRef} className={`dkk-out is-reveal dk-rarity-${pulled.rarity}${up ? " up" : ""}`} aria-hidden={!up}>
+            {cardFace(pulled)}
+          </div>
+        )}
+        {away && order && (
+          <div key={`away${away.index}`} className={`dkk-out is-reveal is-leaving dk-rarity-${order[away.index].rarity}`} style={away.to} aria-hidden="true">
+            {cardFace(order[away.index])}
+          </div>
+        )}
         <EnvelopeFront label={packSet} />
         <div ref={sparkHost} className="dkk-sparks" aria-hidden="true" />
       </div>
@@ -258,12 +288,12 @@ function Reveal({ order, cards, packSet, live, opening, asked, best, onOpen, onD
           </>
         )}
       </p>
-      <ol className="dkk-tray" aria-label="This pack so far" aria-hidden={!live}>
+      <ol ref={trayRef} className="dkk-tray" aria-label="This pack so far" aria-hidden={!live}>
         {(live && order ? order : Array.from({ length: 6 }, () => null)).map((p, i) => {
-          const seen = p && (i < at || (i === at && up));
+          const seen = p && (i < at || i === away?.index);
           const Icon = p && CHARACTER_ICONS[p.cardId];
           return (
-            <li key={i} className={`${p ? `dk-rarity-${p.rarity}` : ""}${seen ? " is-seen" : ""}${i === at ? " is-now" : ""}`}>
+            <li key={i} className={`${p ? `dk-rarity-${p.rarity}` : ""}${seen ? " is-seen" : ""}${i === at ? " is-now" : ""}${i === away?.index ? " is-landing" : ""}`}>
               {seen ? (
                 hasPainting(p.cardId) ? <Painting cardId={p.cardId} crop="icon" alt={cards.get(p.cardId)?.name ?? ""} /> : Icon ? <Icon size={22} /> : null
               ) : (

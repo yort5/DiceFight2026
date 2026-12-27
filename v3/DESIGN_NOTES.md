@@ -6534,3 +6534,9 @@ Also, with the new look let's make the packs look like manila envelopes"):
   comes slowly - its rim first, a pause - and the glow, its name and its
   picture in the row wait until it's out. Nothing flips any more: Quick
   open, Skip and trades slide their cards into place too.
+- **A seen card goes into its square** (user, same day: "a little weird that
+  they just shoot out into nowhere when you tap for the next card. Could it
+  shrink down to the smaller square at the bottom keeping track?"): on the
+  tap the card shrinks to its own square in the row, which stays empty till
+  it lands and gives a small bump. The last one too, then all six. Check:
+  putaway.js.

@@ -1236,17 +1236,21 @@
   48% { transform: translateY(80%) rotate(0.8deg); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
   92% { transform: translateY(-2.5%); }
 }
-/* Seen: lifted away. */
+/* Seen: put away in its own square of the row (--dx, --dy, --s measured on
+   the tap), which fills as it lands. */
 .dkp .dkk-out.is-leaving {
-  z-index: 4;
-  animation: dkk-leave 0.3s ease-in forwards;
+  z-index: 5;
+  animation: dkk-leave 0.44s cubic-bezier(0.55, 0, 0.35, 1) forwards;
 }
 @keyframes dkk-leave {
   from {
     transform: none;
   }
+  80% {
+    opacity: 1;
+  }
   to {
-    transform: translate(-34%, -46%) rotate(-13deg) scale(0.86);
+    transform: translate(var(--dx), var(--dy)) scale(var(--s));
     opacity: 0;
   }
 }
@@ -1342,11 +1346,8 @@
   font: 400 26px/1 var(--display);
   animation: dkk-stamp 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) var(--told, 0.3s) backwards;
 }
-/* Neither the words nor the tray's picture beats the card out. */
+/* The words don't beat the card out. */
 .dkp .dkk-caption > span {
-  animation: dkk-fade 0.25s ease calc(var(--told, 0.3s) + 0.1s) backwards;
-}
-.dkp .dkk-tray li.is-seen.is-now > * {
   animation: dkk-fade 0.25s ease calc(var(--told, 0.3s) + 0.1s) backwards;
 }
 .dkp .dkk-caption .is-new {
@@ -1640,12 +1641,19 @@
 .dkp .dkk-reveal.is-big {
   --told: 0.85s;
 }
-.dkp .dkk-tray li.is-seen.is-now {
-  animation: dkk-owned 0.2s ease var(--told, 0.3s) backwards;
+/* Its square fills as the card arrives, with a small bump. */
+.dkp .dkk-tray li.is-landing {
+  animation: dkk-land 0.3s ease 0.36s backwards;
 }
-@keyframes dkk-owned {
+.dkp .dkk-tray li.is-landing > * {
+  animation: dkk-fade 0.12s linear 0.36s backwards;
+}
+@keyframes dkk-land {
   from {
-    border-color: #3a2814;
+    border-color: rgba(70, 42, 10, 0.35);
     background: none;
+  }
+  45% {
+    transform: scale(1.22);
   }
 }
