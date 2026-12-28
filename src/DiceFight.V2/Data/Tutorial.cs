@@ -172,9 +172,9 @@ public static class Tutorial
     {
         if (state.DiceIn(You, Zone.DiceFromBag).Any() || state.DiceIn(You, Zone.DiceFromPrep).Any())
             return first
-                ? new("roll", "Three are Tardigrades, everyone's starting dice. The other is a Honey Badger you bought earlier. Roll them!", new(BotActionKind.Roll, ""))
+                ? new("roll", "In this draw, you pulled three Tardigrades, everyone's starting dice, and a Honey Badger you bought earlier. Roll them!", new(BotActionKind.Roll, ""))
                 : new("roll-again", state.DiceIn(You, Zone.DiceFromPrep).Any()
-                        ? "There's the Grizzly Bear you bought, and your knocked-out Tardigrade is back from Prep. That's 5 dice. Roll!"
+                        ? "This time you pulled the Grizzly Bear you bought! Your knocked-out Tardigrade is back from Prep too, so you have 5 dice. Roll!"
                         : "There it is: the Grizzly Bear you bought last turn. Roll!", new(BotActionKind.Roll, ""));
         var dud = first ? state.DiceIn(You, Zone.ReservePool).FirstOrDefault(d => d.CardId is null && BotEnergy.Pips(state, d) == 1) : null;
         return dud is not null
