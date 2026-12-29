@@ -6625,3 +6625,12 @@ right away... a lot like the daily puzzle."
   costing 2 each and only 3 energy, "you might as well re-roll one of
   them"). TutorialTests now requires turn two's energy to pay for every
   creature rolled. The seed search runs in parallel, over 3 million seeds.
+- **Damage before its explanation** (user, 2026-12-29: "it shows two damage
+  notifications before showing the explanation text"):
+  - A bug in every match: any life lost while the lanes were showing "2 to
+    face" sent each lane's number flying, so Wolverine's On Attack looked
+    like two hits of 2. They fly only as the fight resolves now
+    (damageFlights.ts).
+  - After your block the lesson stops to say who will do what to whom, and
+    who survives, before the damage lands.
+  - Check: tutorial-damage.js lists every damage notice and note in order.

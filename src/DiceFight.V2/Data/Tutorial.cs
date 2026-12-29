@@ -106,6 +106,7 @@ public static class Tutorial
                 {
                     StepIds.StartOfTurn or StepIds.RollAndReroll => "Their turn. They draw and roll, just like you.",
                     StepIds.Main => "Now they bring out creatures and buy new dice.",
+                    StepIds.ActionGlobalWindow or StepIds.ReturnToField => "Now the damage lands.",
                     _ => "They might attack you.",
                 }, null, TheirTurn(state));
 
@@ -148,8 +149,27 @@ public static class Tutorial
         StepIds.RollAndReroll => BackFromPrep(state),
         StepIds.Main => new("their-main", "Now they spend their energy, just like you did: bringing out creatures and buying dice.", ""),
         StepIds.SelectAttackers => new("their-attack", $"They have {state.DiceIn(Them, Zone.FieldZone).Count()} creatures in play. Next, they choose who attacks you.", "region:field-opp"),
+        StepIds.ActionGlobalWindow => Clash(state),
         _ => null,
     };
+
+    // Your block, before its damage lands.
+    private static TutorialAside? Clash(GameState state)
+    {
+        var attacker = state.DiceIn(Them, Zone.AttackZone).FirstOrDefault();
+        var blocker = state.DiceIn(You, Zone.AttackZone).FirstOrDefault();
+        if (attacker is null || blocker is null) return null;
+        int Attack(DieInstance d) => QueryEngine.GetAttack(state, d);
+        int Defense(DieInstance d) => QueryEngine.GetDefense(state, d);
+        var fate = (Attack(attacker) >= Defense(blocker), Attack(blocker) >= Defense(attacker)) switch
+        {
+            (false, false) => $"{(Defense(attacker) == Defense(blocker) ? $"Both have {Defense(blocker)} defense, so both" : "Both")} will survive.",
+            (false, true) => $"Only {NameOf(state, attacker)} will be knocked out.",
+            (true, false) => $"Only {NameOf(state, blocker)} will be knocked out.",
+            _ => "Both will be knocked out.",
+        };
+        return new("clash", $"Now they fight. {NameOf(state, attacker)} will do {Attack(attacker)} damage to your {NameOf(state, blocker)}, which will do {Attack(blocker)} back. {fate}", $"die:{blocker.Id}");
+    }
 
     // After their attack: what the block did.
     private static TutorialAside? Held(GameState state)
@@ -157,7 +177,7 @@ public static class Tutorial
         var badger = state.DiceIn(You, Zone.FieldZone).FirstOrDefault(d => d.CardId == DiceKingdomConfig.HoneyBadger.Id);
         var osprey = state.DiceIn(Them, Zone.FieldZone).FirstOrDefault(d => d.CardId == DiceKingdomConfig.Osprey.Id);
         return badger is null || osprey is null ? null
-            : new("held", $"Your block held. Honey Badger took {QueryEngine.GetAttack(state, osprey)} damage, but it has {QueryEngine.GetDefense(state, badger)} defense. Damage heals when the turn ends.", $"die:{badger.Id}");
+            : new("held", "Your block held: nobody was knocked out, and none of it reached you. Damage on creatures heals when the turn ends.", $"die:{badger.Id}");
     }
 
     // Their draw, with the die the badger knocked out in it.

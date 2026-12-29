@@ -110,8 +110,8 @@ public class TutorialTests(Xunit.Abstractions.ITestOutputHelper output)
         }
         output.WriteLine(string.Join("\n", told.Select(t => $"{t.Id}: {t.Say}")));
         // Every beat, once, in order.
-        Assert.Equal(["draw", "roll", "reroll", "field", "target", "ko", "buy", "to-attack", "on-attack", "attack", "clawed", "damage", "end", "back", "their-main", "their-attack", "block", "held", "draw-again", "roll-again", "keep"],
-            told.Select(t => t.Id).Take(21));
+        Assert.Equal(["draw", "roll", "reroll", "field", "target", "ko", "buy", "to-attack", "on-attack", "attack", "clawed", "damage", "end", "back", "their-main", "their-attack", "block", "clash", "held", "draw-again", "roll-again", "keep"],
+            told.Select(t => t.Id).Take(22));
         Assert.All(told, t => Assert.True(t.Say.Length <= 170, $"'{t.Id}' says too much for one note: {t.Say}"));
     }
 }

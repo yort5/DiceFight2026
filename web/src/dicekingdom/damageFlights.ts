@@ -105,7 +105,7 @@ function callout(root: HTMLElement, side: Side, text: string, loss: boolean, del
 }
 
 export function useDamageFlights(rootRef: RefObject<HTMLElement | null>, game: GameState | null, you: string) {
-  const prev = useRef<{ gameId: string; life: Record<Side, number>; chips: Chip[] } | null>(null);
+  const prev = useRef<{ gameId: string; stepId: string; life: Record<Side, number>; chips: Chip[] } | null>(null);
 
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -119,11 +119,15 @@ export function useDamageFlights(rootRef: RefObject<HTMLElement | null>, game: G
 
     const before = prev.current;
     if (before && before.gameId === game.gameId && !reducedMotion()) {
+      // The lanes' damage lands as the fight resolves, and only then. An On
+      // Attack ability (Wolverine) costs life while they still show what's
+      // to come, and that flew too (user, 2026-12-29).
+      const resolved = before.stepId === "action-global-window" && game.currentStepId !== before.stepId;
       for (const side of ["opp", "mine"] as Side[]) {
         const change = life[side] - before.life[side];
         if (change === 0) continue;
         const to = targetPoint(root, side);
-        const hits = change < 0 ? before.chips.filter((c) => c.side === side) : [];
+        const hits = resolved && change < 0 ? before.chips.filter((c) => c.side === side) : [];
         hits.forEach((chip, i) => fly(root, chip, to, i * STAGGER_MS));
         if (!to.onScreen) {
           const who = side === "mine" ? "You" : opp.name;
@@ -135,6 +139,6 @@ export function useDamageFlights(rootRef: RefObject<HTMLElement | null>, game: G
     // Only the last commit's chips: damage lands on the update right after
     // the lanes last showed it, and older chips (damage that was then
     // prevented) mustn't fly at some later, unrelated life change.
-    prev.current = { gameId: game.gameId, life, chips };
+    prev.current = { gameId: game.gameId, stepId: game.currentStepId, life, chips };
   });
 }
