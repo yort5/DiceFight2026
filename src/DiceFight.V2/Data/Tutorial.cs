@@ -40,7 +40,7 @@ public static class Tutorial
 {
     // Goes where a puzzle's id does (V2GameSession.PuzzleId, GameRecord).
     public const string Id = "tutorial";
-    public const int Seed = 59922;
+    public const int Seed = 1518050;
     private const int TheirLife = 9;
 
     private const string You = PuzzleBoard.You, Them = PuzzleBoard.Them;
@@ -180,7 +180,15 @@ public static class Tutorial
         return dud is not null
             ? new("reroll", "Claw marks are energy, and energy pays for everything. One Tardigrade only rolled 1. You can reroll any dice once, so try that one again for 2.",
                 new(BotActionKind.Reroll, "") { DieIds = [dud.Id] })
-            : new("keep", "The bear came up as a creature, and there's energy to pay for it. Keep them all.", new(BotActionKind.FinishRoll, ""));
+            : new("keep", KeepText(state), new(BotActionKind.FinishRoll, ""));
+    }
+
+    // Every creature can be paid for (TutorialTests), so there's nothing to reroll.
+    private static string KeepText(GameState state)
+    {
+        var costly = state.DiceIn(You, Zone.ReservePool).Where(d => state.GetCurrentFace(d)?.Character is { FieldingCost: > 0 }).ToList();
+        var names = string.Join(" and ", costly.OrderByDescending(d => d.CardId == DiceKingdomConfig.GrizzlyBear.Id).Select(d => NameOf(state, d)));
+        return $"{names} came up as {(costly.Count == 1 ? "a creature" : "creatures")}, and you rolled enough energy to pay for {(costly.Count == 1 ? "it" : "both")}. Nothing to reroll, so keep them all.";
     }
 
     private static TutorialStep Main(GameState state, bool first)

@@ -6583,7 +6583,7 @@ right away... a lot like the daily puzzle."
     are stripped by `ForSite` in tools/CardCatalogDocs, which refuses to
     write the page if a mention is left; the repo's copy keeps them).
   - The tutorial's reroll is a plain one-energy face, "so as not to confuse
-    with the one die face that has stats and energy". Seed 59922.
+    with the one die face that has stats and energy". (The seed is in Tutorial.cs.)
   - **The turn lives in the bottom bar** ("the big red button seems like I
     should click it, so I end up doing that when I shouldn't"): the five
     phases moved down from the header, over the button that moves through
@@ -6621,3 +6621,7 @@ right away... a lot like the daily puzzle."
 - The page's own scroll could leave the attackers under the note on a real
   phone; the guide checks again after scrolling.
 - Open: a more animal word for the Prep Area.
+- **"Keep them all" has to be good advice** (user, 2026-12-28: two creatures
+  costing 2 each and only 3 energy, "you might as well re-roll one of
+  them"). TutorialTests now requires turn two's energy to pay for every
+  creature rolled. The seed search runs in parallel, over 3 million seeds.

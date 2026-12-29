@@ -75,6 +75,8 @@ public class TutorialTests(Xunit.Abstractions.ITestOutputHelper output)
                 case "keep":
                     if (state.GetCurrentFace(Mine(DiceKingdomConfig.GrizzlyBear.Id))?.Character is not { } bear) return "the bear rolls a creature";
                     if (Energy() < bear.FieldingCost) return "energy to field the bear";
+                    // Else rerolling something would be the better move (user, 2026-12-28).
+                    if (Energy() < reserve.Sum(d => state.GetCurrentFace(d)?.Character?.FieldingCost ?? 0)) return "energy to field everything kept";
                     break;
                 case "end" when Tutorial.FirstTurn(state) && !step.Say.Contains("knocked out"): return "one attacker gets through, the other is knocked out";
                 case "damage-again" when !step.Say.EndsWith("Finish it!"): return "a clean finish";
@@ -96,12 +98,14 @@ public class TutorialTests(Xunit.Abstractions.ITestOutputHelper output)
         var missing = Play(Tutorial.Seed, told);
         if (missing is not null)
         {
-            var reasons = new Dictionary<string, int>();
-            for (var seed = 1; seed < 400_000; seed++)
+            var reasons = new System.Collections.Concurrent.ConcurrentDictionary<string, int>();
+            var found = 0;
+            Parallel.For(1, 3_000_000, (seed, loop) =>
             {
-                if (Play(seed) is not { } why) { Assert.Fail($"The tutorial's story broke: {missing}. Seed {seed} tells it now - set Tutorial.Seed."); }
-                else reasons[why] = reasons.GetValueOrDefault(why) + 1;
-            }
+                if (Play(seed) is { } why) reasons.AddOrUpdate(why, 1, (_, n) => n + 1);
+                else { Interlocked.CompareExchange(ref found, seed, 0); loop.Stop(); }
+            });
+            if (found != 0) Assert.Fail($"The tutorial's story broke: {missing}. Seed {found} tells it now - set Tutorial.Seed.");
             Assert.Fail($"The tutorial's story broke: {missing}. No seed tells it: {string.Join("; ", reasons.OrderByDescending(r => r.Value).Select(r => $"{r.Key} x{r.Value}"))}");
         }
         output.WriteLine(string.Join("\n", told.Select(t => $"{t.Id}: {t.Say}")));
