@@ -123,6 +123,11 @@ function ringPath(b: Box, pad: number): string {
     + `L${r - c} ${e}Q${r + 1} ${e - 1} ${r} ${e - c}L${r - 1} ${t + c}Q${r} ${t - 1} ${r - c} ${t - 2}L${l + (r - l) * 0.42} ${t - 4}`;
 }
 
+/** The fight a die is in, which the note about it shouldn't cover. */
+function surroundings(look: string): HTMLElement | null {
+  return lookedAt(look)?.closest<HTMLElement>(".dkm-attack-strip") ?? null;
+}
+
 /** Taps the guide always lets through: its own, the menu, a keyword's meaning, the end. */
 const ALWAYS = ".dkt-note, .dkt-intro, .screen-menu, .rules-keyword, .keyword-preview, .dk-gameover-backdrop";
 const NOTE_ROOM = 150;
@@ -238,7 +243,9 @@ export function TutorialCoach({ game, busy, holdRef }: {
         const top = q(".dkm-header")?.getBoundingClientRect().bottom ?? 0;
         const bottom = q(".dkm-bottom-bar")?.getBoundingClientRect().top ?? window.innerHeight;
         // Down against the bottom bar, so the note fits above it.
-        const off = r.bottom > bottom - 12 || r.top < top + 12 || (r.top - top < NOTE_ROOM && bottom - r.bottom < NOTE_ROOM)
+        const fight = aside && surroundings(aside.look)?.getBoundingClientRect();
+        const h = noteRef.current?.offsetHeight ?? 0;
+        const off = fight ? Math.min(fight.bottom - (bottom - 8 - h - 8), fight.top - top - 6) : r.bottom > bottom - 12 || r.top < top + 12 || (r.top - top < NOTE_ROOM && bottom - r.bottom < NOTE_ROOM)
           ? r.bottom - (bottom - 16) : 0;
         if (Math.abs(off) > 2) window.scrollBy({ top: off, behavior: "smooth" });
       }
@@ -287,9 +294,9 @@ export function TutorialCoach({ game, busy, holdRef }: {
     // For the button in the bar: clear of the phases above it too.
     const inBar = aim.box.top > (q(".dkm-bottom-bar .dkm-phase-rail")?.getBoundingClientRect().top ?? Infinity);
     // A die among others: clear of the whole tray it's in.
-    const tray = aside ? q(".dkm-phase-shell .dkm-fieldmat-plain")?.getBoundingClientRect() : undefined;
-    if (aside?.look.startsWith("die:") && tray && tray.bottom + 14 + h <= bottom) {
-      setNoteTop(tray.bottom + 14);
+    const tray = (aside && (surroundings(aside.look) ?? q(".dkm-phase-shell .dkm-fieldmat-plain")))?.getBoundingClientRect();
+    if (aside?.look.startsWith("die:") && tray && tray.bottom + 6 + h <= bottom) {
+      setNoteTop(Math.min(tray.bottom + 14, bottom - h));
       return;
     }
     const above = Math.min(aim.box.top - h - 30, inBar ? bottom - h : Infinity);
