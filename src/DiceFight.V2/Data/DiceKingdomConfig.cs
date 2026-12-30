@@ -893,18 +893,21 @@ public static class DiceKingdomConfig
         PurchaseCost: 3, EnergySymbolIds: [],
         Die: ActionDie("DK-ACT-04Die", "Eye"),
         DieLimit: ActionDieLimit, Affiliations: [], Keywords: [],
-        RawText: "Swap a fielded creature with a non-Tardigrade creature die in its owner's Used Pile. It comes in at level 1 (no On Field). Global: Pay 1 Eye. Spin one of your creatures down a level to spin another creature up a level.",
+        RawText: "Swap a fielded creature, even one attacking or blocking, with a non-Tardigrade creature die in its owner's Used Pile. It takes the same place, at level 1 (no On Field). Global: Pay 1 Eye. Spin one of your creatures down a level to spin another creature up a level.",
         Abilities: [
             // Either player's creature (user, 2026-11-27: the original card
             // says "target character die" and "that player's Used Pile";
             // ours had been cut down to your own). The swap-out is offered
             // only when its owner's Used Pile has something to swap in.
             new TriggeredAbility(TriggerKind.DieUsed, new Sequence([
-                new MoveDie(new TargetFilter(Kind: TargetKind.CharacterDie, Zones: [Zone.FieldZone], BindAs: "out",
+                // The Attack Zone is part of the Field Zone (rules 1.5.6.1,
+                // 3.3.5), so an attacker or blocker can go too, and what
+                // comes in takes its place (3.11.2; user, 2026-12-30).
+                new MoveDie(new TargetFilter(Kind: TargetKind.CharacterDie, Zones: [Zone.FieldZone, Zone.AttackZone], BindAs: "out",
                     RequiresMatch: MutationSwapIn,
                     Prompt: "choose a creature to swap OUT (it goes to its owner's Used Pile)."), Zone.UsedPile),
                 new MoveDie(MutationSwapIn with { BindAs = "mutant",
-                    Prompt = "choose a creature from that player's Used Pile to swap IN at level 1." }, Zone.FieldZone),
+                    Prompt = "choose a creature from that player's Used Pile to swap IN at level 1." }, Zone.FieldZone, SwapFor: "out"),
                 new Spin(new TargetFilter(Bound: "mutant"), SetLevel: 1),
             ])),
             // Each pick says which it is (2026-09-27: "it wasn't clear which

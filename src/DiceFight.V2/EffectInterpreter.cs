@@ -493,6 +493,8 @@ public static class EffectInterpreter
 
     // --- Movement ---
 
+    private const string SwapLane = ".lane", SwapOrder = ".order";
+
     private static void ExecuteMoveDie(MoveDie n, EffectContext ctx, Action onComplete)
     {
         ResolveTarget(ctx, n.Target, ProtectionFor(ctx.Trigger), MoveIntent(n), n, ids =>
@@ -507,11 +509,27 @@ public static class EffectInterpreter
                         $"{SourceName(ctx)} slips back to the Field.",
                     (Zone.PrepArea, Zone.FieldZone) when ctx.Bindings.GetValueOrDefault("self") == id =>
                         $"{SourceName(ctx)} tags out to the Prep Area.",
+                    _ when n.SwapFor is { } gone => $"{SourceName(ctx)} swaps in {TargetName(ctx.State, id)}"
+                        + (ctx.Bindings.ContainsKey(gone + SwapLane) ? (die.ControllerId == ctx.State.ActivePlayerId ? ", attacking in its place." : ", blocking in its place.") : "."),
+                    (Zone.UsedPile, _) => $"{SourceName(ctx)} moves {TargetName(ctx.State, id)} to the Used Pile.",
                     _ => $"{SourceName(ctx)} moves {TargetName(ctx.State, id)} to {n.ToZone}.",
                 });
                 var leftPlay = die.Zone is Zone.FieldZone or Zone.AttackZone && n.ToZone is not (Zone.FieldZone or Zone.AttackZone);
                 var controllerId = die.ControllerId;
+                // Where it was fighting, for whatever is swapped in for it.
+                if (die.Zone == Zone.AttackZone && n.Target.BindAs is { } leaving)
+                {
+                    ctx.Bindings[leaving + SwapLane] = die.Lane?.ToString() ?? "";
+                    ctx.Bindings[leaving + SwapOrder] = die.AttackOrder?.ToString() ?? "";
+                }
                 MoveToZone(ctx.State, die, n.ToZone);
+                if (n.SwapFor is { } replaced && ctx.Bindings.TryGetValue(replaced + SwapLane, out var lane))
+                {
+                    die.Zone = Zone.AttackZone;
+                    die.Lane = int.TryParse(lane, out var l) ? l : null;
+                    die.AttackOrder = int.TryParse(ctx.Bindings[replaced + SwapOrder], out var o) ? o : null;
+                    ctx.State.DeclaredBlocks?.Replace(ctx.Bindings[replaced], die.Id);
+                }
                 if (n.ToZone == Zone.Intimidated) die.IntimidatedBy = SourceName(ctx);
                 if (leftPlay) FireIfRemovedByOpponent(ctx.State, ctx.Queue, die, controllerId, ctx.ControllerId);
             }

@@ -583,12 +583,7 @@ public static class TurnEngine
         var useAbilities = card.Abilities.Where(a => a.Trigger == TriggerKind.DieUsed).ToList();
         if (useAbilities.Count == 0
             || useAbilities.Any(a => AbilityPreview.CouldHaveResult(state, die.ControllerId, a.Effect, ProtectionFrom.Action))) return null;
-        // The usual surprise: once the fight is on, most of the creatures
-        // have left the Field, and "a fielded creature" can't reach them.
-        var fighting = card.RawText.Contains("fielded creature", StringComparison.OrdinalIgnoreCase)
-            && state.Dice.Any(d => d.Zone == Zone.AttackZone);
-        return $"{card.Name} would do nothing right now."
-            + (fighting ? " It only reaches creatures in the Field, not ones attacking or blocking." : "");
+        return $"{card.Name} would do nothing right now.";
     }
 
     public static string? GlobalDoesNothing(GameState state, string playerId, CardDef card, int abilityIndex) =>

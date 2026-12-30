@@ -6648,6 +6648,15 @@ Also, it's hard to read."
   carries `DoesNothing` (id -> why) for whoever has priority; Use is greyed
   with the reason beside it. Same check the engine refuses by
   (`TurnEngine.ActionDoesNothing` / `GlobalDoesNothing`).
-- The reason is in a player's words, no rule numbers, and says the thing that
-  catches people: attacking and blocking creatures aren't in the Field.
+- The reason is in a player's words, no rule numbers.
+- **And the refusal was wrong** (user, same day: Mutation "should also be able
+  to be used in the Global/Action step after attackers and blockers are
+  declared"). The Attack Zone is part of the Field Zone (1.5.6.1), its dice
+  are legal targets for "Field Zone" (3.3.5), and a die swapped in for an
+  attacker or blocker takes its place (3.11.2). Mutation only looked at the
+  Field. Now it reaches both, and `MoveDie.SwapFor` hands over the lane, the
+  attack order and the blocks (`CombatAssignment.Replace`).
 - Check: error-bar.js.
+- The Mutation puzzle has a second answer now: attack first, then swap
+  whatever Elephant is blocking with. Still no win without Mutation
+  (tools/PuzzleCheck). Check: mutation-after-blocks.js.

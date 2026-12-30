@@ -19,6 +19,17 @@ public sealed class CombatAssignment
         blockers.Add(blockerDieId);
     }
 
+    // A die swapped for another mid-combat (rule 3.11.2): the new one takes
+    // over its place, attacking or blocking.
+    public void Replace(string outDieId, string inDieId)
+    {
+        if (_blockersByAttacker.Remove(outDieId, out var blockers)) _blockersByAttacker[inDieId] = blockers;
+        foreach (var list in _blockersByAttacker.Values)
+            for (var i = 0; i < list.Count; i++)
+                if (list[i] == outDieId) list[i] = inDieId;
+        _attackerLanes = _attackerLanes?.ToDictionary(kv => kv.Key == outDieId ? inDieId : kv.Key, kv => kv.Value);
+    }
+
     // Every (attacker, blocker) pair in assignment order.
     public IEnumerable<(string AttackerDieId, string BlockerDieId)> Pairs =>
         _blockersByAttacker.SelectMany(kv => kv.Value.Select(b => (kv.Key, b)));

@@ -20,7 +20,10 @@ public sealed record DealDamage(Amount Amount, TargetFilter Target, bool Distrib
 // Sacrifice is not a KO.
 public sealed record Ko(TargetFilter Target, bool TriggersKOAbilities = true) : EffectNode;
 
-public sealed record MoveDie(TargetFilter Target, Zone ToZone) : EffectNode;
+// SwapFor: the binding of a die an earlier MoveDie took out, whose place
+// this one takes: if that die was attacking or blocking, this one now is, in
+// the same lane against the same dice (rule 3.11.2).
+public sealed record MoveDie(TargetFilter Target, Zone ToZone, string? SwapFor = null) : EffectNode;
 
 // Keyword Sacrifice (2026-10-03): "Sacrificed Character dice are moved
 // from the Field Zone to Out of Play or the Used Pile, as applicable" -
