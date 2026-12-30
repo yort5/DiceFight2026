@@ -266,7 +266,10 @@ public sealed record V2GameStateDto(
     // A Daily Puzzle: what it is, and the fact shown once it's solved.
     V2PuzzleDto? Puzzle = null,
     // The tutorial (Data/Tutorial.cs): what the player is told now.
-    Controllers.V2TutorialStepDto? Tutorial = null)
+    Controllers.V2TutorialStepDto? Tutorial = null,
+    // What would do nothing for the player with priority, and why: action
+    // die ids and Global card ids. The page doesn't offer those.
+    IReadOnlyDictionary<string, string>? DoesNothing = null)
 {
     public static V2GameStateDto From(string gameId, GameState state, string? yourPlayerId = null, int version = 0) => new(
         gameId, state.ActivePlayerId, state.CurrentStep.ToString(), state.CurrentStepId,
@@ -290,7 +293,24 @@ public sealed record V2GameStateDto(
         DieStatuses.UnblockableLanes(state),
         LockedCardsFor(state),
         FirstPlayerId: state.FirstPlayerId,
-        TurnNumber: state.TurnNumber);
+        TurnNumber: state.TurnNumber,
+        DoesNothing: DoesNothingFor(state));
+
+    private static IReadOnlyDictionary<string, string> DoesNothingFor(GameState state)
+    {
+        var why = new Dictionary<string, string>();
+        if (!Priority.IsWindow(state) || state.PriorityPlayerId is not { } playerId || state.IsGameOver || state.PendingChoice is not null) return why;
+        if (playerId == state.ActivePlayerId)
+            foreach (var die in state.DiceIn(playerId, DiceFight.V2.Model.Zone.ReservePool).Where(d => state.GetCurrentFace(d)?.Kind == FaceKind.ActionFace))
+                if (TurnEngine.ActionDoesNothing(state, die) is { } reason) why[die.Id] = reason;
+        foreach (var cardId in state.PlayerOne.TeamCardIds.Concat(state.PlayerTwo.TeamCardIds).Distinct())
+        {
+            if (!state.CardCatalog.TryGetValue(cardId, out var card)) continue;
+            var index = card.Abilities.ToList().FindIndex(a => a.Trigger == TriggerKind.Global);
+            if (index >= 0 && TurnEngine.GlobalDoesNothing(state, playerId, card, index) is { } reason) why[cardId] = reason;
+        }
+        return why;
+    }
 
     private static IReadOnlyList<V2LockedCardDto> LockedCardsFor(GameState state) =>
         (from player in new[] { state.PlayerOne, state.PlayerTwo }

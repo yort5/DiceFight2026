@@ -39,7 +39,7 @@ public class NoResultAbilityTests
         var ex = Assert.Throws<InvalidOperationException>(() =>
             TurnEngine.UseGlobal(state, new AbilityQueue(), resurrection.Id, "p1", globalIndex, [wing.Id]));
 
-        Assert.Contains("3.1.10", ex.Message);
+        Assert.Contains("would do nothing", ex.Message);
         Assert.Equal(Zone.ReservePool, wing.Zone); // not spent
         Assert.False(Priority.CanUseAnyGlobal(state, "p1"));
 

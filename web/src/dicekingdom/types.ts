@@ -205,6 +205,8 @@ export interface GameState {
   unblockableLanes?: number[];
   /** Cards a player can't buy or field right now (Pangolin), and why. */
   lockedCards?: LockedCard[];
+  /** Action dice and Globals (by die or card id) that would do nothing for whoever has priority, and why. */
+  doesNothing?: Record<string, string>;
   /** The seat the server plays itself - a boss battle's boss (2026-10-31). Only watched, never driven. */
   serverSeatId?: string | null;
   /** Who takes the first turn - a coin flip since 2026-11-22. */

@@ -3514,7 +3514,6 @@ export function DiceKingdomMobilePage() {
       </div>
 
       <div className="dkm-scroll">
-        {error && <p className="dkm-error dkm-error-pinned" role="alert">{error}</p>}
         {inviteCopiedBanner && <p className="dkm-invite-toast">Invite link copied — send it to your opponent.</p>}
 
         {/* The goal up front when a puzzle opens - the banner below can
@@ -3720,6 +3719,14 @@ export function DiceKingdomMobilePage() {
       </div>
 
       <div className="dkm-bottom-bar">
+        {/* A refusal, where the thumb just was and always on screen (user,
+            2026-12-30: it "was off-screen so they didn't see it"). */}
+        {error && (
+          <div className="dkm-error dkm-error-bar" role="alert">
+            <span>{error}</span>
+            <button type="button" aria-label="Dismiss" onClick={() => setError(null)}>×</button>
+          </div>
+        )}
         {selectedDie && (
           <div className="dkm-inspect" style={{ ["--cc" as string]: typeColorOf(selectedDie, cardsById) }}>
             {/* A roster card or a pile die shows the whole painting

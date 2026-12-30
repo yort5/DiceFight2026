@@ -6634,3 +6634,20 @@ right away... a lot like the daily puzzle."
   - After your block the lesson stops to say who will do what to whom, and
     who survives, before the damage lands.
   - Check: tutorial-damage.js lists every damage notice and note in order.
+
+## 2026-12-30 - Refusals you can see, and fewer of them
+
+User: an error on the Mutation puzzle "was off-screen so they didn't see it.
+Also, it's hard to read."
+
+- It was `position: sticky` inside `.dkm-scroll`, which doesn't scroll (the
+  window does), so it never stuck; and it kept the old dark box under the
+  journal's dark red ink. A refusal is now a red strip along the top of the
+  bottom bar, pale text, with an x; the next move clears it too.
+- **An action die or Global that would do nothing isn't offered.** The state
+  carries `DoesNothing` (id -> why) for whoever has priority; Use is greyed
+  with the reason beside it. Same check the engine refuses by
+  (`TurnEngine.ActionDoesNothing` / `GlobalDoesNothing`).
+- The reason is in a player's words, no rule numbers, and says the thing that
+  catches people: attacking and blocking creatures aren't in the Field.
+- Check: error-bar.js.

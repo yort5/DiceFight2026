@@ -2390,22 +2390,32 @@
   color: var(--dkm-ink-dim);
 }
 .dk-mobile .dkm-error {
-  margin: 0 16px 12px;
-  padding: 8px 11px;
-  border-radius: 8px;
-  background: rgba(220, 90, 70, 0.15);
-  border: 1px solid #c0553f;
-  color: var(--dkm-error);
-  font-size: 12.5px;
+  margin: 0 0 12px;
+  padding: 10px 13px;
+  border-radius: 3px;
+  background: var(--dkm-error);
+  color: #f7efdc;
+  font: 400 16px/1.35 var(--body);
 }
-/* In a game the message stays in view however far down you've scrolled
-   (2026-11-15: a refused purchase showed at the top, off screen). */
-.dk-mobile .dkm-error-pinned {
-  position: sticky;
-  top: 8px;
-  z-index: 20;
-  background: color-mix(in srgb, #c0553f 22%, var(--dkm-raised, #2a2838));
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+/* In a game: the top of the bottom bar, edge to edge. */
+.dk-mobile .dkm-error-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -12px 2px;
+  padding: 8px 4px 8px 14px;
+  border-radius: 0;
+}
+.dk-mobile .dkm-error-bar span {
+  flex: 1;
+}
+.dk-mobile .dkm-error-bar button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -6px 0;
+  color: inherit;
+  font: 400 26px/1 var(--display);
 }
 /* Champion picker now reuses ../DiceKingdomPage.tsx's own .champ-pick-
    columns/.champ-opt/.panel classes directly (see the picker JSX's own
@@ -3613,16 +3623,6 @@
 }
 .dk-mobile .dkm-meter:not(.ko) .dkm-meter-label {
   color: var(--dkm-ink-dim);
-}
-
-/* Keep server errors (e.g. a rejected purchase) on screen wherever the page
-   is scrolled to - previously they sat at the very top and went unseen. */
-.dk-mobile .dkm-error {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  background: #3a1f1a;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
 }
 
 /* ---- Motion: flying dice + phase-card resize (dieFlights.ts) ---- */

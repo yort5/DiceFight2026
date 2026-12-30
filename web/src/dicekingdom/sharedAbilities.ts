@@ -17,6 +17,8 @@ export interface GlobalOption {
 }
 export interface ActionDieOption {
   die: Die;
+  /** It could be used now, but to no effect: said beside it. */
+  doesNothing?: string | null;
   blocked: string | null;
   command: AbilityCommand | null;
 }
@@ -52,7 +54,7 @@ export function getAbilityOptions(
   const globals = globalCardsInGame(game, cardsById).map((card): GlobalOption => {
     const global = card.global!;
     const ids = pickEnergy(reserve, global.cost, global.energyType, virtualEnergy);
-    const blocked = globalsTiming ?? (ids === null
+    const blocked = globalsTiming ?? game.doesNothing?.[card.id]?.replace(/\.$/, "") ?? (ids === null
       ? `Needs ${global.cost} ${global.energyType ?? "energy"} in your Reserve`
       : null);
     return {
@@ -62,10 +64,11 @@ export function getAbilityOptions(
         : null,
     };
   });
-  const actionDice = reserve.filter((d) => d.isActionFace).map((die): ActionDieOption => ({
-    die, blocked: actionsBlocked,
-    command: actionsBlocked === null ? { kind: "action", dieId: die.id } : null,
-  }));
+  const actionDice = reserve.filter((d) => d.isActionFace).map((die): ActionDieOption => {
+    const doesNothing = actionsBlocked === null ? game.doesNothing?.[die.id] ?? null : null;
+    const blocked = actionsBlocked ?? doesNothing;
+    return { die, blocked, doesNothing, command: blocked === null ? { kind: "action", dieId: die.id } : null };
+  });
   const foresightReady = !!player.foresightAvailable && isYourTurn &&
     game.currentStepId === "main" && havePriority && !game.pendingChoice;
   const foresightDice = foresightReady ? reserve.filter((d) => rolled(d) || d.isActionFace).map((die): ActionDieOption => ({

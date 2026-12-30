@@ -1284,6 +1284,12 @@
   font: 400 15px/1.4 var(--body);
   color: var(--dkm-ink);
 }
+.dicekingdom.dk-mobile .dkm-ready-action-body span.dkm-global-blocked {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--dkm-error);
+}
 .dicekingdom.dk-mobile .dkm-global-open p.dkm-global-blocked {
   font-size: 14px;
   color: var(--dkm-ink-dim);

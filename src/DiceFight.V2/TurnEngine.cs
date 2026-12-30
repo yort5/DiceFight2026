@@ -506,8 +506,8 @@ public static class TurnEngine
 
         if (ability.OncePerTurn && state.GlobalsUsedThisTurn.Contains((playerId, cardId)))
             throw new InvalidOperationException($"'{card.Name}''s Global has already been used this turn.");
-        if (!AbilityPreview.CouldHaveResult(state, playerId, ability.Effect, ProtectionFrom.Global))
-            throw new InvalidOperationException($"'{card.Name}''s Global would have no effect right now, so it can't be used (rule 3.1.10).");
+        if (GlobalDoesNothing(state, playerId, card, abilityIndex) is { } pointless)
+            throw new InvalidOperationException(pointless);
 
         var energyDice = ResolveReservePoolEnergy(state, playerId, energyDieIdsToSpend);
         var cost = QueryEngine.GetGlobalEnergyCost(state, card, ability, playerId);
@@ -563,18 +563,37 @@ public static class TurnEngine
         // right face).
         if (state.GetCurrentFace(die)?.Kind != FaceKind.ActionFace)
             throw new InvalidOperationException($"'{card.Name}' rolled energy, not its action face - it can only be spent as energy.");
-        // Rule 2.6.4.6 / 3.1.10 - no using an Action die for no result. A
-        // card with no modelled use ability at all isn't judged (nothing to
-        // judge - AbilityPreview's own "permissive" stance).
-        var useAbilities = card.Abilities.Where(a => a.Trigger == TriggerKind.DieUsed).ToList();
-        if (useAbilities.Count > 0
-            && useAbilities.All(a => !AbilityPreview.CouldHaveResult(state, die.ControllerId, a.Effect, ProtectionFrom.Action)))
-            throw new InvalidOperationException($"'{card.Name}' would have no effect right now, so it can't be used (rule 2.6.4.6).");
+        if (ActionDoesNothing(state, die) is { } pointless)
+            throw new InvalidOperationException(pointless);
 
         state.LogEvent(die.ControllerId, $"{state.NameOf(die.ControllerId)} uses {card.Name}.");
         die.Zone = Zone.OutOfPlay;
         EventBus.Fire(state, queue, new GameEvent(TriggerKind.DieUsed, die, die.ControllerId, state.CurrentStepId));
     }
+
+    // Rule 2.6.4.6 / 3.1.10 - no using an Action die (or a Global) for no
+    // result. Why not, in words for the player, or null if it could do
+    // something. The page asks before offering the button (V2Dtos), so
+    // nobody has to press it to find out (2026-12-30). A card with no
+    // modelled use ability at all isn't judged (nothing to judge -
+    // AbilityPreview's own "permissive" stance).
+    public static string? ActionDoesNothing(GameState state, DieInstance die)
+    {
+        if (die.CardId is not { } id || !state.CardCatalog.TryGetValue(id, out var card)) return null;
+        var useAbilities = card.Abilities.Where(a => a.Trigger == TriggerKind.DieUsed).ToList();
+        if (useAbilities.Count == 0
+            || useAbilities.Any(a => AbilityPreview.CouldHaveResult(state, die.ControllerId, a.Effect, ProtectionFrom.Action))) return null;
+        // The usual surprise: once the fight is on, most of the creatures
+        // have left the Field, and "a fielded creature" can't reach them.
+        var fighting = card.RawText.Contains("fielded creature", StringComparison.OrdinalIgnoreCase)
+            && state.Dice.Any(d => d.Zone == Zone.AttackZone);
+        return $"{card.Name} would do nothing right now."
+            + (fighting ? " It only reaches creatures in the Field, not ones attacking or blocking." : "");
+    }
+
+    public static string? GlobalDoesNothing(GameState state, string playerId, CardDef card, int abilityIndex) =>
+        AbilityPreview.CouldHaveResult(state, playerId, card.Abilities[abilityIndex].Effect, ProtectionFrom.Global)
+            ? null : $"{card.Name}'s Global would do nothing right now.";
 
     public static void EnterAttackStep(GameState state, AbilityQueue queue)
     {

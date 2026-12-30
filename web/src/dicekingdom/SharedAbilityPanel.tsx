@@ -120,7 +120,8 @@ export function SharedAbilityPanel({ variant, abilities, onExecute, nameOf, acti
         <span className="dkm-field-label">Your actions</span>
         {abilities.actionDice.map((a) => <div key={a.die.id} className="dkm-ready-action">
           {renderDie(a.die)}
-          <div className="dkm-ready-action-body"><b>{nameOf(a.die)}</b><span><KeywordText text={actionTextOf(a.die) ?? ""} /></span></div>
+          <div className="dkm-ready-action-body"><b>{nameOf(a.die)}</b><span><KeywordText text={actionTextOf(a.die) ?? ""} /></span>
+            {a.doesNothing && <span className="dkm-global-blocked">{a.doesNothing}</span>}</div>
           <button type="button" className="dkm-chip-btn dkm-global-use"
             disabled={a.command === null} title={a.blocked ?? undefined} aria-expanded={confirming === `a:${a.die.id}` || undefined}
             onClick={() => use(`a:${a.die.id}`, a.command)}>Use</button>
